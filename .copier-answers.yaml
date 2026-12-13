@@ -1,0 +1,13 @@
+# Changes here will be overwritten by Copier
+_commit: 7a254b7
+_src_path: https://github.com/python-project-templates/base.git
+add_benchmarks: false
+add_docs: true
+add_extension: python
+add_wiki: false
+email: dev@dau.dev
+github: dau-dev
+project_description: Batched convex optimization on dau FPGA cards
+project_name: dau optimizer
+python_version_primary: '3.12'
+team: the dau-optimizer authors
