@@ -1,0 +1,207 @@
+"""Problem families: fixed structure from a seed, values per solve.
+
+Each family is a frozen dataclass whose fields and ``seed`` fix the structure
+of the problem (sizes, constraint kinds, the matrices that do not change
+between solves). :meth:`sample` draws the values that change per solve, and
+the same values give the problem two ways:
+
+* :meth:`qp` returns the canonical QP ``minimize 1/2 x'Px + q'x subject to
+  l <= Ax <= u``, the form the golden methods take.
+* :meth:`cvxpy` returns a ``cp.Problem`` whose per-solve values are
+  ``cp.Parameter`` objects, named as the keys of :meth:`sample`. Assign them
+  with :func:`assign`; :meth:`solution` reads the decision back in the
+  canonical variable order. The CVXPY objective equals the canonical one,
+  constants included.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import cvxpy as cp
+import numpy as np
+
+__all__ = ("MPC", "QP", "Portfolio", "assign")
+
+
+@dataclass(frozen=True, eq=False)
+class QP:
+    """``minimize 1/2 x'Px + q'x subject to l <= Ax <= u``, dense.
+
+    Infinite entries of ``l`` and ``u`` mean the side is unbounded; ``l == u``
+    is an equality row.
+    """
+
+    P: np.ndarray
+    q: np.ndarray
+    A: np.ndarray
+    l: np.ndarray
+    u: np.ndarray
+
+    def objective(self, x: np.ndarray) -> float:
+        return float(0.5 * x @ self.P @ x + self.q @ x)
+
+    def primal_residual(self, x: np.ndarray) -> float:
+        """Largest constraint violation of ``x``."""
+        ax = self.A @ x
+        return float(np.max(np.maximum(self.l - ax, 0.0) + np.maximum(ax - self.u, 0.0), initial=0.0))
+
+    def dual_residual(self, x: np.ndarray, y: np.ndarray) -> float:
+        """Largest entry of the stationarity residual ``Px + q + A'y``."""
+        return float(np.max(np.abs(self.P @ x + self.q + self.A.T @ y), initial=0.0))
+
+
+def assign(problem: cp.Problem, values: dict[str, np.ndarray]) -> None:
+    """Set the problem's parameters from a :meth:`sample` dict."""
+    for name, value in values.items():
+        problem.param_dict[name].value = value
+
+
+@dataclass(frozen=True)
+class Portfolio:
+    """Long-only mean-variance portfolio with a factor-model covariance.
+
+    ``minimize gamma w'Sw - mu'w + kappa ||w - w_prev||^2`` subject to
+    ``sum(w) == 1`` and ``0 <= w <= max_weight``, with
+    ``S = F diag(f) F' + diag(d)``. The structure (``S`` and the bounds) comes
+    from ``seed``; the expected returns ``mu`` and previous weights ``w_prev``
+    change per solve. The quadratic turnover term is expanded, so the problem
+    is a QP in ``w`` alone with a dense ``P = 2 (gamma S + kappa I)``; its
+    constant ``kappa ||w_prev||^2`` is kept in neither form.
+    """
+
+    n: int
+    factors: int = 5
+    risk_aversion: float = 2.0
+    turnover_penalty: float = 0.1
+    max_weight: float = 0.1
+    seed: int = 0
+
+    def __post_init__(self) -> None:
+        if self.n * self.max_weight < 1:
+            raise ValueError(f"n * max_weight must reach the budget of 1, got {self.n * self.max_weight}")
+
+    @property
+    def covariance(self) -> np.ndarray:
+        rng = np.random.default_rng(self.seed)
+        loadings = rng.standard_normal((self.n, self.factors))
+        factor_variance = rng.uniform(0.05, 0.2, self.factors) ** 2
+        specific_variance = rng.uniform(0.1, 0.3, self.n) ** 2
+        return loadings @ np.diag(factor_variance) @ loadings.T + np.diag(specific_variance)
+
+    def sample(self, seed: int) -> dict[str, np.ndarray]:
+        """Expected returns and previous weights for one solve."""
+        rng = np.random.default_rng((self.seed, seed))
+        mu = rng.normal(0.05, 0.05, self.n)
+        w_prev = 1.0 + 0.5 * rng.uniform(-1.0, 1.0, self.n)
+        return {"mu": mu, "w_prev": w_prev / w_prev.sum()}
+
+    def qp(self, values: dict[str, np.ndarray]) -> QP:
+        n = self.n
+        P = 2.0 * (self.risk_aversion * self.covariance + self.turnover_penalty * np.eye(n))
+        q = -values["mu"] - 2.0 * self.turnover_penalty * values["w_prev"]
+        A = np.vstack([np.ones((1, n)), np.eye(n)])
+        l = np.concatenate([[1.0], np.zeros(n)])
+        u = np.concatenate([[1.0], np.full(n, self.max_weight)])
+        return QP(P, q, A, l, u)
+
+    def cvxpy(self) -> cp.Problem:
+        n = self.n
+        w = cp.Variable(n, name="w")
+        mu = cp.Parameter(n, name="mu")
+        w_prev = cp.Parameter(n, name="w_prev")
+        hessian = self.risk_aversion * self.covariance + self.turnover_penalty * np.eye(n)
+        objective = cp.quad_form(w, cp.psd_wrap(hessian)) - (mu + 2.0 * self.turnover_penalty * w_prev) @ w
+        return cp.Problem(cp.Minimize(objective), [cp.sum(w) == 1, w >= 0, w <= self.max_weight])
+
+    def solution(self, problem: cp.Problem) -> np.ndarray:
+        return np.asarray(problem.var_dict["w"].value)
+
+
+@dataclass(frozen=True)
+class MPC:
+    """Linear MPC regulating ``x' = Ax + Bu`` to the origin.
+
+    ``minimize 1/2 sum_t (x_t'Qx_t + u_t'Ru_t) + 1/2 x_N'Q_N x_N`` subject to
+    the dynamics, ``x_0`` equal to the measured state, ``|x_t| <= max_state``
+    and ``|u_t| <= max_input``. ``A`` is random with spectral radius
+    ``spectral_radius``, ``B`` random, ``Q = I``, ``R = input_weight I`` and
+    ``Q_N`` the discrete Riccati solution. The initial state changes per solve.
+
+    The canonical variable is ``(x_0, ..., x_N, u_0, ..., u_{N-1})``, and the
+    first ``(N + 1) * states`` rows of ``A`` are the equality rows, the first
+    ``states`` of them pinning ``x_0``; the rest are the box rows.
+    """
+
+    states: int = 4
+    inputs: int = 2
+    horizon: int = 10
+    spectral_radius: float = 1.02
+    input_weight: float = 0.1
+    max_state: float = 5.0
+    max_input: float = 1.0
+    initial_state_scale: float = 1.0
+    seed: int = 0
+
+    @property
+    def dynamics(self) -> tuple[np.ndarray, np.ndarray]:
+        rng = np.random.default_rng(self.seed)
+        a = rng.standard_normal((self.states, self.states))
+        a *= self.spectral_radius / np.max(np.abs(np.linalg.eigvals(a)))
+        b = rng.standard_normal((self.states, self.inputs))
+        return a, b
+
+    @property
+    def weights(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        from scipy.linalg import solve_discrete_are
+
+        a, b = self.dynamics
+        q = np.eye(self.states)
+        r = self.input_weight * np.eye(self.inputs)
+        return q, r, solve_discrete_are(a, b, q, r)
+
+    def sample(self, seed: int) -> dict[str, np.ndarray]:
+        """The measured initial state for one solve."""
+        rng = np.random.default_rng((self.seed, seed))
+        return {"x0": self.initial_state_scale * rng.uniform(-1.0, 1.0, self.states)}
+
+    def qp(self, values: dict[str, np.ndarray]) -> QP:
+        nx, nu, N = self.states, self.inputs, self.horizon
+        a, b = self.dynamics
+        q, r, q_terminal = self.weights
+        n_states = (N + 1) * nx
+        n = n_states + N * nu
+        P = np.zeros((n, n))
+        for t in range(N):
+            P[t * nx : (t + 1) * nx, t * nx : (t + 1) * nx] = q
+            P[n_states + t * nu : n_states + (t + 1) * nu, n_states + t * nu : n_states + (t + 1) * nu] = r
+        P[N * nx : n_states, N * nx : n_states] = q_terminal
+        dynamics = np.zeros((n_states, n))
+        dynamics[:, :n_states] = np.kron(np.eye(N + 1), -np.eye(nx)) + np.kron(np.eye(N + 1, k=-1), a)
+        dynamics[nx:, n_states:] = np.kron(np.eye(N), b)
+        equality = np.concatenate([-values["x0"], np.zeros(N * nx)])
+        bound = np.concatenate([np.full(n_states, self.max_state), np.full(N * nu, self.max_input)])
+        A = np.vstack([dynamics, np.eye(n)])
+        return QP(P, np.zeros(n), A, np.concatenate([equality, -bound]), np.concatenate([equality, bound]))
+
+    def cvxpy(self) -> cp.Problem:
+        nx, nu, N = self.states, self.inputs, self.horizon
+        a, b = self.dynamics
+        q, r, q_terminal = self.weights
+        x = cp.Variable((nx, N + 1), name="x")
+        u = cp.Variable((nu, N), name="u")
+        x0 = cp.Parameter(nx, name="x0")
+        cost = sum(cp.quad_form(x[:, t], q) + cp.quad_form(u[:, t], r) for t in range(N)) + cp.quad_form(x[:, N], q_terminal)
+        constraints = [
+            x[:, 0] == x0,
+            x[:, 1:] == a @ x[:, :-1] + b @ u,
+            x >= -self.max_state,
+            x <= self.max_state,
+            u >= -self.max_input,
+            u <= self.max_input,
+        ]
+        return cp.Problem(cp.Minimize(0.5 * cost), constraints)
+
+    def solution(self, problem: cp.Problem) -> np.ndarray:
+        x, u = problem.var_dict["x"].value, problem.var_dict["u"].value
+        return np.concatenate([np.asarray(x).ravel(order="F"), np.asarray(u).ravel(order="F")])

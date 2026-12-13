@@ -1,0 +1,80 @@
+import cvxpy as cp
+import numpy as np
+import pytest
+
+from dau_optimizer import MPC, Portfolio, assign
+from dau_optimizer.reference import reference
+
+FAMILIES = [Portfolio(n=20), Portfolio(n=50), Portfolio(n=100), Portfolio(n=200), MPC()]
+
+
+def _moreau_runs() -> bool:
+    try:
+        import moreau  # noqa: F401
+    except ImportError:
+        return False
+    return cp.MOREAU in cp.installed_solvers()
+
+
+@pytest.mark.parametrize("family", FAMILIES, ids=str)
+def test_generators_are_deterministic(family):
+    first, second = family.qp(family.sample(3)), family.qp(family.sample(3))
+    for name in ("P", "q", "A", "l", "u"):
+        np.testing.assert_array_equal(getattr(first, name), getattr(second, name))
+    other = family.qp(family.sample(4))
+    assert not np.array_equal(np.concatenate([first.q, first.l]), np.concatenate([other.q, other.l]))
+
+
+def test_structure_is_fixed_by_the_seed():
+    np.testing.assert_array_equal(Portfolio(n=20).qp(Portfolio(n=20).sample(0)).P, Portfolio(n=20).qp(Portfolio(n=20).sample(1)).P)
+    assert not np.array_equal(Portfolio(n=20).covariance, Portfolio(n=20, seed=1).covariance)
+    assert not np.array_equal(MPC().dynamics[0], MPC(seed=1).dynamics[0])
+
+
+@pytest.mark.parametrize("family", [Portfolio(n=20), Portfolio(n=50), MPC()], ids=str)
+def test_canonical_and_cvxpy_forms_agree(family):
+    values = family.sample(0)
+    qp = family.qp(values)
+    x_star, f_star = reference(family, values)
+    x = cp.Variable(qp.P.shape[0])
+    canonical = cp.Problem(cp.Minimize(0.5 * cp.quad_form(x, cp.psd_wrap(qp.P)) + qp.q @ x), [qp.A @ x >= qp.l, qp.A @ x <= qp.u])
+    canonical.solve(solver=cp.CLARABEL)
+    np.testing.assert_allclose(np.asarray(x.value), x_star, atol=1e-6)
+    assert qp.objective(x_star) == pytest.approx(f_star, rel=1e-8, abs=1e-10)
+    assert qp.primal_residual(x_star) < 1e-8
+
+
+def test_parameters_are_the_per_solve_values():
+    family = Portfolio(n=20)
+    problem = family.cvxpy()
+    assert set(problem.param_dict) == set(family.sample(0))
+    assert problem.is_dpp()
+    mpc = MPC()
+    assert set(mpc.cvxpy().param_dict) == {"x0"}
+
+
+@pytest.mark.parametrize("family", [Portfolio(n=50), MPC()], ids=str)
+def test_osqp_and_clarabel_agree(family):
+    values = family.sample(1)
+    x_osqp, f_osqp = reference(family, values, cp.OSQP)
+    x_clarabel, f_clarabel = reference(family, values, cp.CLARABEL)
+    np.testing.assert_allclose(x_osqp, x_clarabel, atol=1e-6)
+    assert f_osqp == pytest.approx(f_clarabel, rel=1e-7)
+
+
+@pytest.mark.skipif(not _moreau_runs(), reason="moreau is not installed or has no usable device")
+@pytest.mark.parametrize("family", [Portfolio(n=50), MPC()], ids=str)
+def test_moreau_agrees_with_clarabel(family):
+    values = family.sample(1)
+    x_moreau, f_moreau = reference(family, values, cp.MOREAU)
+    x_clarabel, f_clarabel = reference(family, values, cp.CLARABEL)
+    np.testing.assert_allclose(x_moreau, x_clarabel, atol=1e-5)
+    assert f_moreau == pytest.approx(f_clarabel, rel=1e-6)
+
+
+def test_assign_sets_parameters():
+    family = MPC()
+    problem = family.cvxpy()
+    values = family.sample(2)
+    assign(problem, values)
+    np.testing.assert_array_equal(problem.param_dict["x0"].value, values["x0"])

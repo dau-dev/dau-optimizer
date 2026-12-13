@@ -28,7 +28,13 @@ classifiers = [
     "Programming Language :: Python :: 3.15",
 ]
 
-dependencies = []
+dependencies = [
+    "clarabel",
+    "cvxpy>=1.9",
+    "numpy",
+    "osqp>=1",
+    "scipy",
+]
 
 [project.optional-dependencies]
 develop = [
@@ -40,6 +46,7 @@ develop = [
     "mdformat",
     "mdformat-myst",
     "mdformat-tables>=1",
+    "moreau",
     "pytest",
     "pytest-cov",
     "ruff",
