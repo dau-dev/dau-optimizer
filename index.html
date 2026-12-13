@@ -92,8 +92,61 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="autoapi/dau_optimizer/index.html">
-      <span class="fd-link-text">dau_optimizer</span>
+    <a class="fd-link" href="autoapi/test_solver/index.html">
+      <span class="fd-link-text">test_solver</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_golden/index.html">
+      <span class="fd-link-text">test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_optimizer">
+        <a class="fd-link" href="autoapi/dau_optimizer/index.html">
+          <span class="fd-link-text">dau_optimizer</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/arithmetic/index.html">
+      <span class="fd-link-text">dau_optimizer.arithmetic</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/envelope/index.html">
+      <span class="fd-link-text">dau_optimizer.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/golden/index.html">
+      <span class="fd-link-text">dau_optimizer.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/problems/index.html">
+      <span class="fd-link-text">dau_optimizer.problems</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/reference/index.html">
+      <span class="fd-link-text">dau_optimizer.reference</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/solver/index.html">
+      <span class="fd-link-text">dau_optimizer.solver</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_problems/index.html">
+      <span class="fd-link-text">test_problems</span>
     </a>
   </li>
 </ul>
@@ -141,6 +194,33 @@
 <a class="reference external" href="https://pypi.python.org/pypi/dau-optimizer"><img alt="PyPI" src="https://img.shields.io/pypi/v/dau-optimizer.svg" /></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">dau-optimizer</span></code> solves the same small convex QP many times with the structure fixed and the values changing per solve: a portfolio rebalance per day of a backtest, or an MPC step per measured state. The structure (sizes, sparsity, constraint kinds, word lengths) is what a card would be built for, and the values are what would be sent to it on each solve.</p>
+<p>This release has no card path. It contains:</p>
+<ul class="simple">
+<li><p>Problem families with a seed: <code class="docutils literal notranslate"><span class="pre">Portfolio</span></code>, a long-only mean-variance QP with a factor-model covariance, a budget and per-asset bounds, and <code class="docutils literal notranslate"><span class="pre">MPC</span></code>, a linear MPC with box constraints on states and inputs. Each gives the canonical QP <code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">x'Px</span> <span class="pre">+</span> <span class="pre">q'x</span> <span class="pre">subject</span> <span class="pre">to</span> <span class="pre">l</span> <span class="pre">&lt;=</span> <span class="pre">Ax</span> <span class="pre">&lt;=</span> <span class="pre">u</span></code> and a CVXPY problem whose per-solve values are <code class="docutils literal notranslate"><span class="pre">cp.Parameter</span></code>s.</p></li>
+<li><p>Golden models of two fixed-iteration methods in exact integer arithmetic, with the word length, fractional bits and iteration count as fields: <code class="docutils literal notranslate"><span class="pre">FastGradient</span></code> (box and budget constraints) and <code class="docutils literal notranslate"><span class="pre">ADMM</span></code> in the OSQP form (any linear constraints). Neither divides inside its loop; the host computes step sizes and the cached inverse once per structure. Each run reports primal and dual residuals against the true problem and an overflow flag, and <code class="docutils literal notranslate"><span class="pre">solve(qp,</span> <span class="pre">exact=False)</span></code> runs the same iteration in float64 so quantization error and iteration error can be told apart.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">DAU</span></code>, a CVXPY solver that runs the integer ADMM golden on the host and reports the decision <code class="docutils literal notranslate"><span class="pre">cpu</span></code>.</p></li>
+<li><p>Reference solutions through CVXPY with Clarabel, OSQP and Moreau, and <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.envelope</span></code>, which prints the error of each method against Clarabel by iteration count and fractional bits.</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dau_optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">DAU</span><span class="p">,</span> <span class="n">FastGradient</span><span class="p">,</span> <span class="n">Portfolio</span><span class="p">,</span> <span class="n">assign</span>
+
+<span class="n">family</span> <span class="o">=</span> <span class="n">Portfolio</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="n">family</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># expected returns and previous weights for one solve</span>
+
+<span class="n">problem</span> <span class="o">=</span> <span class="n">family</span><span class="o">.</span><span class="n">cvxpy</span><span class="p">()</span>
+<span class="n">assign</span><span class="p">(</span><span class="n">problem</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+<span class="n">problem</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">solver</span><span class="o">=</span><span class="n">DAU</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">word_bits</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">fractional_bits</span><span class="o">=</span><span class="mi">20</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">problem</span><span class="o">.</span><span class="n">solver_stats</span><span class="o">.</span><span class="n">extra_stats</span><span class="p">[</span><span class="s2">"decision"</span><span class="p">])</span>
+<span class="c1"># optimal cpu</span>
+
+<span class="n">result</span> <span class="o">=</span> <span class="n">FastGradient</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">word_bits</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">fractional_bits</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">solve</span><span class="p">(</span><span class="n">family</span><span class="o">.</span><span class="n">qp</span><span class="p">(</span><span class="n">values</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">overflow</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">primal_residual</span> <span class="o">&lt;</span> <span class="mf">1e-4</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">dual_residual</span> <span class="o">&lt;</span> <span class="mf">1e-4</span><span class="p">)</span>
+<span class="c1"># False True True</span>
+</pre></div>
+</div>
+<p>At 32-bit words with 20 fractional bits and 100 iterations, both methods land within about 1e-5 of Clarabel on these families. Each 4 fractional bits cut the error by about 16 until the iteration count binds. The status from <code class="docutils literal notranslate"><span class="pre">DAU</span></code> is <code class="docutils literal notranslate"><span class="pre">optimal</span></code> when both residuals are within its <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> (default 1e-4), <code class="docutils literal notranslate"><span class="pre">optimal_inaccurate</span></code> when they are not, and <code class="docutils literal notranslate"><span class="pre">solver_error</span></code> when the integer datapath overflowed.</p>
+<p>Supported: QPs with a positive semidefinite objective and linear equality and inequality constraints, through <code class="docutils literal notranslate"><span class="pre">DAU</span></code> or directly as a <code class="docutils literal notranslate"><span class="pre">QP</span></code>. <code class="docutils literal notranslate"><span class="pre">FastGradient</span></code> also needs a positive definite <code class="docutils literal notranslate"><span class="pre">P</span></code> and constraints that are a box, optionally with one budget row.</p>
+<p>Not supported: second-order, exponential, power and semidefinite cones, integer variables, warm starts, adaptive step sizes, convergence tests (every solve runs its full iteration count) and gradients of the solution.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This library was generated using <a class="reference external" href="https://copier.readthedocs.io/en/stable/">copier</a> from the <a class="reference external" href="https://github.com/python-project-templates/base">Base Python Project Template repository</a>.</p>

@@ -1,0 +1,257 @@
+dau_optimizer.problems
+======================
+
+.. py:module:: dau_optimizer.problems
+
+.. autoapi-nested-parse::
+
+   Problem families: fixed structure from a seed, values per solve.
+
+   Each family is a frozen dataclass whose fields and ``seed`` fix the structure
+   of the problem (sizes, constraint kinds, the matrices that do not change
+   between solves). :meth:`sample` draws the values that change per solve, and
+   the same values give the problem two ways:
+
+   * :meth:`qp` returns the canonical QP ``minimize 1/2 x'Px + q'x subject to
+     l <= Ax <= u``, the form the golden methods take.
+   * :meth:`cvxpy` returns a ``cp.Problem`` whose per-solve values are
+     ``cp.Parameter`` objects, named as the keys of :meth:`sample`. Assign them
+     with :func:`assign`; :meth:`solution` reads the decision back in the
+     canonical variable order. The CVXPY objective equals the canonical one,
+     constants included.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.problems.QP
+   dau_optimizer.problems.Portfolio
+   dau_optimizer.problems.MPC
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_optimizer.problems.assign
+
+
+Module Contents
+---------------
+
+.. py:class:: QP
+
+   ``minimize 1/2 x'Px + q'x subject to l <= Ax <= u``, dense.
+
+   Infinite entries of ``l`` and ``u`` mean the side is unbounded; ``l == u``
+   is an equality row.
+
+
+   .. py:attribute:: P
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: q
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: A
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: l
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: u
+      :type:  numpy.ndarray
+
+
+   .. py:method:: objective(x: numpy.ndarray) -> float
+
+
+   .. py:method:: primal_residual(x: numpy.ndarray) -> float
+
+      Largest constraint violation of ``x``.
+
+
+
+   .. py:method:: dual_residual(x: numpy.ndarray, y: numpy.ndarray) -> float
+
+      Largest entry of the stationarity residual ``Px + q + A'y``.
+
+
+
+.. py:function:: assign(problem: cvxpy.Problem, values: dict[str, numpy.ndarray]) -> None
+
+   Set the problem's parameters from a :meth:`sample` dict.
+
+
+.. py:class:: Portfolio
+
+   Long-only mean-variance portfolio with a factor-model covariance.
+
+   ``minimize gamma w'Sw - mu'w + kappa ||w - w_prev||^2`` subject to
+   ``sum(w) == 1`` and ``0 <= w <= max_weight``, with
+   ``S = F diag(f) F' + diag(d)``. The structure (``S`` and the bounds) comes
+   from ``seed``; the expected returns ``mu`` and previous weights ``w_prev``
+   change per solve. The quadratic turnover term is expanded, so the problem
+   is a QP in ``w`` alone with a dense ``P = 2 (gamma S + kappa I)``; its
+   constant ``kappa ||w_prev||^2`` is kept in neither form.
+
+
+   .. py:attribute:: n
+      :type:  int
+
+
+   .. py:attribute:: factors
+      :type:  int
+      :value: 5
+
+
+
+   .. py:attribute:: risk_aversion
+      :type:  float
+      :value: 2.0
+
+
+
+   .. py:attribute:: turnover_penalty
+      :type:  float
+      :value: 0.1
+
+
+
+   .. py:attribute:: max_weight
+      :type:  float
+      :value: 0.1
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:method:: __post_init__() -> None
+
+
+   .. py:property:: covariance
+      :type: numpy.ndarray
+
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      Expected returns and previous weights for one solve.
+
+
+
+   .. py:method:: qp(values: dict[str, numpy.ndarray]) -> QP
+
+
+   .. py:method:: cvxpy() -> cvxpy.Problem
+
+
+   .. py:method:: solution(problem: cvxpy.Problem) -> numpy.ndarray
+
+
+.. py:class:: MPC
+
+   Linear MPC regulating ``x' = Ax + Bu`` to the origin.
+
+   ``minimize 1/2 sum_t (x_t'Qx_t + u_t'Ru_t) + 1/2 x_N'Q_N x_N`` subject to
+   the dynamics, ``x_0`` equal to the measured state, ``|x_t| <= max_state``
+   and ``|u_t| <= max_input``. ``A`` is random with spectral radius
+   ``spectral_radius``, ``B`` random, ``Q = I``, ``R = input_weight I`` and
+   ``Q_N`` the discrete Riccati solution. The initial state changes per solve.
+
+   The canonical variable is ``(x_0, ..., x_N, u_0, ..., u_{N-1})``, and the
+   first ``(N + 1) * states`` rows of ``A`` are the equality rows, the first
+   ``states`` of them pinning ``x_0``; the rest are the box rows.
+
+
+   .. py:attribute:: states
+      :type:  int
+      :value: 4
+
+
+
+   .. py:attribute:: inputs
+      :type:  int
+      :value: 2
+
+
+
+   .. py:attribute:: horizon
+      :type:  int
+      :value: 10
+
+
+
+   .. py:attribute:: spectral_radius
+      :type:  float
+      :value: 1.02
+
+
+
+   .. py:attribute:: input_weight
+      :type:  float
+      :value: 0.1
+
+
+
+   .. py:attribute:: max_state
+      :type:  float
+      :value: 5.0
+
+
+
+   .. py:attribute:: max_input
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: initial_state_scale
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:property:: dynamics
+      :type: tuple[numpy.ndarray, numpy.ndarray]
+
+
+
+   .. py:property:: weights
+      :type: tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      The measured initial state for one solve.
+
+
+
+   .. py:method:: qp(values: dict[str, numpy.ndarray]) -> QP
+
+
+   .. py:method:: cvxpy() -> cvxpy.Problem
+
+
+   .. py:method:: solution(problem: cvxpy.Problem) -> numpy.ndarray
+
+

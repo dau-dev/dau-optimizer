@@ -4,6 +4,20 @@ dau_optimizer
 .. py:module:: dau_optimizer
 
 
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/dau_optimizer/arithmetic/index
+   /autoapi/dau_optimizer/envelope/index
+   /autoapi/dau_optimizer/golden/index
+   /autoapi/dau_optimizer/problems/index
+   /autoapi/dau_optimizer/reference/index
+   /autoapi/dau_optimizer/solver/index
+
+
 Attributes
 ----------
 
@@ -12,10 +26,597 @@ Attributes
    dau_optimizer.__version__
 
 
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.FixedPoint
+   dau_optimizer.Float64
+   dau_optimizer.ADMM
+   dau_optimizer.FastGradient
+   dau_optimizer.Solution
+   dau_optimizer.MPC
+   dau_optimizer.QP
+   dau_optimizer.Portfolio
+   dau_optimizer.DAU
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_optimizer.assign
+
+
 Package Contents
 ----------------
 
 .. py:data:: __version__
    :value: '0.0.0'
+
+
+.. py:class:: FixedPoint(word_bits: int, fractional_bits: int)
+
+   Exact signed fixed-point arithmetic, Q(word_bits - fractional_bits).fractional_bits.
+
+   One instance per solve: :attr:`overflow` is sticky.
+
+
+   .. py:attribute:: word_bits
+
+
+   .. py:attribute:: fractional_bits
+
+
+   .. py:attribute:: maximum
+
+
+   .. py:attribute:: minimum
+
+
+   .. py:attribute:: overflow
+      :value: False
+
+
+
+   .. py:method:: _saturate(v: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: _round(v)
+
+      Drop ``fractional_bits`` from a double-width value, to nearest, ties up.
+
+
+
+   .. py:method:: quantize(a) -> numpy.ndarray
+
+      Round reals to the format; a value that does not fit overflows.
+
+
+
+   .. py:method:: quantize_bound(a) -> numpy.ndarray
+
+      Like :meth:`quantize`, but an infinite bound saturates without overflow.
+
+
+
+   .. py:method:: dequantize(a) -> numpy.ndarray
+
+
+   .. py:method:: zeros(n: int) -> numpy.ndarray
+
+
+   .. py:method:: matvec(m: numpy.ndarray, x: numpy.ndarray) -> numpy.ndarray
+
+      ``m @ x`` accumulated exactly, rounded once per output.
+
+      ``m`` is split into 16-bit limbs so that each partial sum fits int64
+      for any ``word_bits <= 32`` and up to 2**15 columns; the limbs are
+      recombined in Python integers, one per output.
+
+
+
+   .. py:method:: mul(a, b) -> numpy.ndarray
+
+      Elementwise product; two words multiply exactly in int64.
+
+
+
+   .. py:method:: add(a, b) -> numpy.ndarray
+
+
+   .. py:method:: sub(a, b) -> numpy.ndarray
+
+
+   .. py:method:: half(a)
+
+      Halve with an arithmetic shift (floor), as the hardware does.
+
+
+
+.. py:class:: Float64
+
+   IEEE double arithmetic with the :class:`FixedPoint` interface.
+
+
+   .. py:attribute:: overflow
+      :value: False
+
+
+
+   .. py:method:: quantize(a) -> numpy.ndarray
+
+
+   .. py:method:: quantize_bound(a) -> numpy.ndarray
+
+
+   .. py:method:: dequantize(a) -> numpy.ndarray
+
+
+   .. py:method:: zeros(n: int) -> numpy.ndarray
+
+
+   .. py:method:: matvec(m: numpy.ndarray, x: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: mul(a, b) -> numpy.ndarray
+
+
+   .. py:method:: add(a, b) -> numpy.ndarray
+
+
+   .. py:method:: sub(a, b) -> numpy.ndarray
+
+
+   .. py:method:: half(a)
+
+
+.. py:class:: ADMM
+
+   ADMM in the OSQP form, with a fixed step and a cached inverse.
+
+   For ``l <= Ax <= u`` the host forms ``K = P + sigma I + rho A'A`` and
+   inverts it once per structure; ``P``, ``A``, ``A'``, the inverse, ``rho``
+   and ``1/rho`` are rounded into the format. Per solve, from
+   ``x = z = y = 0``::
+
+       x~ = x - K^-1 (Px + q + A'(y + rho (Ax - z)))
+       z~ = A x~
+       x  = alpha x~ + (1 - alpha) x
+       z^ = alpha z~ + (1 - alpha) z
+       z+ = clamp(z^ + y / rho, l, u)
+       y  = y + rho (z^ - z+)
+
+   The first line is OSQP's ``K x~ = sigma x - q + A'(rho z - y)`` rearranged
+   so that the inverse only preconditions a residual: rounding it changes
+   the rate of convergence but not the fixed point, which still satisfies
+   ``Px + q + A'y = 0``. Solving the system directly with a rounded inverse
+   puts an error of about ``||K||^2`` times the rounding into the
+   stationarity residual. ``[P; A] x`` is one stacked product, so an
+   iteration is four matrix-vector products and no division.
+
+   ``rho`` is one scalar. OSQP raises it on equality rows (by 1e3) and adapts
+   it during the solve; a larger ``rho`` on a budget row grows ``||K||`` with
+   ``n`` and slowed these families in fixed point, and adapting it would
+   need a new inverse, so neither is done here.
+
+   Unlike the fast gradient method there is no general bound on ``y``, so
+   the word length is chosen by simulation and :attr:`Solution.overflow`
+   reports a saturation.
+
+
+   .. py:attribute:: iterations
+      :type:  int
+      :value: 100
+
+
+
+   .. py:attribute:: word_bits
+      :type:  int
+      :value: 32
+
+
+
+   .. py:attribute:: fractional_bits
+      :type:  int
+      :value: 20
+
+
+
+   .. py:attribute:: rho
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: sigma
+      :type:  float
+      :value: 1e-06
+
+
+
+   .. py:attribute:: alpha
+      :type:  float
+      :value: 1.6
+
+
+
+   .. py:method:: solve(qp: dau_optimizer.problems.QP, exact: bool = True) -> Solution
+
+
+.. py:class:: FastGradient
+
+   Nesterov's fast gradient method with constant momentum, for
+   ``minimize 1/2 x'Px + q'x`` over a box ``lo <= x <= hi``, optionally
+   intersected with a budget ``sum(x) == b``. ``P`` must be positive definite.
+
+   The host computes ``L`` and ``mu``, the extreme eigenvalues of ``P``, and
+   from them ``M = I - P/L``, the step ``1/L`` and the momentum
+   ``(sqrt(L) - sqrt(mu)) / (sqrt(L) + sqrt(mu))``. Per solve the card forms
+   ``c = -q/L`` with one multiply, then iterates::
+
+       v = M y + c
+       x+ = project(v)
+       y = x+ + momentum (x+ - x)
+
+   starting from ``x = y = project(0)``. Projection onto the box is a clamp.
+   With a budget it is ``clamp(v - t)`` with the shift ``t`` found by
+   ``bisection_steps`` rounds of bisection: halve the bracket, sum the
+   clamped vector, compare against ``b``. That is shifts, adds and compares
+   only; 32 rounds pin ``t`` to the last bit of a 32-bit word.
+
+
+   .. py:attribute:: iterations
+      :type:  int
+      :value: 100
+
+
+
+   .. py:attribute:: word_bits
+      :type:  int
+      :value: 32
+
+
+
+   .. py:attribute:: fractional_bits
+      :type:  int
+      :value: 20
+
+
+
+   .. py:attribute:: bisection_steps
+      :type:  int
+      :value: 32
+
+
+
+   .. py:method:: solve(qp: dau_optimizer.problems.QP, exact: bool = True) -> Solution
+
+
+.. py:class:: Solution
+
+   What a golden method returns.
+
+   ``x`` and ``y`` are the primal point and the multipliers of ``l <= Ax <= u``
+   as floats; ``x_raw`` is the integer primal iterate (``None`` for a float64
+   run), the value a card must match bit for bit. Residuals are against the
+   true problem: ``primal_residual`` is the largest constraint violation of
+   ``x`` and ``dual_residual`` the largest entry of ``Px + q + A'y``.
+   ``overflow`` is set if any value saturated during the solve, including
+   data that did not fit the format.
+
+
+   .. py:attribute:: x
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: y
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: x_raw
+      :type:  numpy.ndarray | None
+
+
+   .. py:attribute:: objective
+      :type:  float
+
+
+   .. py:attribute:: primal_residual
+      :type:  float
+
+
+   .. py:attribute:: dual_residual
+      :type:  float
+
+
+   .. py:attribute:: overflow
+      :type:  bool
+
+
+   .. py:attribute:: iterations
+      :type:  int
+
+
+.. py:class:: MPC
+
+   Linear MPC regulating ``x' = Ax + Bu`` to the origin.
+
+   ``minimize 1/2 sum_t (x_t'Qx_t + u_t'Ru_t) + 1/2 x_N'Q_N x_N`` subject to
+   the dynamics, ``x_0`` equal to the measured state, ``|x_t| <= max_state``
+   and ``|u_t| <= max_input``. ``A`` is random with spectral radius
+   ``spectral_radius``, ``B`` random, ``Q = I``, ``R = input_weight I`` and
+   ``Q_N`` the discrete Riccati solution. The initial state changes per solve.
+
+   The canonical variable is ``(x_0, ..., x_N, u_0, ..., u_{N-1})``, and the
+   first ``(N + 1) * states`` rows of ``A`` are the equality rows, the first
+   ``states`` of them pinning ``x_0``; the rest are the box rows.
+
+
+   .. py:attribute:: states
+      :type:  int
+      :value: 4
+
+
+
+   .. py:attribute:: inputs
+      :type:  int
+      :value: 2
+
+
+
+   .. py:attribute:: horizon
+      :type:  int
+      :value: 10
+
+
+
+   .. py:attribute:: spectral_radius
+      :type:  float
+      :value: 1.02
+
+
+
+   .. py:attribute:: input_weight
+      :type:  float
+      :value: 0.1
+
+
+
+   .. py:attribute:: max_state
+      :type:  float
+      :value: 5.0
+
+
+
+   .. py:attribute:: max_input
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: initial_state_scale
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:property:: dynamics
+      :type: tuple[numpy.ndarray, numpy.ndarray]
+
+
+
+   .. py:property:: weights
+      :type: tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      The measured initial state for one solve.
+
+
+
+   .. py:method:: qp(values: dict[str, numpy.ndarray]) -> QP
+
+
+   .. py:method:: cvxpy() -> cvxpy.Problem
+
+
+   .. py:method:: solution(problem: cvxpy.Problem) -> numpy.ndarray
+
+
+.. py:class:: QP
+
+   ``minimize 1/2 x'Px + q'x subject to l <= Ax <= u``, dense.
+
+   Infinite entries of ``l`` and ``u`` mean the side is unbounded; ``l == u``
+   is an equality row.
+
+
+   .. py:attribute:: P
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: q
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: A
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: l
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: u
+      :type:  numpy.ndarray
+
+
+   .. py:method:: objective(x: numpy.ndarray) -> float
+
+
+   .. py:method:: primal_residual(x: numpy.ndarray) -> float
+
+      Largest constraint violation of ``x``.
+
+
+
+   .. py:method:: dual_residual(x: numpy.ndarray, y: numpy.ndarray) -> float
+
+      Largest entry of the stationarity residual ``Px + q + A'y``.
+
+
+
+.. py:class:: Portfolio
+
+   Long-only mean-variance portfolio with a factor-model covariance.
+
+   ``minimize gamma w'Sw - mu'w + kappa ||w - w_prev||^2`` subject to
+   ``sum(w) == 1`` and ``0 <= w <= max_weight``, with
+   ``S = F diag(f) F' + diag(d)``. The structure (``S`` and the bounds) comes
+   from ``seed``; the expected returns ``mu`` and previous weights ``w_prev``
+   change per solve. The quadratic turnover term is expanded, so the problem
+   is a QP in ``w`` alone with a dense ``P = 2 (gamma S + kappa I)``; its
+   constant ``kappa ||w_prev||^2`` is kept in neither form.
+
+
+   .. py:attribute:: n
+      :type:  int
+
+
+   .. py:attribute:: factors
+      :type:  int
+      :value: 5
+
+
+
+   .. py:attribute:: risk_aversion
+      :type:  float
+      :value: 2.0
+
+
+
+   .. py:attribute:: turnover_penalty
+      :type:  float
+      :value: 0.1
+
+
+
+   .. py:attribute:: max_weight
+      :type:  float
+      :value: 0.1
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:method:: __post_init__() -> None
+
+
+   .. py:property:: covariance
+      :type: numpy.ndarray
+
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      Expected returns and previous weights for one solve.
+
+
+
+   .. py:method:: qp(values: dict[str, numpy.ndarray]) -> QP
+
+
+   .. py:method:: cvxpy() -> cvxpy.Problem
+
+
+   .. py:method:: solution(problem: cvxpy.Problem) -> numpy.ndarray
+
+
+.. py:function:: assign(problem: cvxpy.Problem, values: dict[str, numpy.ndarray]) -> None
+
+   Set the problem's parameters from a :meth:`sample` dict.
+
+
+.. py:class:: DAU(iterations: int = 100, word_bits: int = 32, fractional_bits: int = 20, rho: float = 1.0, tolerance: float = 0.0001)
+
+   Bases: :py:obj:`cvxpy.reductions.solvers.qp_solvers.qp_solver.QpSolver`
+
+
+   ``problem.solve(solver=DAU())`` for QPs with linear constraints.
+
+   Runs :class:`~dau_optimizer.golden.ADMM` at the given iteration count and
+   format. The status is ``optimal`` when both residuals against the true
+   problem are at most ``tolerance``, ``optimal_inaccurate`` when they are
+   not, and ``solver_error`` if the integer datapath overflowed. Settings go
+   to the constructor; ``solve`` takes none.
+
+   Construct a reduction for reducing `problem`.
+
+   If `problem` is not None, then a subsequent invocation of `reduce()`
+   will reduce `problem` and return an equivalent one.
+
+
+   .. py:attribute:: method
+
+
+   .. py:attribute:: tolerance
+      :value: 0.0001
+
+
+
+   .. py:method:: name() -> str
+
+      The name of the solver.
+
+
+
+
+   .. py:method:: import_solver() -> None
+
+      Imports the solver.
+
+
+
+
+   .. py:method:: cite(data) -> str
+
+      Return bibtex citation for the solver.
+
+
+
+
+   .. py:method:: solve_via_data(data, warm_start: bool, verbose: bool, solver_opts, solver_cache=None) -> dau_optimizer.golden.Solution
+
+      Solve a problem represented by data returned from apply.
+
+
+
+
+   .. py:method:: invert(solution: dau_optimizer.golden.Solution, inverse_data) -> cvxpy.reductions.solution.Solution
+
+      Returns a solution to the original problem given the inverse_data.
+
+      :param solution: A solution to a problem that generated the inverse_data.
+      :type solution: Solution
+      :param inverse_data: The data encoding the original problem.
+
+      :returns: A solution to the original problem.
+      :rtype: Solution
+
 
 

@@ -27,7 +27,8 @@
     <script src="../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="prev" title="test_all" href="../test_all/index.html" />
+    <link rel="next" title="dau_optimizer.arithmetic" href="arithmetic/index.html" />
+    <link rel="prev" title="test_golden" href="../test_golden/index.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -92,8 +93,61 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link fd-current" href="#">
-      <span class="fd-link-text">dau_optimizer</span>
+    <a class="fd-link" href="../test_solver/index.html">
+      <span class="fd-link-text">test_solver</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_golden/index.html">
+      <span class="fd-link-text">test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder" open>
+      <summary class="fd-folder-summary" title="Toggle section: dau_optimizer">
+        <a class="fd-link fd-current" href="#">
+          <span class="fd-link-text">dau_optimizer</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="arithmetic/index.html">
+      <span class="fd-link-text">dau_optimizer.arithmetic</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="envelope/index.html">
+      <span class="fd-link-text">dau_optimizer.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="golden/index.html">
+      <span class="fd-link-text">dau_optimizer.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="problems/index.html">
+      <span class="fd-link-text">dau_optimizer.problems</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="reference/index.html">
+      <span class="fd-link-text">dau_optimizer.reference</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="solver/index.html">
+      <span class="fd-link-text">dau_optimizer.solver</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_problems/index.html">
+      <span class="fd-link-text">test_problems</span>
     </a>
   </li>
 </ul>
@@ -121,13 +175,316 @@
     </button>
     <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
+    <a href="#submodules">Submodules</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#attributes">Attributes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#classes">Classes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#functions">Functions</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#package-contents">Package Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.__version__">__version__</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.FixedPoint">FixedPoint</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.word_bits">FixedPoint.word_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.fractional_bits">FixedPoint.fractional_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.maximum">FixedPoint.maximum</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.minimum">FixedPoint.minimum</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.overflow">FixedPoint.overflow</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint._saturate">FixedPoint._saturate()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint._round">FixedPoint._round()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.quantize">FixedPoint.quantize()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.quantize_bound">FixedPoint.quantize_bound()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.dequantize">FixedPoint.dequantize()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.zeros">FixedPoint.zeros()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.matvec">FixedPoint.matvec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.mul">FixedPoint.mul()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.add">FixedPoint.add()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.sub">FixedPoint.sub()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.half">FixedPoint.half()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Float64">Float64</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.overflow">Float64.overflow</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.quantize">Float64.quantize()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.quantize_bound">Float64.quantize_bound()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.dequantize">Float64.dequantize()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.zeros">Float64.zeros()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.matvec">Float64.matvec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.mul">Float64.mul()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.add">Float64.add()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.sub">Float64.sub()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.half">Float64.half()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.ADMM">ADMM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.iterations">ADMM.iterations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.word_bits">ADMM.word_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.fractional_bits">ADMM.fractional_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.rho">ADMM.rho</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.sigma">ADMM.sigma</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.alpha">ADMM.alpha</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.solve">ADMM.solve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.FastGradient">FastGradient</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.iterations">FastGradient.iterations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.word_bits">FastGradient.word_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.fractional_bits">FastGradient.fractional_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.bisection_steps">FastGradient.bisection_steps</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.solve">FastGradient.solve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Solution">Solution</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.x">Solution.x</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.y">Solution.y</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.x_raw">Solution.x_raw</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.objective">Solution.objective</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.primal_residual">Solution.primal_residual</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.dual_residual">Solution.dual_residual</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.overflow">Solution.overflow</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.iterations">Solution.iterations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.MPC">MPC</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.states">MPC.states</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.inputs">MPC.inputs</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.horizon">MPC.horizon</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.spectral_radius">MPC.spectral_radius</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.input_weight">MPC.input_weight</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.max_state">MPC.max_state</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.max_input">MPC.max_input</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.initial_state_scale">MPC.initial_state_scale</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.seed">MPC.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.dynamics">MPC.dynamics</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.weights">MPC.weights</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.sample">MPC.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.qp">MPC.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.cvxpy">MPC.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.solution">MPC.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.QP">QP</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.P">QP.P</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.q">QP.q</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.A">QP.A</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.l">QP.l</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.u">QP.u</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.objective">QP.objective()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.primal_residual">QP.primal_residual()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.dual_residual">QP.dual_residual()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Portfolio">Portfolio</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.n">Portfolio.n</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.factors">Portfolio.factors</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.risk_aversion">Portfolio.risk_aversion</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.turnover_penalty">Portfolio.turnover_penalty</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.max_weight">Portfolio.max_weight</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.seed">Portfolio.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.__post_init__">Portfolio.__post_init__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.covariance">Portfolio.covariance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.sample">Portfolio.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.qp">Portfolio.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.cvxpy">Portfolio.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.solution">Portfolio.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.assign">assign()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.DAU">DAU</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.method">DAU.method</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.tolerance">DAU.tolerance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.name">DAU.name()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.import_solver">DAU.import_solver()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.cite">DAU.cite()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.solve_via_data">DAU.solve_via_data()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.invert">DAU.invert()</a>
   </li>
 </ul>
 </div>
@@ -147,12 +504,69 @@
       <div class="fd-prose">
   <section id="module-dau_optimizer">
 <span id="dau-optimizer"></span><h1>dau_optimizer<a class="headerlink" href="#module-dau_optimizer" title="Link to this heading">¶</a></h1>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="arithmetic/index.html">dau_optimizer.arithmetic</a></li>
+<li class="toctree-l1"><a class="reference internal" href="envelope/index.html">dau_optimizer.envelope</a></li>
+<li class="toctree-l1"><a class="reference internal" href="golden/index.html">dau_optimizer.golden</a></li>
+<li class="toctree-l1"><a class="reference internal" href="problems/index.html">dau_optimizer.problems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference/index.html">dau_optimizer.reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="solver/index.html">dau_optimizer.solver</a></li>
+</ul>
+</div>
+</section>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.__version__" title="dau_optimizer.__version__"><code class="xref py py-obj docutils literal notranslate"><span class="pre">__version__</span></code></a></p></td>
 <td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="classes">
+<h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.FixedPoint" title="dau_optimizer.FixedPoint"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FixedPoint</span></code></a></p></td>
+<td><p>Exact signed fixed-point arithmetic, Q(word_bits - fractional_bits).fractional_bits.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.Float64" title="dau_optimizer.Float64"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Float64</span></code></a></p></td>
+<td><p>IEEE double arithmetic with the <a class="reference internal" href="#dau_optimizer.FixedPoint" title="dau_optimizer.FixedPoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">FixedPoint</span></code></a> interface.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.ADMM" title="dau_optimizer.ADMM"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ADMM</span></code></a></p></td>
+<td><p>ADMM in the OSQP form, with a fixed step and a cached inverse.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.FastGradient" title="dau_optimizer.FastGradient"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FastGradient</span></code></a></p></td>
+<td><p>Nesterov's fast gradient method with constant momentum, for</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.Solution" title="dau_optimizer.Solution"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Solution</span></code></a></p></td>
+<td><p>What a golden method returns.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.MPC" title="dau_optimizer.MPC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MPC</span></code></a></p></td>
+<td><p>Linear MPC regulating <code class="docutils literal notranslate"><span class="pre">x'</span> <span class="pre">=</span> <span class="pre">Ax</span> <span class="pre">+</span> <span class="pre">Bu</span></code> to the origin.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.QP" title="dau_optimizer.QP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QP</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">x'Px</span> <span class="pre">+</span> <span class="pre">q'x</span> <span class="pre">subject</span> <span class="pre">to</span> <span class="pre">l</span> <span class="pre">&lt;=</span> <span class="pre">Ax</span> <span class="pre">&lt;=</span> <span class="pre">u</span></code>, dense.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.Portfolio" title="dau_optimizer.Portfolio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Portfolio</span></code></a></p></td>
+<td><p>Long-only mean-variance portfolio with a factor-model covariance.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.DAU" title="dau_optimizer.DAU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DAU</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">problem.solve(solver=DAU())</span></code> for QPs with linear constraints.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.assign" title="dau_optimizer.assign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign</span></code></a>(problem, values) → None</p></td>
+<td><p>Set the problem's parameters from a <code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code> dict.</p></td>
 </tr>
 </tbody>
 </table>
@@ -164,18 +578,633 @@
 <span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">__version__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0.0.0'</span></em><a class="headerlink" href="#dau_optimizer.__version__" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">FixedPoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">word_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fractional_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint" title="Link to this definition">¶</a></dt>
+<dd><p>Exact signed fixed-point arithmetic, Q(word_bits - fractional_bits).fractional_bits.</p>
+<p>One instance per solve: <a class="reference internal" href="#dau_optimizer.FixedPoint.overflow" title="dau_optimizer.FixedPoint.overflow"><code class="xref py py-attr docutils literal notranslate"><span class="pre">overflow</span></code></a> is sticky.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.word_bits">
+<span class="sig-name descname"><span class="pre">word_bits</span></span><a class="headerlink" href="#dau_optimizer.FixedPoint.word_bits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.fractional_bits">
+<span class="sig-name descname"><span class="pre">fractional_bits</span></span><a class="headerlink" href="#dau_optimizer.FixedPoint.fractional_bits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.maximum">
+<span class="sig-name descname"><span class="pre">maximum</span></span><a class="headerlink" href="#dau_optimizer.FixedPoint.maximum" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.minimum">
+<span class="sig-name descname"><span class="pre">minimum</span></span><a class="headerlink" href="#dau_optimizer.FixedPoint.minimum" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.overflow">
+<span class="sig-name descname"><span class="pre">overflow</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#dau_optimizer.FixedPoint.overflow" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint._saturate">
+<span class="sig-name descname"><span class="pre">_saturate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">v</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint._saturate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint._saturate" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint._round">
+<span class="sig-name descname"><span class="pre">_round</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">v</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint._round"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint._round" title="Link to this definition">¶</a></dt>
+<dd><p>Drop <code class="docutils literal notranslate"><span class="pre">fractional_bits</span></code> from a double-width value, to nearest, ties up.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.quantize">
+<span class="sig-name descname"><span class="pre">quantize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.quantize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.quantize" title="Link to this definition">¶</a></dt>
+<dd><p>Round reals to the format; a value that does not fit overflows.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.quantize_bound">
+<span class="sig-name descname"><span class="pre">quantize_bound</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.quantize_bound"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.quantize_bound" title="Link to this definition">¶</a></dt>
+<dd><p>Like <a class="reference internal" href="#dau_optimizer.FixedPoint.quantize" title="dau_optimizer.FixedPoint.quantize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">quantize()</span></code></a>, but an infinite bound saturates without overflow.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.dequantize">
+<span class="sig-name descname"><span class="pre">dequantize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.dequantize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.dequantize" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.zeros">
+<span class="sig-name descname"><span class="pre">zeros</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.zeros"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.zeros" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.matvec">
+<span class="sig-name descname"><span class="pre">matvec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.matvec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.matvec" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">&#64;</span> <span class="pre">x</span></code> accumulated exactly, rounded once per output.</p>
+<p><code class="docutils literal notranslate"><span class="pre">m</span></code> is split into 16-bit limbs so that each partial sum fits int64
+for any <code class="docutils literal notranslate"><span class="pre">word_bits</span> <span class="pre">&lt;=</span> <span class="pre">32</span></code> and up to 2**15 columns; the limbs are
+recombined in Python integers, one per output.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.mul">
+<span class="sig-name descname"><span class="pre">mul</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.mul"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.mul" title="Link to this definition">¶</a></dt>
+<dd><p>Elementwise product; two words multiply exactly in int64.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.add">
+<span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.add"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.add" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.sub">
+<span class="sig-name descname"><span class="pre">sub</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.sub"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.sub" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FixedPoint.half">
+<span class="sig-name descname"><span class="pre">half</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#FixedPoint.half"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FixedPoint.half" title="Link to this definition">¶</a></dt>
+<dd><p>Halve with an arithmetic shift (floor), as the hardware does.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.Float64">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">Float64</span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64" title="Link to this definition">¶</a></dt>
+<dd><p>IEEE double arithmetic with the <a class="reference internal" href="#dau_optimizer.FixedPoint" title="dau_optimizer.FixedPoint"><code class="xref py py-class docutils literal notranslate"><span class="pre">FixedPoint</span></code></a> interface.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.overflow">
+<span class="sig-name descname"><span class="pre">overflow</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#dau_optimizer.Float64.overflow" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.quantize">
+<span class="sig-name descname"><span class="pre">quantize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.quantize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.quantize" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.quantize_bound">
+<span class="sig-name descname"><span class="pre">quantize_bound</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.quantize_bound"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.quantize_bound" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.dequantize">
+<span class="sig-name descname"><span class="pre">dequantize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.dequantize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.dequantize" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.zeros">
+<span class="sig-name descname"><span class="pre">zeros</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.zeros"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.zeros" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.matvec">
+<span class="sig-name descname"><span class="pre">matvec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.matvec"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.matvec" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.mul">
+<span class="sig-name descname"><span class="pre">mul</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.mul"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.mul" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.add">
+<span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.add"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.add" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.sub">
+<span class="sig-name descname"><span class="pre">sub</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.sub"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.sub" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Float64.half">
+<span class="sig-name descname"><span class="pre">half</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/dau_optimizer/arithmetic.html#Float64.half"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Float64.half" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.ADMM">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">ADMM</span></span><a class="reference internal" href="../../_modules/dau_optimizer/golden.html#ADMM"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.ADMM" title="Link to this definition">¶</a></dt>
+<dd><p>ADMM in the OSQP form, with a fixed step and a cached inverse.</p>
+<p>For <code class="docutils literal notranslate"><span class="pre">l</span> <span class="pre">&lt;=</span> <span class="pre">Ax</span> <span class="pre">&lt;=</span> <span class="pre">u</span></code> the host forms <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">=</span> <span class="pre">P</span> <span class="pre">+</span> <span class="pre">sigma</span> <span class="pre">I</span> <span class="pre">+</span> <span class="pre">rho</span> <span class="pre">A'A</span></code> and
+inverts it once per structure; <code class="docutils literal notranslate"><span class="pre">P</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">A'</span></code>, the inverse, <code class="docutils literal notranslate"><span class="pre">rho</span></code>
+and <code class="docutils literal notranslate"><span class="pre">1/rho</span></code> are rounded into the format. Per solve, from
+<code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">=</span> <span class="pre">z</span> <span class="pre">=</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">0</span></code>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">x</span><span class="o">~</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="n">K</span><span class="o">^-</span><span class="mi">1</span> <span class="p">(</span><span class="n">Px</span> <span class="o">+</span> <span class="n">q</span> <span class="o">+</span> <span class="n">A</span><span class="s1">'(y + rho (Ax - z)))</span>
+<span class="n">z</span><span class="o">~</span> <span class="o">=</span> <span class="n">A</span> <span class="n">x</span><span class="o">~</span>
+<span class="n">x</span>  <span class="o">=</span> <span class="n">alpha</span> <span class="n">x</span><span class="o">~</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">)</span> <span class="n">x</span>
+<span class="n">z</span><span class="o">^</span> <span class="o">=</span> <span class="n">alpha</span> <span class="n">z</span><span class="o">~</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">alpha</span><span class="p">)</span> <span class="n">z</span>
+<span class="n">z</span><span class="o">+</span> <span class="o">=</span> <span class="n">clamp</span><span class="p">(</span><span class="n">z</span><span class="o">^</span> <span class="o">+</span> <span class="n">y</span> <span class="o">/</span> <span class="n">rho</span><span class="p">,</span> <span class="n">l</span><span class="p">,</span> <span class="n">u</span><span class="p">)</span>
+<span class="n">y</span>  <span class="o">=</span> <span class="n">y</span> <span class="o">+</span> <span class="n">rho</span> <span class="p">(</span><span class="n">z</span><span class="o">^</span> <span class="o">-</span> <span class="n">z</span><span class="o">+</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The first line is OSQP’s <code class="docutils literal notranslate"><span class="pre">K</span> <span class="pre">x~</span> <span class="pre">=</span> <span class="pre">sigma</span> <span class="pre">x</span> <span class="pre">-</span> <span class="pre">q</span> <span class="pre">+</span> <span class="pre">A'(rho</span> <span class="pre">z</span> <span class="pre">-</span> <span class="pre">y)</span></code> rearranged
+so that the inverse only preconditions a residual: rounding it changes
+the rate of convergence but not the fixed point, which still satisfies
+<code class="docutils literal notranslate"><span class="pre">Px</span> <span class="pre">+</span> <span class="pre">q</span> <span class="pre">+</span> <span class="pre">A'y</span> <span class="pre">=</span> <span class="pre">0</span></code>. Solving the system directly with a rounded inverse
+puts an error of about <code class="docutils literal notranslate"><span class="pre">||K||^2</span></code> times the rounding into the
+stationarity residual. <code class="docutils literal notranslate"><span class="pre">[P;</span> <span class="pre">A]</span> <span class="pre">x</span></code> is one stacked product, so an
+iteration is four matrix-vector products and no division.</p>
+<p><code class="docutils literal notranslate"><span class="pre">rho</span></code> is one scalar. OSQP raises it on equality rows (by 1e3) and adapts
+it during the solve; a larger <code class="docutils literal notranslate"><span class="pre">rho</span></code> on a budget row grows <code class="docutils literal notranslate"><span class="pre">||K||</span></code> with
+<code class="docutils literal notranslate"><span class="pre">n</span></code> and slowed these families in fixed point, and adapting it would
+need a new inverse, so neither is done here.</p>
+<p>Unlike the fast gradient method there is no general bound on <code class="docutils literal notranslate"><span class="pre">y</span></code>, so
+the word length is chosen by simulation and <a class="reference internal" href="#dau_optimizer.Solution.overflow" title="dau_optimizer.Solution.overflow"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Solution.overflow</span></code></a>
+reports a saturation.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.ADMM.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100</span></em><a class="headerlink" href="#dau_optimizer.ADMM.iterations" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.ADMM.word_bits">
+<span class="sig-name descname"><span class="pre">word_bits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">32</span></em><a class="headerlink" href="#dau_optimizer.ADMM.word_bits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.ADMM.fractional_bits">
+<span class="sig-name descname"><span class="pre">fractional_bits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20</span></em><a class="headerlink" href="#dau_optimizer.ADMM.fractional_bits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.ADMM.rho">
+<span class="sig-name descname"><span class="pre">rho</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#dau_optimizer.ADMM.rho" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.ADMM.sigma">
+<span class="sig-name descname"><span class="pre">sigma</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1e-06</span></em><a class="headerlink" href="#dau_optimizer.ADMM.sigma" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.ADMM.alpha">
+<span class="sig-name descname"><span class="pre">alpha</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.6</span></em><a class="headerlink" href="#dau_optimizer.ADMM.alpha" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.ADMM.solve">
+<span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="problems/index.html#dau_optimizer.problems.QP" title="dau_optimizer.problems.QP"><span class="pre">dau_optimizer.problems.QP</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">exact</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.Solution" title="dau_optimizer.Solution"><span class="pre">Solution</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/golden.html#ADMM.solve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.ADMM.solve" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.FastGradient">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">FastGradient</span></span><a class="reference internal" href="../../_modules/dau_optimizer/golden.html#FastGradient"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FastGradient" title="Link to this definition">¶</a></dt>
+<dd><p>Nesterov’s fast gradient method with constant momentum, for
+<code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">x'Px</span> <span class="pre">+</span> <span class="pre">q'x</span></code> over a box <code class="docutils literal notranslate"><span class="pre">lo</span> <span class="pre">&lt;=</span> <span class="pre">x</span> <span class="pre">&lt;=</span> <span class="pre">hi</span></code>, optionally
+intersected with a budget <code class="docutils literal notranslate"><span class="pre">sum(x)</span> <span class="pre">==</span> <span class="pre">b</span></code>. <code class="docutils literal notranslate"><span class="pre">P</span></code> must be positive definite.</p>
+<p>The host computes <code class="docutils literal notranslate"><span class="pre">L</span></code> and <code class="docutils literal notranslate"><span class="pre">mu</span></code>, the extreme eigenvalues of <code class="docutils literal notranslate"><span class="pre">P</span></code>, and
+from them <code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">=</span> <span class="pre">I</span> <span class="pre">-</span> <span class="pre">P/L</span></code>, the step <code class="docutils literal notranslate"><span class="pre">1/L</span></code> and the momentum
+<code class="docutils literal notranslate"><span class="pre">(sqrt(L)</span> <span class="pre">-</span> <span class="pre">sqrt(mu))</span> <span class="pre">/</span> <span class="pre">(sqrt(L)</span> <span class="pre">+</span> <span class="pre">sqrt(mu))</span></code>. Per solve the card forms
+<code class="docutils literal notranslate"><span class="pre">c</span> <span class="pre">=</span> <span class="pre">-q/L</span></code> with one multiply, then iterates:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">v</span> <span class="o">=</span> <span class="n">M</span> <span class="n">y</span> <span class="o">+</span> <span class="n">c</span>
+<span class="n">x</span><span class="o">+</span> <span class="o">=</span> <span class="n">project</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span><span class="o">+</span> <span class="o">+</span> <span class="n">momentum</span> <span class="p">(</span><span class="n">x</span><span class="o">+</span> <span class="o">-</span> <span class="n">x</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>starting from <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">=</span> <span class="pre">y</span> <span class="pre">=</span> <span class="pre">project(0)</span></code>. Projection onto the box is a clamp.
+With a budget it is <code class="docutils literal notranslate"><span class="pre">clamp(v</span> <span class="pre">-</span> <span class="pre">t)</span></code> with the shift <code class="docutils literal notranslate"><span class="pre">t</span></code> found by
+<code class="docutils literal notranslate"><span class="pre">bisection_steps</span></code> rounds of bisection: halve the bracket, sum the
+clamped vector, compare against <code class="docutils literal notranslate"><span class="pre">b</span></code>. That is shifts, adds and compares
+only; 32 rounds pin <code class="docutils literal notranslate"><span class="pre">t</span></code> to the last bit of a 32-bit word.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FastGradient.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100</span></em><a class="headerlink" href="#dau_optimizer.FastGradient.iterations" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FastGradient.word_bits">
+<span class="sig-name descname"><span class="pre">word_bits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">32</span></em><a class="headerlink" href="#dau_optimizer.FastGradient.word_bits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FastGradient.fractional_bits">
+<span class="sig-name descname"><span class="pre">fractional_bits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">20</span></em><a class="headerlink" href="#dau_optimizer.FastGradient.fractional_bits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.FastGradient.bisection_steps">
+<span class="sig-name descname"><span class="pre">bisection_steps</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">32</span></em><a class="headerlink" href="#dau_optimizer.FastGradient.bisection_steps" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.FastGradient.solve">
+<span class="sig-name descname"><span class="pre">solve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qp</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="problems/index.html#dau_optimizer.problems.QP" title="dau_optimizer.problems.QP"><span class="pre">dau_optimizer.problems.QP</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">exact</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.Solution" title="dau_optimizer.Solution"><span class="pre">Solution</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/golden.html#FastGradient.solve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.FastGradient.solve" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.Solution">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">Solution</span></span><a class="reference internal" href="../../_modules/dau_optimizer/golden.html#Solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Solution" title="Link to this definition">¶</a></dt>
+<dd><p>What a golden method returns.</p>
+<p><code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">y</span></code> are the primal point and the multipliers of <code class="docutils literal notranslate"><span class="pre">l</span> <span class="pre">&lt;=</span> <span class="pre">Ax</span> <span class="pre">&lt;=</span> <span class="pre">u</span></code>
+as floats; <code class="docutils literal notranslate"><span class="pre">x_raw</span></code> is the integer primal iterate (<code class="docutils literal notranslate"><span class="pre">None</span></code> for a float64
+run), the value a card must match bit for bit. Residuals are against the
+true problem: <code class="docutils literal notranslate"><span class="pre">primal_residual</span></code> is the largest constraint violation of
+<code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">dual_residual</span></code> the largest entry of <code class="docutils literal notranslate"><span class="pre">Px</span> <span class="pre">+</span> <span class="pre">q</span> <span class="pre">+</span> <span class="pre">A'y</span></code>.
+<code class="docutils literal notranslate"><span class="pre">overflow</span></code> is set if any value saturated during the solve, including
+data that did not fit the format.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Solution.x">
+<span class="sig-name descname"><span class="pre">x</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.Solution.x" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Solution.y">
+<span class="sig-name descname"><span class="pre">y</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.Solution.y" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Solution.x_raw">
+<span class="sig-name descname"><span class="pre">x_raw</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#dau_optimizer.Solution.x_raw" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Solution.objective">
+<span class="sig-name descname"><span class="pre">objective</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_optimizer.Solution.objective" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Solution.primal_residual">
+<span class="sig-name descname"><span class="pre">primal_residual</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_optimizer.Solution.primal_residual" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Solution.dual_residual">
+<span class="sig-name descname"><span class="pre">dual_residual</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_optimizer.Solution.dual_residual" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Solution.overflow">
+<span class="sig-name descname"><span class="pre">overflow</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#dau_optimizer.Solution.overflow" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Solution.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.Solution.iterations" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.MPC">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">MPC</span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#MPC"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.MPC" title="Link to this definition">¶</a></dt>
+<dd><p>Linear MPC regulating <code class="docutils literal notranslate"><span class="pre">x'</span> <span class="pre">=</span> <span class="pre">Ax</span> <span class="pre">+</span> <span class="pre">Bu</span></code> to the origin.</p>
+<p><code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">sum_t</span> <span class="pre">(x_t'Qx_t</span> <span class="pre">+</span> <span class="pre">u_t'Ru_t)</span> <span class="pre">+</span> <span class="pre">1/2</span> <span class="pre">x_N'Q_N</span> <span class="pre">x_N</span></code> subject to
+the dynamics, <code class="docutils literal notranslate"><span class="pre">x_0</span></code> equal to the measured state, <code class="docutils literal notranslate"><span class="pre">|x_t|</span> <span class="pre">&lt;=</span> <span class="pre">max_state</span></code>
+and <code class="docutils literal notranslate"><span class="pre">|u_t|</span> <span class="pre">&lt;=</span> <span class="pre">max_input</span></code>. <code class="docutils literal notranslate"><span class="pre">A</span></code> is random with spectral radius
+<code class="docutils literal notranslate"><span class="pre">spectral_radius</span></code>, <code class="docutils literal notranslate"><span class="pre">B</span></code> random, <code class="docutils literal notranslate"><span class="pre">Q</span> <span class="pre">=</span> <span class="pre">I</span></code>, <code class="docutils literal notranslate"><span class="pre">R</span> <span class="pre">=</span> <span class="pre">input_weight</span> <span class="pre">I</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Q_N</span></code> the discrete Riccati solution. The initial state changes per solve.</p>
+<p>The canonical variable is <code class="docutils literal notranslate"><span class="pre">(x_0,</span> <span class="pre">...,</span> <span class="pre">x_N,</span> <span class="pre">u_0,</span> <span class="pre">...,</span> <span class="pre">u_{N-1})</span></code>, and the
+first <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">states</span></code> rows of <code class="docutils literal notranslate"><span class="pre">A</span></code> are the equality rows, the first
+<code class="docutils literal notranslate"><span class="pre">states</span></code> of them pinning <code class="docutils literal notranslate"><span class="pre">x_0</span></code>; the rest are the box rows.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.states">
+<span class="sig-name descname"><span class="pre">states</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></em><a class="headerlink" href="#dau_optimizer.MPC.states" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.inputs">
+<span class="sig-name descname"><span class="pre">inputs</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#dau_optimizer.MPC.inputs" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.horizon">
+<span class="sig-name descname"><span class="pre">horizon</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></em><a class="headerlink" href="#dau_optimizer.MPC.horizon" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.spectral_radius">
+<span class="sig-name descname"><span class="pre">spectral_radius</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.02</span></em><a class="headerlink" href="#dau_optimizer.MPC.spectral_radius" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.input_weight">
+<span class="sig-name descname"><span class="pre">input_weight</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></em><a class="headerlink" href="#dau_optimizer.MPC.input_weight" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.max_state">
+<span class="sig-name descname"><span class="pre">max_state</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5.0</span></em><a class="headerlink" href="#dau_optimizer.MPC.max_state" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.max_input">
+<span class="sig-name descname"><span class="pre">max_input</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#dau_optimizer.MPC.max_input" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.initial_state_scale">
+<span class="sig-name descname"><span class="pre">initial_state_scale</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#dau_optimizer.MPC.initial_state_scale" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.seed">
+<span class="sig-name descname"><span class="pre">seed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.MPC.seed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.dynamics">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dynamics</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_optimizer.MPC.dynamics" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.weights">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">weights</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_optimizer.MPC.weights" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#MPC.sample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.MPC.sample" title="Link to this definition">¶</a></dt>
+<dd><p>The measured initial state for one solve.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.qp">
+<span class="sig-name descname"><span class="pre">qp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.QP" title="dau_optimizer.QP"><span class="pre">QP</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#MPC.qp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.MPC.qp" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.cvxpy">
+<span class="sig-name descname"><span class="pre">cvxpy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">cvxpy.Problem</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#MPC.cvxpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.MPC.cvxpy" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.MPC.solution">
+<span class="sig-name descname"><span class="pre">solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">cvxpy.Problem</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#MPC.solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.MPC.solution" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.QP">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">QP</span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#QP"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.QP" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">x'Px</span> <span class="pre">+</span> <span class="pre">q'x</span> <span class="pre">subject</span> <span class="pre">to</span> <span class="pre">l</span> <span class="pre">&lt;=</span> <span class="pre">Ax</span> <span class="pre">&lt;=</span> <span class="pre">u</span></code>, dense.</p>
+<p>Infinite entries of <code class="docutils literal notranslate"><span class="pre">l</span></code> and <code class="docutils literal notranslate"><span class="pre">u</span></code> mean the side is unbounded; <code class="docutils literal notranslate"><span class="pre">l</span> <span class="pre">==</span> <span class="pre">u</span></code>
+is an equality row.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.QP.P">
+<span class="sig-name descname"><span class="pre">P</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.QP.P" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.QP.q">
+<span class="sig-name descname"><span class="pre">q</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.QP.q" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.QP.A">
+<span class="sig-name descname"><span class="pre">A</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.QP.A" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.QP.l">
+<span class="sig-name descname"><span class="pre">l</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.QP.l" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.QP.u">
+<span class="sig-name descname"><span class="pre">u</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.QP.u" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.QP.objective">
+<span class="sig-name descname"><span class="pre">objective</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#QP.objective"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.QP.objective" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.QP.primal_residual">
+<span class="sig-name descname"><span class="pre">primal_residual</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#QP.primal_residual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.QP.primal_residual" title="Link to this definition">¶</a></dt>
+<dd><p>Largest constraint violation of <code class="docutils literal notranslate"><span class="pre">x</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.QP.dual_residual">
+<span class="sig-name descname"><span class="pre">dual_residual</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#QP.dual_residual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.QP.dual_residual" title="Link to this definition">¶</a></dt>
+<dd><p>Largest entry of the stationarity residual <code class="docutils literal notranslate"><span class="pre">Px</span> <span class="pre">+</span> <span class="pre">q</span> <span class="pre">+</span> <span class="pre">A'y</span></code>.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">Portfolio</span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Portfolio"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Portfolio" title="Link to this definition">¶</a></dt>
+<dd><p>Long-only mean-variance portfolio with a factor-model covariance.</p>
+<p><code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">gamma</span> <span class="pre">w'Sw</span> <span class="pre">-</span> <span class="pre">mu'w</span> <span class="pre">+</span> <span class="pre">kappa</span> <span class="pre">||w</span> <span class="pre">-</span> <span class="pre">w_prev||^2</span></code> subject to
+<code class="docutils literal notranslate"><span class="pre">sum(w)</span> <span class="pre">==</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">w</span> <span class="pre">&lt;=</span> <span class="pre">max_weight</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">S</span> <span class="pre">=</span> <span class="pre">F</span> <span class="pre">diag(f)</span> <span class="pre">F'</span> <span class="pre">+</span> <span class="pre">diag(d)</span></code>. The structure (<code class="docutils literal notranslate"><span class="pre">S</span></code> and the bounds) comes
+from <code class="docutils literal notranslate"><span class="pre">seed</span></code>; the expected returns <code class="docutils literal notranslate"><span class="pre">mu</span></code> and previous weights <code class="docutils literal notranslate"><span class="pre">w_prev</span></code>
+change per solve. The quadratic turnover term is expanded, so the problem
+is a QP in <code class="docutils literal notranslate"><span class="pre">w</span></code> alone with a dense <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">(gamma</span> <span class="pre">S</span> <span class="pre">+</span> <span class="pre">kappa</span> <span class="pre">I)</span></code>; its
+constant <code class="docutils literal notranslate"><span class="pre">kappa</span> <span class="pre">||w_prev||^2</span></code> is kept in neither form.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.n">
+<span class="sig-name descname"><span class="pre">n</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.Portfolio.n" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.factors">
+<span class="sig-name descname"><span class="pre">factors</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></em><a class="headerlink" href="#dau_optimizer.Portfolio.factors" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.risk_aversion">
+<span class="sig-name descname"><span class="pre">risk_aversion</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2.0</span></em><a class="headerlink" href="#dau_optimizer.Portfolio.risk_aversion" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.turnover_penalty">
+<span class="sig-name descname"><span class="pre">turnover_penalty</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></em><a class="headerlink" href="#dau_optimizer.Portfolio.turnover_penalty" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.max_weight">
+<span class="sig-name descname"><span class="pre">max_weight</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></em><a class="headerlink" href="#dau_optimizer.Portfolio.max_weight" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.seed">
+<span class="sig-name descname"><span class="pre">seed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.Portfolio.seed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.__post_init__">
+<span class="sig-name descname"><span class="pre">__post_init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Portfolio.__post_init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Portfolio.__post_init__" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.covariance">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">covariance</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.Portfolio.covariance" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Portfolio.sample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Portfolio.sample" title="Link to this definition">¶</a></dt>
+<dd><p>Expected returns and previous weights for one solve.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.qp">
+<span class="sig-name descname"><span class="pre">qp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.QP" title="dau_optimizer.QP"><span class="pre">QP</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Portfolio.qp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Portfolio.qp" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.cvxpy">
+<span class="sig-name descname"><span class="pre">cvxpy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">cvxpy.Problem</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Portfolio.cvxpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Portfolio.cvxpy" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Portfolio.solution">
+<span class="sig-name descname"><span class="pre">solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">cvxpy.Problem</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Portfolio.solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Portfolio.solution" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_optimizer.assign">
+<span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">assign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">cvxpy.Problem</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#assign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.assign" title="Link to this definition">¶</a></dt>
+<dd><p>Set the problem’s parameters from a <code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code> dict.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.DAU">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">DAU</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">iterations</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">word_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">32</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fractional_bits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rho</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0001</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/dau_optimizer/solver.html#DAU"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.DAU" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">cvxpy.reductions.solvers.qp_solvers.qp_solver.QpSolver</span></code></p>
+<p><code class="docutils literal notranslate"><span class="pre">problem.solve(solver=DAU())</span></code> for QPs with linear constraints.</p>
+<p>Runs <a class="reference internal" href="golden/index.html#dau_optimizer.golden.ADMM" title="dau_optimizer.golden.ADMM"><code class="xref py py-class docutils literal notranslate"><span class="pre">ADMM</span></code></a> at the given iteration count and
+format. The status is <code class="docutils literal notranslate"><span class="pre">optimal</span></code> when both residuals against the true
+problem are at most <code class="docutils literal notranslate"><span class="pre">tolerance</span></code>, <code class="docutils literal notranslate"><span class="pre">optimal_inaccurate</span></code> when they are
+not, and <code class="docutils literal notranslate"><span class="pre">solver_error</span></code> if the integer datapath overflowed. Settings go
+to the constructor; <code class="docutils literal notranslate"><span class="pre">solve</span></code> takes none.</p>
+<p>Construct a reduction for reducing <cite>problem</cite>.</p>
+<p>If <cite>problem</cite> is not None, then a subsequent invocation of <cite>reduce()</cite>
+will reduce <cite>problem</cite> and return an equivalent one.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.DAU.method">
+<span class="sig-name descname"><span class="pre">method</span></span><a class="headerlink" href="#dau_optimizer.DAU.method" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.DAU.tolerance">
+<span class="sig-name descname"><span class="pre">tolerance</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0001</span></em><a class="headerlink" href="#dau_optimizer.DAU.tolerance" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.DAU.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/solver.html#DAU.name"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.DAU.name" title="Link to this definition">¶</a></dt>
+<dd><p>The name of the solver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.DAU.import_solver">
+<span class="sig-name descname"><span class="pre">import_solver</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/solver.html#DAU.import_solver"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.DAU.import_solver" title="Link to this definition">¶</a></dt>
+<dd><p>Imports the solver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.DAU.cite">
+<span class="sig-name descname"><span class="pre">cite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/solver.html#DAU.cite"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.DAU.cite" title="Link to this definition">¶</a></dt>
+<dd><p>Return bibtex citation for the solver.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.DAU.solve_via_data">
+<span class="sig-name descname"><span class="pre">solve_via_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warm_start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_opts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="golden/index.html#dau_optimizer.golden.Solution" title="dau_optimizer.golden.Solution"><span class="pre">dau_optimizer.golden.Solution</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/solver.html#DAU.solve_via_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.DAU.solve_via_data" title="Link to this definition">¶</a></dt>
+<dd><p>Solve a problem represented by data returned from apply.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.DAU.invert">
+<span class="sig-name descname"><span class="pre">invert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solution</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="golden/index.html#dau_optimizer.golden.Solution" title="dau_optimizer.golden.Solution"><span class="pre">dau_optimizer.golden.Solution</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">inverse_data</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">cvxpy.reductions.solution.Solution</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/solver.html#DAU.invert"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.DAU.invert" title="Link to this definition">¶</a></dt>
+<dd><p>Returns a solution to the original problem given the inverse_data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>solution</strong> (<a class="reference internal" href="#dau_optimizer.Solution" title="dau_optimizer.Solution"><em>Solution</em></a>) – A solution to a problem that generated the inverse_data.</p></li>
+<li><p><strong>inverse_data</strong> – The data encoding the original problem.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A solution to the original problem.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#dau_optimizer.Solution" title="dau_optimizer.Solution">Solution</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 </section>
 
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination">
-  <a class="fd-pagination-card fd-pagination-prev" href="../test_all/index.html" title="Previous: test_all">
+  <a class="fd-pagination-card fd-pagination-prev" href="../test_golden/index.html" title="Previous: test_golden">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Previous</span>
-      <span class="fd-pagination-title">test_all</span>
+      <span class="fd-pagination-title">test_golden</span>
     </span>
+  </a>
+  <a class="fd-pagination-card fd-pagination-next" href="arithmetic/index.html" title="Next: dau_optimizer.arithmetic">
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Next</span>
+      <span class="fd-pagination-title">dau_optimizer.arithmetic</span>
+    </span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
 </nav>
 <footer id="fd-footer">
@@ -194,13 +1223,316 @@
       <path class="fd-toc-thumb" fill="none" />
     </svg><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
+    <a href="#submodules">Submodules</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#attributes">Attributes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#classes">Classes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#functions">Functions</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#package-contents">Package Contents</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.__version__">__version__</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.FixedPoint">FixedPoint</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.word_bits">FixedPoint.word_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.fractional_bits">FixedPoint.fractional_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.maximum">FixedPoint.maximum</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.minimum">FixedPoint.minimum</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.overflow">FixedPoint.overflow</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint._saturate">FixedPoint._saturate()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint._round">FixedPoint._round()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.quantize">FixedPoint.quantize()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.quantize_bound">FixedPoint.quantize_bound()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.dequantize">FixedPoint.dequantize()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.zeros">FixedPoint.zeros()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.matvec">FixedPoint.matvec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.mul">FixedPoint.mul()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.add">FixedPoint.add()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.sub">FixedPoint.sub()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FixedPoint.half">FixedPoint.half()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Float64">Float64</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.overflow">Float64.overflow</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.quantize">Float64.quantize()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.quantize_bound">Float64.quantize_bound()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.dequantize">Float64.dequantize()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.zeros">Float64.zeros()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.matvec">Float64.matvec()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.mul">Float64.mul()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.add">Float64.add()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.sub">Float64.sub()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Float64.half">Float64.half()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.ADMM">ADMM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.iterations">ADMM.iterations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.word_bits">ADMM.word_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.fractional_bits">ADMM.fractional_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.rho">ADMM.rho</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.sigma">ADMM.sigma</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.alpha">ADMM.alpha</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.ADMM.solve">ADMM.solve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.FastGradient">FastGradient</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.iterations">FastGradient.iterations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.word_bits">FastGradient.word_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.fractional_bits">FastGradient.fractional_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.bisection_steps">FastGradient.bisection_steps</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.FastGradient.solve">FastGradient.solve()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Solution">Solution</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.x">Solution.x</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.y">Solution.y</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.x_raw">Solution.x_raw</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.objective">Solution.objective</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.primal_residual">Solution.primal_residual</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.dual_residual">Solution.dual_residual</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.overflow">Solution.overflow</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Solution.iterations">Solution.iterations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.MPC">MPC</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.states">MPC.states</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.inputs">MPC.inputs</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.horizon">MPC.horizon</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.spectral_radius">MPC.spectral_radius</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.input_weight">MPC.input_weight</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.max_state">MPC.max_state</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.max_input">MPC.max_input</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.initial_state_scale">MPC.initial_state_scale</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.seed">MPC.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.dynamics">MPC.dynamics</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.weights">MPC.weights</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.sample">MPC.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.qp">MPC.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.cvxpy">MPC.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.MPC.solution">MPC.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.QP">QP</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.P">QP.P</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.q">QP.q</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.A">QP.A</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.l">QP.l</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.u">QP.u</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.objective">QP.objective()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.primal_residual">QP.primal_residual()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.QP.dual_residual">QP.dual_residual()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Portfolio">Portfolio</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.n">Portfolio.n</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.factors">Portfolio.factors</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.risk_aversion">Portfolio.risk_aversion</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.turnover_penalty">Portfolio.turnover_penalty</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.max_weight">Portfolio.max_weight</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.seed">Portfolio.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.__post_init__">Portfolio.__post_init__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.covariance">Portfolio.covariance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.sample">Portfolio.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.qp">Portfolio.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.cvxpy">Portfolio.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Portfolio.solution">Portfolio.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.assign">assign()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.DAU">DAU</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.method">DAU.method</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.tolerance">DAU.tolerance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.name">DAU.name()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.import_solver">DAU.import_solver()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.cite">DAU.cite()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.solve_via_data">DAU.solve_via_data()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.DAU.invert">DAU.invert()</a>
   </li>
 </ul>
 

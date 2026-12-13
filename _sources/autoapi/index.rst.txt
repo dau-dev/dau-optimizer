@@ -7,6 +7,9 @@ This page contains auto-generated API reference documentation [#f1]_.
    :titlesonly:
 
    /autoapi/test_all/index
+   /autoapi/test_solver/index
+   /autoapi/test_golden/index
    /autoapi/dau_optimizer/index
+   /autoapi/test_problems/index
 
 .. [#f1] Created with `sphinx-autoapi <https://github.com/readthedocs/sphinx-autoapi>`_

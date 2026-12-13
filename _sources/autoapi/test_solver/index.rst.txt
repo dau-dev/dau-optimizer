@@ -1,0 +1,28 @@
+test_solver
+===========
+
+.. py:module:: test_solver
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_solver.test_cvxpy_round_trip
+   test_solver.test_too_few_iterations_is_inaccurate
+   test_solver.test_overflow_is_a_solver_error
+   test_solver.test_options_go_to_the_constructor
+
+
+Module Contents
+---------------
+
+.. py:function:: test_cvxpy_round_trip(family)
+
+.. py:function:: test_too_few_iterations_is_inaccurate()
+
+.. py:function:: test_overflow_is_a_solver_error()
+
+.. py:function:: test_options_go_to_the_constructor()
+

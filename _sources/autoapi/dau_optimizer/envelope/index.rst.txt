@@ -1,0 +1,82 @@
+dau_optimizer.envelope
+======================
+
+.. py:module:: dau_optimizer.envelope
+
+.. autoapi-nested-parse::
+
+   Error of the golden methods against a reference, by iterations and fractional bits.
+
+   ``python -m dau_optimizer.envelope`` prints the table for both families.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.envelope.EnvelopeRow
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_optimizer.envelope.error_envelope
+   dau_optimizer.envelope.format_envelope
+
+
+Module Contents
+---------------
+
+.. py:class:: EnvelopeRow
+
+   Worst case over the samples at one operating point.
+
+   ``fractional_bits`` is ``None`` for the float64 run of the same iteration.
+   ``objective_error`` is ``|f(x) - f*| / max(1, |f*|)``, ``solution_error`` is
+   ``max |x - x*|``.
+
+
+   .. py:attribute:: method
+      :type:  str
+
+
+   .. py:attribute:: iterations
+      :type:  int
+
+
+   .. py:attribute:: fractional_bits
+      :type:  int | None
+
+
+   .. py:attribute:: objective_error
+      :type:  float
+
+
+   .. py:attribute:: solution_error
+      :type:  float
+
+
+   .. py:attribute:: primal_residual
+      :type:  float
+
+
+   .. py:attribute:: dual_residual
+      :type:  float
+
+
+   .. py:attribute:: overflow
+      :type:  bool
+
+
+.. py:function:: error_envelope(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC, method: type[dau_optimizer.golden.ADMM | dau_optimizer.golden.FastGradient], iterations: tuple[int, ...], fractional_bits: tuple[int, ...], samples: int = 4, word_bits: int = 32) -> list[EnvelopeRow]
+
+   Run ``method`` on ``samples`` instances of ``family`` at every
+   (iterations, fractional bits) pair and in float64, against Clarabel.
+
+
+.. py:function:: format_envelope(rows: list[EnvelopeRow]) -> str
+

@@ -1,0 +1,50 @@
+test_problems
+=============
+
+.. py:module:: test_problems
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_problems.FAMILIES
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_problems._moreau_runs
+   test_problems.test_generators_are_deterministic
+   test_problems.test_structure_is_fixed_by_the_seed
+   test_problems.test_canonical_and_cvxpy_forms_agree
+   test_problems.test_parameters_are_the_per_solve_values
+   test_problems.test_osqp_and_clarabel_agree
+   test_problems.test_moreau_agrees_with_clarabel
+   test_problems.test_assign_sets_parameters
+
+
+Module Contents
+---------------
+
+.. py:data:: FAMILIES
+
+.. py:function:: _moreau_runs() -> bool
+
+.. py:function:: test_generators_are_deterministic(family)
+
+.. py:function:: test_structure_is_fixed_by_the_seed()
+
+.. py:function:: test_canonical_and_cvxpy_forms_agree(family)
+
+.. py:function:: test_parameters_are_the_per_solve_values()
+
+.. py:function:: test_osqp_and_clarabel_agree(family)
+
+.. py:function:: test_moreau_agrees_with_clarabel(family)
+
+.. py:function:: test_assign_sets_parameters()
+

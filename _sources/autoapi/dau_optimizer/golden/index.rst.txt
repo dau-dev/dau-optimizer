@@ -1,0 +1,205 @@
+dau_optimizer.golden
+====================
+
+.. py:module:: dau_optimizer.golden
+
+.. autoapi-nested-parse::
+
+   Fixed-iteration first-order QP methods, exact in integer arithmetic.
+
+   These are the golden models for a card: a card running one of these methods
+   at the same word length and iteration count must return the same integers.
+   Each method runs a fixed number of iterations with no convergence test and
+   no division inside the loop. The host computes everything that needs a
+   division or a factorization once per structure (step sizes, momentum, the
+   inverse of the ADMM system matrix) and rounds it into the format; per solve
+   only the vectors ``q``, ``l`` and ``u`` change.
+
+   ``solve(qp)`` runs the integer model; ``solve(qp, exact=False)`` runs the
+   same iteration in float64, so the gap between the two is quantization error
+   and the gap between float64 and a reference solver is iteration error. Both
+   report residuals of the returned point against the true (unquantized)
+   problem.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.golden.Solution
+   dau_optimizer.golden.FastGradient
+   dau_optimizer.golden.ADMM
+
+
+Module Contents
+---------------
+
+.. py:class:: Solution
+
+   What a golden method returns.
+
+   ``x`` and ``y`` are the primal point and the multipliers of ``l <= Ax <= u``
+   as floats; ``x_raw`` is the integer primal iterate (``None`` for a float64
+   run), the value a card must match bit for bit. Residuals are against the
+   true problem: ``primal_residual`` is the largest constraint violation of
+   ``x`` and ``dual_residual`` the largest entry of ``Px + q + A'y``.
+   ``overflow`` is set if any value saturated during the solve, including
+   data that did not fit the format.
+
+
+   .. py:attribute:: x
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: y
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: x_raw
+      :type:  numpy.ndarray | None
+
+
+   .. py:attribute:: objective
+      :type:  float
+
+
+   .. py:attribute:: primal_residual
+      :type:  float
+
+
+   .. py:attribute:: dual_residual
+      :type:  float
+
+
+   .. py:attribute:: overflow
+      :type:  bool
+
+
+   .. py:attribute:: iterations
+      :type:  int
+
+
+.. py:class:: FastGradient
+
+   Nesterov's fast gradient method with constant momentum, for
+   ``minimize 1/2 x'Px + q'x`` over a box ``lo <= x <= hi``, optionally
+   intersected with a budget ``sum(x) == b``. ``P`` must be positive definite.
+
+   The host computes ``L`` and ``mu``, the extreme eigenvalues of ``P``, and
+   from them ``M = I - P/L``, the step ``1/L`` and the momentum
+   ``(sqrt(L) - sqrt(mu)) / (sqrt(L) + sqrt(mu))``. Per solve the card forms
+   ``c = -q/L`` with one multiply, then iterates::
+
+       v = M y + c
+       x+ = project(v)
+       y = x+ + momentum (x+ - x)
+
+   starting from ``x = y = project(0)``. Projection onto the box is a clamp.
+   With a budget it is ``clamp(v - t)`` with the shift ``t`` found by
+   ``bisection_steps`` rounds of bisection: halve the bracket, sum the
+   clamped vector, compare against ``b``. That is shifts, adds and compares
+   only; 32 rounds pin ``t`` to the last bit of a 32-bit word.
+
+
+   .. py:attribute:: iterations
+      :type:  int
+      :value: 100
+
+
+
+   .. py:attribute:: word_bits
+      :type:  int
+      :value: 32
+
+
+
+   .. py:attribute:: fractional_bits
+      :type:  int
+      :value: 20
+
+
+
+   .. py:attribute:: bisection_steps
+      :type:  int
+      :value: 32
+
+
+
+   .. py:method:: solve(qp: dau_optimizer.problems.QP, exact: bool = True) -> Solution
+
+
+.. py:class:: ADMM
+
+   ADMM in the OSQP form, with a fixed step and a cached inverse.
+
+   For ``l <= Ax <= u`` the host forms ``K = P + sigma I + rho A'A`` and
+   inverts it once per structure; ``P``, ``A``, ``A'``, the inverse, ``rho``
+   and ``1/rho`` are rounded into the format. Per solve, from
+   ``x = z = y = 0``::
+
+       x~ = x - K^-1 (Px + q + A'(y + rho (Ax - z)))
+       z~ = A x~
+       x  = alpha x~ + (1 - alpha) x
+       z^ = alpha z~ + (1 - alpha) z
+       z+ = clamp(z^ + y / rho, l, u)
+       y  = y + rho (z^ - z+)
+
+   The first line is OSQP's ``K x~ = sigma x - q + A'(rho z - y)`` rearranged
+   so that the inverse only preconditions a residual: rounding it changes
+   the rate of convergence but not the fixed point, which still satisfies
+   ``Px + q + A'y = 0``. Solving the system directly with a rounded inverse
+   puts an error of about ``||K||^2`` times the rounding into the
+   stationarity residual. ``[P; A] x`` is one stacked product, so an
+   iteration is four matrix-vector products and no division.
+
+   ``rho`` is one scalar. OSQP raises it on equality rows (by 1e3) and adapts
+   it during the solve; a larger ``rho`` on a budget row grows ``||K||`` with
+   ``n`` and slowed these families in fixed point, and adapting it would
+   need a new inverse, so neither is done here.
+
+   Unlike the fast gradient method there is no general bound on ``y``, so
+   the word length is chosen by simulation and :attr:`Solution.overflow`
+   reports a saturation.
+
+
+   .. py:attribute:: iterations
+      :type:  int
+      :value: 100
+
+
+
+   .. py:attribute:: word_bits
+      :type:  int
+      :value: 32
+
+
+
+   .. py:attribute:: fractional_bits
+      :type:  int
+      :value: 20
+
+
+
+   .. py:attribute:: rho
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: sigma
+      :type:  float
+      :value: 1e-06
+
+
+
+   .. py:attribute:: alpha
+      :type:  float
+      :value: 1.6
+
+
+
+   .. py:method:: solve(qp: dau_optimizer.problems.QP, exact: bool = True) -> Solution
+
+

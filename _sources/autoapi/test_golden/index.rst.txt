@@ -1,0 +1,37 @@
+test_golden
+===========
+
+.. py:module:: test_golden
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_golden.test_matvec_is_exact
+   test_golden.test_saturation_sets_overflow
+   test_golden.test_golden_is_bit_reproducible
+   test_golden.test_fast_gradient_needs_box_and_budget
+   test_golden.test_golden_meets_the_envelope
+   test_golden.test_more_fractional_bits_reduce_error
+   test_golden.test_golden_meets_the_envelope_at_larger_n
+
+
+Module Contents
+---------------
+
+.. py:function:: test_matvec_is_exact()
+
+.. py:function:: test_saturation_sets_overflow()
+
+.. py:function:: test_golden_is_bit_reproducible(method, family)
+
+.. py:function:: test_fast_gradient_needs_box_and_budget()
+
+.. py:function:: test_golden_meets_the_envelope(method, family)
+
+.. py:function:: test_more_fractional_bits_reduce_error()
+
+.. py:function:: test_golden_meets_the_envelope_at_larger_n(family)
+

@@ -1,0 +1,150 @@
+dau_optimizer.arithmetic
+========================
+
+.. py:module:: dau_optimizer.arithmetic
+
+.. autoapi-nested-parse::
+
+   The two arithmetics the golden methods run in.
+
+   The methods in :mod:`dau_optimizer.golden` are written once against this
+   small interface, so the float64 run and the integer run are the same
+   iteration and their difference is quantization error alone.
+
+   :class:`FixedPoint` is the exact integer model. Every value is a signed
+   ``word_bits`` integer with ``fractional_bits`` fractional bits. A product is
+   formed exactly, accumulated exactly (a matrix-vector product sums full-width
+   products, as a DSP cascade does), rounded once to nearest with ties up (add
+   half an LSB, arithmetic shift) and saturated to the word. Any saturation sets
+   the sticky :attr:`FixedPoint.overflow` flag. There is no division.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.arithmetic.Float64
+   dau_optimizer.arithmetic.FixedPoint
+
+
+Module Contents
+---------------
+
+.. py:class:: Float64
+
+   IEEE double arithmetic with the :class:`FixedPoint` interface.
+
+
+   .. py:attribute:: overflow
+      :value: False
+
+
+
+   .. py:method:: quantize(a) -> numpy.ndarray
+
+
+   .. py:method:: quantize_bound(a) -> numpy.ndarray
+
+
+   .. py:method:: dequantize(a) -> numpy.ndarray
+
+
+   .. py:method:: zeros(n: int) -> numpy.ndarray
+
+
+   .. py:method:: matvec(m: numpy.ndarray, x: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: mul(a, b) -> numpy.ndarray
+
+
+   .. py:method:: add(a, b) -> numpy.ndarray
+
+
+   .. py:method:: sub(a, b) -> numpy.ndarray
+
+
+   .. py:method:: half(a)
+
+
+.. py:class:: FixedPoint(word_bits: int, fractional_bits: int)
+
+   Exact signed fixed-point arithmetic, Q(word_bits - fractional_bits).fractional_bits.
+
+   One instance per solve: :attr:`overflow` is sticky.
+
+
+   .. py:attribute:: word_bits
+
+
+   .. py:attribute:: fractional_bits
+
+
+   .. py:attribute:: maximum
+
+
+   .. py:attribute:: minimum
+
+
+   .. py:attribute:: overflow
+      :value: False
+
+
+
+   .. py:method:: _saturate(v: numpy.ndarray) -> numpy.ndarray
+
+
+   .. py:method:: _round(v)
+
+      Drop ``fractional_bits`` from a double-width value, to nearest, ties up.
+
+
+
+   .. py:method:: quantize(a) -> numpy.ndarray
+
+      Round reals to the format; a value that does not fit overflows.
+
+
+
+   .. py:method:: quantize_bound(a) -> numpy.ndarray
+
+      Like :meth:`quantize`, but an infinite bound saturates without overflow.
+
+
+
+   .. py:method:: dequantize(a) -> numpy.ndarray
+
+
+   .. py:method:: zeros(n: int) -> numpy.ndarray
+
+
+   .. py:method:: matvec(m: numpy.ndarray, x: numpy.ndarray) -> numpy.ndarray
+
+      ``m @ x`` accumulated exactly, rounded once per output.
+
+      ``m`` is split into 16-bit limbs so that each partial sum fits int64
+      for any ``word_bits <= 32`` and up to 2**15 columns; the limbs are
+      recombined in Python integers, one per output.
+
+
+
+   .. py:method:: mul(a, b) -> numpy.ndarray
+
+      Elementwise product; two words multiply exactly in int64.
+
+
+
+   .. py:method:: add(a, b) -> numpy.ndarray
+
+
+   .. py:method:: sub(a, b) -> numpy.ndarray
+
+
+   .. py:method:: half(a)
+
+      Halve with an arithmetic shift (floor), as the hardware does.
+
+
+
