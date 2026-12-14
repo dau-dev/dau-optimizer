@@ -11,8 +11,10 @@ Submodules
    :maxdepth: 1
 
    /autoapi/dau_optimizer/arithmetic/index
+   /autoapi/dau_optimizer/bench/index
    /autoapi/dau_optimizer/envelope/index
    /autoapi/dau_optimizer/golden/index
+   /autoapi/dau_optimizer/model/index
    /autoapi/dau_optimizer/problems/index
    /autoapi/dau_optimizer/reference/index
    /autoapi/dau_optimizer/solver/index

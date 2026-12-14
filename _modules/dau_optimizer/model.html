@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>dau_optimizer.model &#8212; dau optimizer v0.0.0</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fuma.css?v=ca04d621" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fuma-code.css?v=a950e949" />
+    <link rel="stylesheet" type="text/css" href="../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fonts/fuma-fonts.css?v=c2892c73" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/custom.css?v=88c24c6a" />
+    <script src="../../_static/documentation_options.js?v=7026087e"></script>
+    <script src="../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script data-searchlite-index="searchlite-index.json" defer="defer" src="../../_static/searchlite.js?v=a5320898"></script>
+    <script defer="defer" src="../../_static/fuma.js?v=9c325f6c"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+import elkLayouts from "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.0/dist/mermaid-layout-elk.esm.min.mjs"
+
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (true) {
+                                        addZoomToSvgs(d3.selectAll(".mermaid").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (true) {
+        const mermaids_to_add_zoom = -1 === -1 ? mermaids_active.length : -1;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll(".mermaid").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (true) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+// Resolves once the lazily-loaded zenuml plugin has registered (or immediately
+// when the page has no zenuml diagram). `load` awaits this before rendering.
+let zenumlReady = Promise.resolve();
+const pageHasZenuml = () => [...document.querySelectorAll(".mermaid")].some((el) => {
+    const code = el.getAttribute("data-original-code") || el.textContent || "";
+    const diagram = code
+        .replace(/^\s*---\s*\n[^]*?\n---\s*/, "")
+        .replace(/^\s*%%\{[^]*?\}%%\s*/, "");
+    return /^\s*zenuml\b/i.test(diagram);
+});
+
+
+const load = async () => {
+    initStyles();
+
+
+    // Wait for the zenuml plugin (loaded lazily below) to finish registering
+    // before rendering, so zenuml diagrams are recognised.
+    await zenumlReady;
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+mermaid.registerLayoutLoaders(elkLayouts);
+
+
+
+// Only load and register the zenuml plugin when the page actually contains a
+// zenuml diagram. This avoids fetching the (large) zenuml bundle on every page,
+// and avoids its side effects where they are not needed. The import is kept off
+// the module's top level (no top-level await) so the "load" listener below is
+// still registered synchronously; `load` awaits `zenumlReady` before rendering.
+if (pageHasZenuml()) {
+    // The zenuml bundle injects a stylesheet that declares generic design tokens
+    // (--background, --border, --white, ...) on :root, clobbering identically-named
+    // tokens in the host theme (sphinxawesome, shibuya, ...) and causing a flash of
+    // restyled page content. Confine those declarations to the zenuml diagram
+    // subtree so they no longer leak onto the host page.
+    const descopeZenumlStyle = (node) => {
+        if (!node || node.tagName !== "STYLE" || node.hasAttribute("data-zenuml-descoped")) return;
+        const css = node.textContent || "";
+        if (!css.includes("--occurance-border")) return; // zenuml stylesheet signature
+        node.setAttribute("data-zenuml-descoped", "true");
+        node.textContent = css.replace(/:root\b/g, ".zenuml");
+    };
+    new MutationObserver((records) => {
+        for (const rec of records) {
+            for (const node of rec.addedNodes) descopeZenumlStyle(node);
+        }
+    }).observe(document.head, { childList: true });
+
+    zenumlReady = import("https://cdn.jsdelivr.net/npm/@mermaid-js/mermaid-zenuml@0.2.2/dist/mermaid-zenuml.esm.min.mjs").then(({ default: zenumlLayouts }) => {
+        mermaid.registerExternalDiagrams([zenumlLayouts]);
+    });
+}
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script>
+    <script src="../../_static/js/custom.js?v=956e5d78"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem("fuma-theme");
+          if (stored) {
+            root.classList.add(stored === "dark" ? "dark" : "light");
+            root.style.colorScheme = stored === "dark" ? "dark" : "light";
+          }
+          if (localStorage.getItem("fuma-sidebar") === "collapsed") root.dataset.sidebarCollapsed = "true";
+          if (localStorage.getItem("fuma-toc") === "collapsed") root.dataset.tocCollapsed = "true";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+<body class="fd-body" data-layout="docs" data-toc-style="normal" data-open-level="0">
+<div id="fd-layout"><header id="fd-subnav">
+  <div class="fd-subnav-inner">
+    <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau optimizer v0.0.0</span>
+</a>
+
+    <div class="fd-nav-actions">
+      <button type="button" class="fd-icon-button" data-fd-search-open aria-label="Search" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <a class="fd-icon-button" href="https://github.com/dau-dev/dau-optimizer" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="fd-icon-button fd-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-dark"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside id="fd-sidebar" aria-label="Documentation">
+  <div class="fd-sidebar-header">
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../index.html"><span class="fd-brand-name">dau optimizer v0.0.0</span>
+</a>
+      <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+    </div>
+    <button type="button" class="fd-search-trigger" data-fd-search-open title="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd class="fd-kbd">/</kbd>
+    </button>
+  </div>
+
+  <nav class="fd-sidebar-nav">
+    <div class="fd-sidebar-group">
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: API Reference">
+        <a class="fd-link" href="../../autoapi/index.html">
+          <span class="fd-link-text">API Reference</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_all/index.html">
+      <span class="fd-link-text">test_all</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_model/index.html">
+      <span class="fd-link-text">test_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_bench/index.html">
+      <span class="fd-link-text">test_bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_solver/index.html">
+      <span class="fd-link-text">test_solver</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_golden/index.html">
+      <span class="fd-link-text">test_golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_optimizer">
+        <a class="fd-link" href="../../autoapi/dau_optimizer/index.html">
+          <span class="fd-link-text">dau_optimizer</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/arithmetic/index.html">
+      <span class="fd-link-text">dau_optimizer.arithmetic</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/bench/index.html">
+      <span class="fd-link-text">dau_optimizer.bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/envelope/index.html">
+      <span class="fd-link-text">dau_optimizer.envelope</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/golden/index.html">
+      <span class="fd-link-text">dau_optimizer.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/model/index.html">
+      <span class="fd-link-text">dau_optimizer.model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/problems/index.html">
+      <span class="fd-link-text">dau_optimizer.problems</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/reference/index.html">
+      <span class="fd-link-text">dau_optimizer.reference</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/solver/index.html">
+      <span class="fd-link-text">dau_optimizer.solver</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_problems/index.html">
+      <span class="fd-link-text">test_problems</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </div>
+  </nav>
+
+  <div class="fd-sidebar-footer">
+    <div class="fd-toolbar">
+      <a class="fd-toolbar-item" href="https://github.com/dau-dev/dau-optimizer" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <div class="fd-theme-switch" role="group" aria-label="Theme">
+        <button type="button" class="fd-theme-option" data-fd-theme="light" aria-label="Light theme" title="Light theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button type="button" class="fd-theme-option" data-fd-theme="dark" aria-label="Dark theme" title="Dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></button>
+      </div>
+    </div>
+  </div>
+</aside>
+<button type="button" id="fd-sidebar-restore" class="fd-icon-button" aria-label="Expand sidebar" title="Expand sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<div class="fd-sidebar-scrim" hidden></div>
+
+  <main id="fd-main">
+    <article class="fd-page">
+<nav class="fd-breadcrumbs" aria-label="Breadcrumbs">
+  <ol>
+    <li>
+      <a href="../index.html">Module code</a>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
+    </li>
+    <li aria-current="page">dau_optimizer.model</li>
+  </ol>
+</nav>
+      <div class="fd-prose">
+  <h1>Source code for dau_optimizer.model</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Rate and resource model for a card running a golden method over a batch.</span>
+
+<span class="sd">Every board fact is a parameter: a :class:`Part` carries the FPGA's resources</span>
+<span class="sd">from its data sheet and a :class:`Card` the clock, the host link rate and the</span>
+<span class="sd">fixed cost of one job. :func:`estimate` sizes an engine for a</span>
+<span class="sd">:class:`Workload` (one method at one word length on one problem size), fits</span>
+<span class="sd">as many engines as the part allows and returns the rate in microseconds per</span>
+<span class="sd">solve over a batch. :func:`gate` puts that next to the host's best measured</span>
+<span class="sd">form (``python -m dau_optimizer.bench``) and says whether the card is worth</span>
+<span class="sd">building for the structure.</span>
+
+<span class="sd">The model is deliberately generous to the card, so a loss under it is a loss:</span>
+
+<span class="sd">* every DSP48 is available to the engines and busy on every cycle;</span>
+<span class="sd">* control, pipeline latency and the dependency between the products of one</span>
+<span class="sd">  iteration cost nothing (solves are interleaved to hide them);</span>
+<span class="sd">* the link streams while the engines compute, so a solve costs the larger</span>
+<span class="sd">  of compute and transfer, plus the fixed job cost spread over the batch.</span>
+
+<span class="sd">An engine has ``lanes`` multiply-accumulate lanes, each producing one output</span>
+<span class="sd">row of a matrix-vector product per row length of cycles, and its own copy of</span>
+<span class="sd">the method's matrices in block RAM. A lane multiplies two words exactly, so a</span>
+<span class="sd">32-bit word takes four DSP48E1 (25 x 18 signed multipliers) and an 18-bit</span>
+<span class="sd">word one. The fast gradient method's budget projection runs one bisection</span>
+<span class="sd">round per cycle on ``n`` clamp-and-add units beside the lanes; ADMM clamps</span>
+<span class="sd">``z`` on ``n + m`` units. LUTs per engine are estimated as</span>
+<span class="sd">:data:`LUTS_PER_ENGINE` plus four per bit for each lane and each clamp unit</span>
+<span class="sd">(accumulate, round, saturate, compare).</span>
+
+<span class="sd">``python -m dau_optimizer.model`` prints the estimate for the problem</span>
+<span class="sd">families; pass ``--host-us family=µs`` to apply the gate.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.golden</span><span class="w"> </span><span class="kn">import</span> <span class="n">ADMM</span><span class="p">,</span> <span class="n">FastGradient</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.problems</span><span class="w"> </span><span class="kn">import</span> <span class="n">QP</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"XC7A200T"</span><span class="p">,</span> <span class="s2">"XC7K325T"</span><span class="p">,</span> <span class="s2">"Card"</span><span class="p">,</span> <span class="s2">"Estimate"</span><span class="p">,</span> <span class="s2">"Part"</span><span class="p">,</span> <span class="s2">"Verdict"</span><span class="p">,</span> <span class="s2">"Workload"</span><span class="p">,</span> <span class="s2">"estimate"</span><span class="p">,</span> <span class="s2">"gate"</span><span class="p">)</span>
+
+<span class="n">BRAM36_BITS</span> <span class="o">=</span> <span class="mi">36</span> <span class="o">*</span> <span class="mi">1024</span>
+<span class="n">LUTS_PER_ENGINE</span> <span class="o">=</span> <span class="mi">2_000</span>
+<span class="sd">"""Control, sequencing and the register interface of one engine (assumed)."""</span>
+
+
+<div class="viewcode-block" id="Part">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Part">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Part</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""FPGA resources, from the vendor's data sheet."""</span>
+
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">luts</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">dsps</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">bram36</span><span class="p">:</span> <span class="nb">int</span></div>
+
+
+
+<span class="n">XC7K325T</span> <span class="o">=</span> <span class="n">Part</span><span class="p">(</span><span class="s2">"XC7K325T"</span><span class="p">,</span> <span class="n">luts</span><span class="o">=</span><span class="mi">203_800</span><span class="p">,</span> <span class="n">dsps</span><span class="o">=</span><span class="mi">840</span><span class="p">,</span> <span class="n">bram36</span><span class="o">=</span><span class="mi">445</span><span class="p">)</span>
+<span class="n">XC7A200T</span> <span class="o">=</span> <span class="n">Part</span><span class="p">(</span><span class="s2">"XC7A200T"</span><span class="p">,</span> <span class="n">luts</span><span class="o">=</span><span class="mi">134_600</span><span class="p">,</span> <span class="n">dsps</span><span class="o">=</span><span class="mi">740</span><span class="p">,</span> <span class="n">bram36</span><span class="o">=</span><span class="mi">365</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="Card">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Card">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Card</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A part on a board: the clock the engines run at, the measured</span>
+<span class="sd">    host-to-card rate, the fixed cost of one job and the LUTs the board's</span>
+<span class="sd">    shell (PCIe endpoint, memory controller, registers) leaves out of reach."""</span>
+
+    <span class="n">part</span><span class="p">:</span> <span class="n">Part</span>
+    <span class="n">clock_hz</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">link_bytes_per_second</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">job_seconds</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">shell_luts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span></div>
+
+
+
+<div class="viewcode-block" id="Workload">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Workload</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A golden method at one word length on a QP with ``n`` variables and</span>
+<span class="sd">    ``m`` constraint rows."""</span>
+
+    <span class="n">method</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">n</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">m</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span>
+    <span class="n">word_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">32</span>
+    <span class="n">bisection_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">32</span>
+
+<div class="viewcode-block" id="Workload.__post_init__">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload.__post_init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"admm"</span><span class="p">,</span> <span class="s2">"fast-gradient"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"method must be 'admm' or 'fast-gradient', got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">method</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Workload.of">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload.of">[docs]</a>
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">of</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">golden</span><span class="p">:</span> <span class="n">ADMM</span> <span class="o">|</span> <span class="n">FastGradient</span><span class="p">,</span> <span class="n">qp</span><span class="p">:</span> <span class="n">QP</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Workload</span><span class="p">:</span>
+        <span class="n">method</span> <span class="o">=</span> <span class="s2">"admm"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">golden</span><span class="p">,</span> <span class="n">ADMM</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"fast-gradient"</span>
+        <span class="n">steps</span> <span class="o">=</span> <span class="n">golden</span><span class="o">.</span><span class="n">bisection_steps</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">golden</span><span class="p">,</span> <span class="n">FastGradient</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">qp</span><span class="o">.</span><span class="n">P</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">qp</span><span class="o">.</span><span class="n">A</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">golden</span><span class="o">.</span><span class="n">iterations</span><span class="p">,</span> <span class="n">golden</span><span class="o">.</span><span class="n">word_bits</span><span class="p">,</span> <span class="n">steps</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Workload.products">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload.products">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">products</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""``(rows, columns)`` of each matrix-vector product in one iteration,</span>
+<span class="sd">        as the golden method forms them (dense)."""</span>
+        <span class="n">n</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">==</span> <span class="s2">"admm"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[(</span><span class="n">n</span> <span class="o">+</span> <span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">),</span> <span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">),</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)]</span></div>
+
+
+<div class="viewcode-block" id="Workload.elementwise_multiplies">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload.elementwise_multiplies">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">elementwise_multiplies</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Multiplies per iteration outside the matrix-vector products."""</span>
+        <span class="n">n</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span>
+        <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">5</span> <span class="o">*</span> <span class="n">m</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">method</span> <span class="o">==</span> <span class="s2">"admm"</span> <span class="k">else</span> <span class="n">n</span></div>
+
+
+<div class="viewcode-block" id="Workload.macs_per_iteration">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload.macs_per_iteration">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">macs_per_iteration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span> <span class="o">*</span> <span class="n">c</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">products</span><span class="p">())</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">elementwise_multiplies</span><span class="p">()</span></div>
+
+
+<div class="viewcode-block" id="Workload.matrix_words">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload.matrix_words">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">matrix_words</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span> <span class="o">*</span> <span class="n">c</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">products</span><span class="p">())</span></div>
+
+
+<div class="viewcode-block" id="Workload.vector_words">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload.vector_words">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">vector_words</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Per-engine vector storage: the per-solve inputs ``q``, ``l``, ``u``</span>
+<span class="sd">        double-buffered, the iterate, and the outputs ``x``, ``y`` double-buffered."""</span>
+        <span class="n">n</span><span class="p">,</span> <span class="n">m</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span>
+        <span class="k">return</span> <span class="mi">3</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">m</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="n">m</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Workload.link_bytes">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Workload.link_bytes">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">link_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Bytes per solve over the link: ``q``, ``l``, ``u`` in, ``x``, ``y`` out."""</span>
+        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">m</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">word_bits</span> <span class="o">/</span> <span class="mi">8</span><span class="p">)</span></div>
+</div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dsps_per_multiplier</span><span class="p">(</span><span class="n">word_bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""DSP48E1 slices for an exact signed ``word_bits`` x ``word_bits`` product.</span>
+
+<span class="sd">    One slice multiplies 25 x 18 signed bits; wider operands split into a</span>
+<span class="sd">    signed top part and unsigned lower parts of 24 and 17 bits.</span>
+<span class="sd">    """</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">word_bits</span> <span class="o">&lt;=</span> <span class="mi">25</span> <span class="k">else</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">word_bits</span> <span class="o">-</span> <span class="mi">25</span><span class="p">)</span> <span class="o">/</span> <span class="mi">24</span><span class="p">)</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">word_bits</span> <span class="o">&lt;=</span> <span class="mi">18</span> <span class="k">else</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">word_bits</span> <span class="o">-</span> <span class="mi">18</span><span class="p">)</span> <span class="o">/</span> <span class="mi">17</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
+
+
+<div class="viewcode-block" id="Estimate">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Estimate">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Estimate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The best engine for a workload on a card, and its rate over ``batch`` solves.</span>
+
+<span class="sd">    ``cycles_per_solve`` is one engine's; ``compute_us`` is the time per solve</span>
+<span class="sd">    with every engine busy, ``link_us`` the transfer time per solve and</span>
+<span class="sd">    ``fixed_us`` the job cost spread over the batch. ``card_us`` is</span>
+<span class="sd">    ``max(compute_us, link_us) + fixed_us``.</span>
+<span class="sd">    """</span>
+
+    <span class="n">workload</span><span class="p">:</span> <span class="n">Workload</span>
+    <span class="n">card</span><span class="p">:</span> <span class="n">Card</span>
+    <span class="n">batch</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">lanes</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">dsps_per_engine</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">luts_per_engine</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">bram36_per_engine</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">engines</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">limited_by</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">macs_per_iteration</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">cycles_per_solve</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">compute_us</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">link_us</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">fixed_us</span><span class="p">:</span> <span class="nb">float</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">card_us</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">compute_us</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">link_us</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_us</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_cycles_per_solve</span><span class="p">(</span><span class="n">w</span><span class="p">:</span> <span class="n">Workload</span><span class="p">,</span> <span class="n">lanes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+    <span class="n">products</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">rows</span> <span class="o">/</span> <span class="n">lanes</span><span class="p">)</span> <span class="o">*</span> <span class="n">columns</span> <span class="k">for</span> <span class="n">rows</span><span class="p">,</span> <span class="n">columns</span> <span class="ow">in</span> <span class="n">w</span><span class="o">.</span><span class="n">products</span><span class="p">())</span>
+    <span class="n">per_iteration</span> <span class="o">=</span> <span class="n">products</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">elementwise_multiplies</span><span class="p">()</span> <span class="o">/</span> <span class="n">lanes</span><span class="p">)</span> <span class="o">+</span> <span class="n">w</span><span class="o">.</span><span class="n">bisection_steps</span> <span class="o">*</span> <span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">method</span> <span class="o">==</span> <span class="s2">"fast-gradient"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">w</span><span class="o">.</span><span class="n">iterations</span> <span class="o">*</span> <span class="n">per_iteration</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">n</span> <span class="o">/</span> <span class="n">lanes</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_engine</span><span class="p">(</span><span class="n">w</span><span class="p">:</span> <span class="n">Workload</span><span class="p">,</span> <span class="n">card</span><span class="p">:</span> <span class="n">Card</span><span class="p">,</span> <span class="n">lanes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">utilization</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+    <span class="n">dsps</span> <span class="o">=</span> <span class="n">lanes</span> <span class="o">*</span> <span class="n">dsps_per_multiplier</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">word_bits</span><span class="p">)</span>
+    <span class="n">projection_units</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">n</span> <span class="k">if</span> <span class="n">w</span><span class="o">.</span><span class="n">method</span> <span class="o">==</span> <span class="s2">"fast-gradient"</span> <span class="k">else</span> <span class="n">w</span><span class="o">.</span><span class="n">n</span> <span class="o">+</span> <span class="n">w</span><span class="o">.</span><span class="n">m</span>
+    <span class="n">luts</span> <span class="o">=</span> <span class="n">LUTS_PER_ENGINE</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">word_bits</span> <span class="o">*</span> <span class="p">(</span><span class="n">lanes</span> <span class="o">+</span> <span class="n">projection_units</span><span class="p">)</span>
+    <span class="n">words_per_bram</span> <span class="o">=</span> <span class="n">BRAM36_BITS</span> <span class="o">//</span> <span class="n">w</span><span class="o">.</span><span class="n">word_bits</span>
+    <span class="n">matrix_bram</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">matrix_words</span><span class="p">()</span> <span class="o">/</span> <span class="n">words_per_bram</span><span class="p">),</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">lanes</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="n">bram</span> <span class="o">=</span> <span class="n">matrix_bram</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">vector_words</span><span class="p">()</span> <span class="o">/</span> <span class="n">words_per_bram</span><span class="p">)</span>
+    <span class="n">part</span> <span class="o">=</span> <span class="n">card</span><span class="o">.</span><span class="n">part</span>
+    <span class="n">fits</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"DSP"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">dsps</span> <span class="o">*</span> <span class="n">utilization</span><span class="p">)</span> <span class="o">//</span> <span class="n">dsps</span><span class="p">,</span>
+        <span class="s2">"LUT"</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">part</span><span class="o">.</span><span class="n">luts</span> <span class="o">-</span> <span class="n">card</span><span class="o">.</span><span class="n">shell_luts</span><span class="p">)</span> <span class="o">*</span> <span class="n">utilization</span><span class="p">)</span> <span class="o">//</span> <span class="n">luts</span><span class="p">,</span>
+        <span class="s2">"BRAM"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">bram36</span> <span class="o">*</span> <span class="n">utilization</span><span class="p">)</span> <span class="o">//</span> <span class="n">bram</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">fits</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">fits</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">dsps</span><span class="p">,</span> <span class="n">luts</span><span class="p">,</span> <span class="n">bram</span><span class="p">,</span> <span class="n">fits</span><span class="p">[</span><span class="n">limit</span><span class="p">],</span> <span class="n">limit</span>
+
+
+<div class="viewcode-block" id="estimate">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.estimate">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">estimate</span><span class="p">(</span><span class="n">workload</span><span class="p">:</span> <span class="n">Workload</span><span class="p">,</span> <span class="n">card</span><span class="p">:</span> <span class="n">Card</span><span class="p">,</span> <span class="n">batch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">utilization</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Estimate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Size the engine (lanes per engine) for the highest rate on ``card`` and</span>
+<span class="sd">    return the rate over ``batch`` solves, with engines taking at most</span>
+<span class="sd">    ``utilization`` of each resource (1.0 is the generous bound; a design</span>
+<span class="sd">    that closes timing usually stays under 0.7 to 0.8). Raises</span>
+<span class="sd">    ``ValueError`` if not even a one-lane engine fits."""</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">lanes</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">card</span><span class="o">.</span><span class="n">part</span><span class="o">.</span><span class="n">dsps</span> <span class="o">//</span> <span class="n">dsps_per_multiplier</span><span class="p">(</span><span class="n">workload</span><span class="o">.</span><span class="n">word_bits</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">dsps</span><span class="p">,</span> <span class="n">luts</span><span class="p">,</span> <span class="n">bram</span><span class="p">,</span> <span class="n">engines</span><span class="p">,</span> <span class="n">limit</span> <span class="o">=</span> <span class="n">_engine</span><span class="p">(</span><span class="n">workload</span><span class="p">,</span> <span class="n">card</span><span class="p">,</span> <span class="n">lanes</span><span class="p">,</span> <span class="n">utilization</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">engines</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">cycles</span> <span class="o">=</span> <span class="n">_cycles_per_solve</span><span class="p">(</span><span class="n">workload</span><span class="p">,</span> <span class="n">lanes</span><span class="p">)</span>
+        <span class="n">rate</span> <span class="o">=</span> <span class="n">engines</span> <span class="o">/</span> <span class="n">cycles</span>
+        <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">rate</span> <span class="o">&gt;</span> <span class="n">best</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+            <span class="n">best</span> <span class="o">=</span> <span class="p">(</span><span class="n">rate</span><span class="p">,</span> <span class="n">lanes</span><span class="p">,</span> <span class="n">dsps</span><span class="p">,</span> <span class="n">luts</span><span class="p">,</span> <span class="n">bram</span><span class="p">,</span> <span class="n">engines</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">cycles</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"no engine for </span><span class="si">{</span><span class="n">workload</span><span class="si">}</span><span class="s2"> fits </span><span class="si">{</span><span class="n">card</span><span class="o">.</span><span class="n">part</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">lanes</span><span class="p">,</span> <span class="n">dsps</span><span class="p">,</span> <span class="n">luts</span><span class="p">,</span> <span class="n">bram</span><span class="p">,</span> <span class="n">engines</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">cycles</span> <span class="o">=</span> <span class="n">best</span>
+    <span class="k">return</span> <span class="n">Estimate</span><span class="p">(</span>
+        <span class="n">workload</span><span class="o">=</span><span class="n">workload</span><span class="p">,</span>
+        <span class="n">card</span><span class="o">=</span><span class="n">card</span><span class="p">,</span>
+        <span class="n">batch</span><span class="o">=</span><span class="n">batch</span><span class="p">,</span>
+        <span class="n">lanes</span><span class="o">=</span><span class="n">lanes</span><span class="p">,</span>
+        <span class="n">dsps_per_engine</span><span class="o">=</span><span class="n">dsps</span><span class="p">,</span>
+        <span class="n">luts_per_engine</span><span class="o">=</span><span class="n">luts</span><span class="p">,</span>
+        <span class="n">bram36_per_engine</span><span class="o">=</span><span class="n">bram</span><span class="p">,</span>
+        <span class="n">engines</span><span class="o">=</span><span class="n">engines</span><span class="p">,</span>
+        <span class="n">limited_by</span><span class="o">=</span><span class="n">limit</span><span class="p">,</span>
+        <span class="n">macs_per_iteration</span><span class="o">=</span><span class="n">workload</span><span class="o">.</span><span class="n">macs_per_iteration</span><span class="p">(),</span>
+        <span class="n">cycles_per_solve</span><span class="o">=</span><span class="n">cycles</span><span class="p">,</span>
+        <span class="n">compute_us</span><span class="o">=</span><span class="n">cycles</span> <span class="o">/</span> <span class="p">(</span><span class="n">engines</span> <span class="o">*</span> <span class="n">card</span><span class="o">.</span><span class="n">clock_hz</span><span class="p">)</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span>
+        <span class="n">link_us</span><span class="o">=</span><span class="n">workload</span><span class="o">.</span><span class="n">link_bytes</span><span class="p">()</span> <span class="o">/</span> <span class="n">card</span><span class="o">.</span><span class="n">link_bytes_per_second</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span>
+        <span class="n">fixed_us</span><span class="o">=</span><span class="n">card</span><span class="o">.</span><span class="n">job_seconds</span> <span class="o">/</span> <span class="n">batch</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="Verdict">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Verdict">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Verdict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The card against the host's best form on the same batch.</span>
+
+<span class="sd">    ``split_us`` is the batch split between card and host so both finish</span>
+<span class="sd">    together (their rates add); ``speedup`` is ``host_us / split_us``.</span>
+<span class="sd">    ``break_even_solves`` is the number of solves whose saving pays for one</span>
+<span class="sd">    build of the structure, ``None`` if there is no saving. ``build`` is true</span>
+<span class="sd">    when the speedup reaches ``margin`` and the structure will see at least</span>
+<span class="sd">    ``break_even_solves`` solves.</span>
+<span class="sd">    """</span>
+
+    <span class="n">host_us</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">card_us</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">split_us</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">speedup</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">break_even_solves</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span>
+    <span class="n">build</span><span class="p">:</span> <span class="nb">bool</span></div>
+
+
+
+<div class="viewcode-block" id="gate">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.gate">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span><span class="n">estimate</span><span class="p">:</span> <span class="n">Estimate</span><span class="p">,</span> <span class="n">host_us</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">solves</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">build_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">25</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="n">margin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Verdict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Compare the card's estimated rate, split with the host, against the</span>
+<span class="sd">    host's best measured form, for a structure that will be solved</span>
+<span class="sd">    ``solves`` times in all. A speedup under ``margin`` is parity, and a</span>
+<span class="sd">    build that the saving over ``solves`` does not pay for is a loss; either</span>
+<span class="sd">    says stop before RTL."""</span>
+    <span class="n">card_us</span> <span class="o">=</span> <span class="n">estimate</span><span class="o">.</span><span class="n">card_us</span>
+    <span class="n">split_us</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">/</span> <span class="n">card_us</span> <span class="o">+</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="n">host_us</span><span class="p">)</span>
+    <span class="n">saving</span> <span class="o">=</span> <span class="n">host_us</span> <span class="o">-</span> <span class="n">split_us</span>
+    <span class="n">break_even</span> <span class="o">=</span> <span class="n">build_seconds</span> <span class="o">/</span> <span class="n">saving</span> <span class="o">*</span> <span class="mf">1e6</span> <span class="k">if</span> <span class="n">saving</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">Verdict</span><span class="p">(</span>
+        <span class="n">host_us</span><span class="o">=</span><span class="n">host_us</span><span class="p">,</span>
+        <span class="n">card_us</span><span class="o">=</span><span class="n">card_us</span><span class="p">,</span>
+        <span class="n">split_us</span><span class="o">=</span><span class="n">split_us</span><span class="p">,</span>
+        <span class="n">speedup</span><span class="o">=</span><span class="n">host_us</span> <span class="o">/</span> <span class="n">split_us</span><span class="p">,</span>
+        <span class="n">break_even_solves</span><span class="o">=</span><span class="n">break_even</span><span class="p">,</span>
+        <span class="n">build</span><span class="o">=</span><span class="n">host_us</span> <span class="o">/</span> <span class="n">split_us</span> <span class="o">&gt;=</span> <span class="n">margin</span> <span class="ow">and</span> <span class="n">break_even</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">break_even</span> <span class="o">&lt;=</span> <span class="n">solves</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.bench</span><span class="w"> </span><span class="kn">import</span> <span class="n">FAMILIES</span>
+
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">XC7K325T</span><span class="p">,</span> <span class="n">XC7A200T</span><span class="p">)}</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">prog</span><span class="o">=</span><span class="s2">"python -m dau_optimizer.model"</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="vm">__doc__</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--part"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="nb">sorted</span><span class="p">(</span><span class="n">parts</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="n">XC7K325T</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--clock-mhz"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">150.0</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--link-gbps"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">3.36</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"host-to-card GB/s"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--job-ms"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.36</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"fixed cost of one job"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--shell-luts"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">30_000</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"LUTs the shell takes"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--batch"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">10_000</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--iterations"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--word-bits"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[</span><span class="mi">32</span><span class="p">,</span> <span class="mi">18</span><span class="p">])</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--utilization"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"largest fraction of each resource the engines may take"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--solves"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"solves of each structure over its life (default: one batch)"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--build-minutes"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">25.0</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--margin"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">1.5</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--host-us"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"*"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[],</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"FAMILY=US"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"best host µs/solve per family, from the bench"</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+    <span class="n">card</span> <span class="o">=</span> <span class="n">Card</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="n">args</span><span class="o">.</span><span class="n">part</span><span class="p">],</span> <span class="n">args</span><span class="o">.</span><span class="n">clock_mhz</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">link_gbps</span> <span class="o">*</span> <span class="mf">1e9</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">job_ms</span> <span class="o">*</span> <span class="mf">1e-3</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">shell_luts</span><span class="p">)</span>
+    <span class="n">host</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">host_us</span><span class="p">)}</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">card</span><span class="o">.</span><span class="n">part</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">clock_mhz</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> MHz, </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">link_gbps</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> GB/s, </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">job_ms</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> ms per job, </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">shell_luts</span><span class="si">}</span><span class="s2"> shell LUTs, batch </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">batch</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="p">)</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="s2">"| family | method | bits | MAC/iter | DSP/lane | lanes | DSP/engine | engines | limit | cycles/solve | compute µs | link µs | card µs/solve |"</span>
+    <span class="k">if</span> <span class="n">host</span><span class="p">:</span>
+        <span class="n">header</span> <span class="o">+=</span> <span class="s2">" host µs | split µs | speedup | break-even solves | verdict |"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"|"</span> <span class="o">+</span> <span class="s2">"---|"</span> <span class="o">*</span> <span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">family</span> <span class="ow">in</span> <span class="n">FAMILIES</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">qp</span> <span class="o">=</span> <span class="n">family</span><span class="o">.</span><span class="n">qp</span><span class="p">(</span><span class="n">family</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">goldens</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="p">[</span><span class="n">FastGradient</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">iterations</span><span class="p">),</span> <span class="n">ADMM</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">iterations</span><span class="p">)]</span>
+            <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"portfolio"</span><span class="p">)</span>
+            <span class="k">else</span> <span class="p">[</span><span class="n">ADMM</span><span class="p">(</span><span class="n">iterations</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">iterations</span><span class="p">)]</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">golden</span> <span class="ow">in</span> <span class="n">goldens</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">bits</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">word_bits</span><span class="p">:</span>
+                <span class="n">w</span> <span class="o">=</span> <span class="n">replace</span><span class="p">(</span><span class="n">Workload</span><span class="o">.</span><span class="n">of</span><span class="p">(</span><span class="n">golden</span><span class="p">,</span> <span class="n">qp</span><span class="p">),</span> <span class="n">word_bits</span><span class="o">=</span><span class="n">bits</span><span class="p">)</span>
+                <span class="n">e</span> <span class="o">=</span> <span class="n">estimate</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">card</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">batch</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">utilization</span><span class="p">)</span>
+                <span class="n">line</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"| </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">method</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">bits</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">macs_per_iteration</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">dsps_per_multiplier</span><span class="p">(</span><span class="n">bits</span><span class="p">)</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">lanes</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">dsps_per_engine</span><span class="si">}</span><span class="s2"> "</span>
+                    <span class="sa">f</span><span class="s2">"| </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">engines</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">limited_by</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">cycles_per_solve</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">compute_us</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">link_us</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">card_us</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> |"</span>
+                <span class="p">)</span>
+                <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">host</span><span class="p">:</span>
+                    <span class="n">v</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">host</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">args</span><span class="o">.</span><span class="n">solves</span> <span class="ow">or</span> <span class="n">args</span><span class="o">.</span><span class="n">batch</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">build_minutes</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">margin</span><span class="p">)</span>
+                    <span class="n">even</span> <span class="o">=</span> <span class="s2">"never"</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">break_even_solves</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">break_even_solves</span><span class="si">:</span><span class="s2">.2g</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="n">line</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">host_us</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">split_us</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">speedup</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">x | </span><span class="si">{</span><span class="n">even</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'build'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">v</span><span class="o">.</span><span class="n">build</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'STOP'</span><span class="si">}</span><span class="s2"> |"</span>
+                <span class="k">elif</span> <span class="n">host</span><span class="p">:</span>
+                    <span class="n">line</span> <span class="o">+=</span> <span class="s2">" | | | | |"</span>
+                <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+
+      </div>
+<footer id="fd-footer">
+  <p class="fd-footer-meta"><span>&#169; the dau-optimizer authors</span><span>Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.</span>
+  </p>
+</footer>
+    </article>
+  </main>
+<nav id="fd-toc" aria-label="On this page">
+  <div class="fd-toc-header">
+    <button type="button" class="fd-icon-button fd-toc-collapse" aria-label="Collapse page navigation" title="Collapse page navigation" aria-controls="fd-toc" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+  </div>
+  <div class="fd-toc-actions">
+    <a class="fd-toc-action" href="https://github.com/dau-dev/dau-optimizer/edit/HEAD/_modules/dau_optimizer/model.md" target="_blank" rel="noopener" title="Edit this page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>Edit this page</span></a>
+  </div>
+</nav>
+<button type="button" id="fd-toc-restore" class="fd-icon-button" aria-label="Expand page navigation" title="Expand page navigation" aria-controls="fd-toc" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+</div>
+<dialog id="fd-search-dialog" aria-label="Search">
+  <form class="fd-search-panel" method="dialog" role="search">
+    <div class="fd-search-field">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="fd-search-input" autocomplete="off" spellcheck="false" placeholder="Search documentation..." aria-label="Search" />
+      <kbd class="fd-kbd">Esc</kbd>
+    </div>
+    <div id="fd-search-results" role="listbox" aria-label="Search results"></div>
+    <p id="fd-search-empty" class="fd-search-empty" hidden>No results found.</p>
+  </form>
+</dialog>
+  </body>
+</html>

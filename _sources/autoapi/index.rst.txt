@@ -7,6 +7,8 @@ This page contains auto-generated API reference documentation [#f1]_.
    :titlesonly:
 
    /autoapi/test_all/index
+   /autoapi/test_model/index
+   /autoapi/test_bench/index
    /autoapi/test_solver/index
    /autoapi/test_golden/index
    /autoapi/dau_optimizer/index

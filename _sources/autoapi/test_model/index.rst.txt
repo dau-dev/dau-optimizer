@@ -1,0 +1,47 @@
+test_model
+==========
+
+.. py:module:: test_model
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_model.CARD
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_model.test_dsps_per_multiplier
+   test_model.test_workload_counts_the_golden_products
+   test_model.test_engines_fit_the_part
+   test_model.test_dense_admm_is_dsp_bound_at_32_bits
+   test_model.test_gate_adds_rates_and_prices_the_build
+   test_model.test_utilization_caps_the_engines
+   test_model.test_command_line
+
+
+Module Contents
+---------------
+
+.. py:data:: CARD
+
+.. py:function:: test_dsps_per_multiplier()
+
+.. py:function:: test_workload_counts_the_golden_products()
+
+.. py:function:: test_engines_fit_the_part(card)
+
+.. py:function:: test_dense_admm_is_dsp_bound_at_32_bits()
+
+.. py:function:: test_gate_adds_rates_and_prices_the_build()
+
+.. py:function:: test_utilization_caps_the_engines()
+
+.. py:function:: test_command_line(capsys)
+

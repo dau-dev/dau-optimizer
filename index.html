@@ -92,6 +92,16 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_model/index.html">
+      <span class="fd-link-text">test_model</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_bench/index.html">
+      <span class="fd-link-text">test_bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_solver/index.html">
       <span class="fd-link-text">test_solver</span>
     </a>
@@ -117,6 +127,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/bench/index.html">
+      <span class="fd-link-text">dau_optimizer.bench</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_optimizer/envelope/index.html">
       <span class="fd-link-text">dau_optimizer.envelope</span>
     </a>
@@ -124,6 +139,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_optimizer/golden/index.html">
       <span class="fd-link-text">dau_optimizer.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/model/index.html">
+      <span class="fd-link-text">dau_optimizer.model</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -201,6 +221,8 @@
 <li><p>Golden models of two fixed-iteration methods in exact integer arithmetic, with the word length, fractional bits and iteration count as fields: <code class="docutils literal notranslate"><span class="pre">FastGradient</span></code> (box and budget constraints) and <code class="docutils literal notranslate"><span class="pre">ADMM</span></code> in the OSQP form (any linear constraints). Neither divides inside its loop; the host computes step sizes and the cached inverse once per structure. Each run reports primal and dual residuals against the true problem and an overflow flag, and <code class="docutils literal notranslate"><span class="pre">solve(qp,</span> <span class="pre">exact=False)</span></code> runs the same iteration in float64 so quantization error and iteration error can be told apart.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">DAU</span></code>, a CVXPY solver that runs the integer ADMM golden on the host and reports the decision <code class="docutils literal notranslate"><span class="pre">cpu</span></code>.</p></li>
 <li><p>Reference solutions through CVXPY with Clarabel, OSQP and Moreau, and <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.envelope</span></code>, which prints the error of each method against Clarabel by iteration count and fractional bits.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.bench</span></code>, which times a batch of solves (10,000 by default) of each family on a process pool over every core, warm, and prints microseconds per solve with the worst residuals and the error against Clarabel. It times OSQP updating its vectors with warm starts, OSQP’s generated C, Clarabel updating in place, Moreau’s CPU backend, and the two golden iterations in float64, vectorized across the batch with NumPy and compiled per solve with numba. Moreau and numba come with the <code class="docutils literal notranslate"><span class="pre">bench</span></code> extra; a solver that does not import or build is skipped.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.model</span></code>, a rate and resource model for a card running a golden method: multiply-accumulates per iteration, DSP48 slices per engine, how many engines fit the part, cycles per solve, link time and the fixed job cost spread over the batch. Given the host’s best measured rate (<code class="docutils literal notranslate"><span class="pre">--host-us</span> <span class="pre">portfolio-20=…</span></code>) it splits the batch between card and host, prices a build of the structure in solves and says whether the speedup reaches the margin to build. The part, clock, link rate, job cost and shell size are arguments; the defaults are an XC7K325T at 150 MHz with 3.36 GB/s to the card and 0.36 ms per job.</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dau_optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">DAU</span><span class="p">,</span> <span class="n">FastGradient</span><span class="p">,</span> <span class="n">Portfolio</span><span class="p">,</span> <span class="n">assign</span>
 

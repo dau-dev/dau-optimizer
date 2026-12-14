@@ -1,0 +1,329 @@
+dau_optimizer.model
+===================
+
+.. py:module:: dau_optimizer.model
+
+.. autoapi-nested-parse::
+
+   Rate and resource model for a card running a golden method over a batch.
+
+   Every board fact is a parameter: a :class:`Part` carries the FPGA's resources
+   from its data sheet and a :class:`Card` the clock, the host link rate and the
+   fixed cost of one job. :func:`estimate` sizes an engine for a
+   :class:`Workload` (one method at one word length on one problem size), fits
+   as many engines as the part allows and returns the rate in microseconds per
+   solve over a batch. :func:`gate` puts that next to the host's best measured
+   form (``python -m dau_optimizer.bench``) and says whether the card is worth
+   building for the structure.
+
+   The model is deliberately generous to the card, so a loss under it is a loss:
+
+   * every DSP48 is available to the engines and busy on every cycle;
+   * control, pipeline latency and the dependency between the products of one
+     iteration cost nothing (solves are interleaved to hide them);
+   * the link streams while the engines compute, so a solve costs the larger
+     of compute and transfer, plus the fixed job cost spread over the batch.
+
+   An engine has ``lanes`` multiply-accumulate lanes, each producing one output
+   row of a matrix-vector product per row length of cycles, and its own copy of
+   the method's matrices in block RAM. A lane multiplies two words exactly, so a
+   32-bit word takes four DSP48E1 (25 x 18 signed multipliers) and an 18-bit
+   word one. The fast gradient method's budget projection runs one bisection
+   round per cycle on ``n`` clamp-and-add units beside the lanes; ADMM clamps
+   ``z`` on ``n + m`` units. LUTs per engine are estimated as
+   :data:`LUTS_PER_ENGINE` plus four per bit for each lane and each clamp unit
+   (accumulate, round, saturate, compare).
+
+   ``python -m dau_optimizer.model`` prints the estimate for the problem
+   families; pass ``--host-us family=µs`` to apply the gate.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_optimizer.model.XC7K325T
+   dau_optimizer.model.XC7A200T
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.model.Part
+   dau_optimizer.model.Card
+   dau_optimizer.model.Workload
+   dau_optimizer.model.Estimate
+   dau_optimizer.model.Verdict
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_optimizer.model.estimate
+   dau_optimizer.model.gate
+
+
+Module Contents
+---------------
+
+.. py:class:: Part
+
+   FPGA resources, from the vendor's data sheet.
+
+
+   .. py:attribute:: name
+      :type:  str
+
+
+   .. py:attribute:: luts
+      :type:  int
+
+
+   .. py:attribute:: dsps
+      :type:  int
+
+
+   .. py:attribute:: bram36
+      :type:  int
+
+
+.. py:data:: XC7K325T
+
+.. py:data:: XC7A200T
+
+.. py:class:: Card
+
+   A part on a board: the clock the engines run at, the measured
+   host-to-card rate, the fixed cost of one job and the LUTs the board's
+   shell (PCIe endpoint, memory controller, registers) leaves out of reach.
+
+
+   .. py:attribute:: part
+      :type:  Part
+
+
+   .. py:attribute:: clock_hz
+      :type:  float
+
+
+   .. py:attribute:: link_bytes_per_second
+      :type:  float
+
+
+   .. py:attribute:: job_seconds
+      :type:  float
+
+
+   .. py:attribute:: shell_luts
+      :type:  int
+      :value: 0
+
+
+
+.. py:class:: Workload
+
+   A golden method at one word length on a QP with ``n`` variables and
+   ``m`` constraint rows.
+
+
+   .. py:attribute:: method
+      :type:  str
+
+
+   .. py:attribute:: n
+      :type:  int
+
+
+   .. py:attribute:: m
+      :type:  int
+
+
+   .. py:attribute:: iterations
+      :type:  int
+      :value: 100
+
+
+
+   .. py:attribute:: word_bits
+      :type:  int
+      :value: 32
+
+
+
+   .. py:attribute:: bisection_steps
+      :type:  int
+      :value: 32
+
+
+
+   .. py:method:: __post_init__() -> None
+
+
+   .. py:method:: of(golden: dau_optimizer.golden.ADMM | dau_optimizer.golden.FastGradient, qp: dau_optimizer.problems.QP) -> Workload
+      :classmethod:
+
+
+
+   .. py:method:: products() -> list[tuple[int, int]]
+
+      ``(rows, columns)`` of each matrix-vector product in one iteration,
+      as the golden method forms them (dense).
+
+
+
+   .. py:method:: elementwise_multiplies() -> int
+
+      Multiplies per iteration outside the matrix-vector products.
+
+
+
+   .. py:method:: macs_per_iteration() -> int
+
+
+   .. py:method:: matrix_words() -> int
+
+
+   .. py:method:: vector_words() -> int
+
+      Per-engine vector storage: the per-solve inputs ``q``, ``l``, ``u``
+      double-buffered, the iterate, and the outputs ``x``, ``y`` double-buffered.
+
+
+
+   .. py:method:: link_bytes() -> int
+
+      Bytes per solve over the link: ``q``, ``l``, ``u`` in, ``x``, ``y`` out.
+
+
+
+.. py:class:: Estimate
+
+   The best engine for a workload on a card, and its rate over ``batch`` solves.
+
+   ``cycles_per_solve`` is one engine's; ``compute_us`` is the time per solve
+   with every engine busy, ``link_us`` the transfer time per solve and
+   ``fixed_us`` the job cost spread over the batch. ``card_us`` is
+   ``max(compute_us, link_us) + fixed_us``.
+
+
+   .. py:attribute:: workload
+      :type:  Workload
+
+
+   .. py:attribute:: card
+      :type:  Card
+
+
+   .. py:attribute:: batch
+      :type:  int
+
+
+   .. py:attribute:: lanes
+      :type:  int
+
+
+   .. py:attribute:: dsps_per_engine
+      :type:  int
+
+
+   .. py:attribute:: luts_per_engine
+      :type:  int
+
+
+   .. py:attribute:: bram36_per_engine
+      :type:  int
+
+
+   .. py:attribute:: engines
+      :type:  int
+
+
+   .. py:attribute:: limited_by
+      :type:  str
+
+
+   .. py:attribute:: macs_per_iteration
+      :type:  int
+
+
+   .. py:attribute:: cycles_per_solve
+      :type:  int
+
+
+   .. py:attribute:: compute_us
+      :type:  float
+
+
+   .. py:attribute:: link_us
+      :type:  float
+
+
+   .. py:attribute:: fixed_us
+      :type:  float
+
+
+   .. py:property:: card_us
+      :type: float
+
+
+
+.. py:function:: estimate(workload: Workload, card: Card, batch: int, utilization: float = 1.0) -> Estimate
+
+   Size the engine (lanes per engine) for the highest rate on ``card`` and
+   return the rate over ``batch`` solves, with engines taking at most
+   ``utilization`` of each resource (1.0 is the generous bound; a design
+   that closes timing usually stays under 0.7 to 0.8). Raises
+   ``ValueError`` if not even a one-lane engine fits.
+
+
+.. py:class:: Verdict
+
+   The card against the host's best form on the same batch.
+
+   ``split_us`` is the batch split between card and host so both finish
+   together (their rates add); ``speedup`` is ``host_us / split_us``.
+   ``break_even_solves`` is the number of solves whose saving pays for one
+   build of the structure, ``None`` if there is no saving. ``build`` is true
+   when the speedup reaches ``margin`` and the structure will see at least
+   ``break_even_solves`` solves.
+
+
+   .. py:attribute:: host_us
+      :type:  float
+
+
+   .. py:attribute:: card_us
+      :type:  float
+
+
+   .. py:attribute:: split_us
+      :type:  float
+
+
+   .. py:attribute:: speedup
+      :type:  float
+
+
+   .. py:attribute:: break_even_solves
+      :type:  float | None
+
+
+   .. py:attribute:: build
+      :type:  bool
+
+
+.. py:function:: gate(estimate: Estimate, host_us: float, solves: float, build_seconds: float = 25 * 60, margin: float = 1.5) -> Verdict
+
+   Compare the card's estimated rate, split with the host, against the
+   host's best measured form, for a structure that will be solved
+   ``solves`` times in all. A speedup under ``margin`` is parity, and a
+   build that the saving over ``solves`` does not pay for is a loss; either
+   says stop before RTL.
+
+

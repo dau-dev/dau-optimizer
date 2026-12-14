@@ -1,0 +1,163 @@
+dau_optimizer.bench
+===================
+
+.. py:module:: dau_optimizer.bench
+
+.. autoapi-nested-parse::
+
+   Host timings for a batch of solves with fixed structure and per-solve values.
+
+   ``python -m dau_optimizer.bench`` prints microseconds per solve for each
+   family and solver, warm, on a process pool across the batch, and the error
+   of every solver's answers against Clarabel at tight tolerances.
+
+   Each solver is set up once per worker for the structure (factorization,
+   generated code, compiled kernels), outside the timed region; the timed region
+   is shipping the per-solve vectors to the workers, solving, and shipping the
+   answers back. The solvers:
+
+   * ``osqp``: OSQP updating ``q``, ``l`` and ``u`` and warm-starting from the
+     previous answer, never re-running setup.
+   * ``osqp-codegen``: the same through OSQP's generated C, built here as a
+     Python extension (needs a compiler and CMake; skipped if the build fails).
+   * ``clarabel``: Clarabel updating ``q`` and ``b`` in place.
+   * ``moreau``: Moreau's ``CompiledSolver`` on its CPU backend, one batched
+     call per chunk (skipped if it does not import).
+   * ``fast-gradient`` and ``admm``: the golden methods' iteration in float64 at
+     the card's iteration count, vectorized across the solves in a chunk so the
+     matrix-vector products become matrix-matrix products. These are the fair
+     host form for a card running the same fixed-iteration method.
+   * ``fast-gradient-numba``: the fast gradient iteration with matrix-matrix
+     products and the projection compiled with numba, found by a Newton search
+     instead of bisection. ``admm-numba``: the ADMM iteration compiled with
+     numba one solve at a time with its vectors in cache, which wins where the
+     matrices are small. Both are skipped if numba does not import.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_optimizer.bench.SOLVERS
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.bench.Batch
+   dau_optimizer.bench.BenchRow
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_optimizer.bench.batch
+   dau_optimizer.bench.bench
+   dau_optimizer.bench.format_bench
+
+
+Module Contents
+---------------
+
+.. py:class:: Batch
+
+   ``count`` solves of one structure: ``qp`` holds the matrices shared by
+   every solve, the rows of ``q``, ``l`` and ``u`` the per-solve vectors.
+
+
+   .. py:attribute:: qp
+      :type:  dau_optimizer.problems.QP
+
+
+   .. py:attribute:: q
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: l
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: u
+      :type:  numpy.ndarray
+
+
+   .. py:method:: __len__() -> int
+
+
+.. py:function:: batch(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC, count: int) -> Batch
+
+   Solves ``0 .. count - 1`` of ``family``, sampled with those seeds.
+
+
+.. py:data:: SOLVERS
+
+.. py:class:: BenchRow
+
+   One solver on one batch.
+
+   ``us_per_solve`` is wall time over the batch divided by its size.
+   ``primal_residual`` and ``dual_residual`` are the worst over the batch, in
+   the units of :meth:`QP.primal_residual` and :meth:`QP.dual_residual`;
+   ``objective_error`` (``|f - f*| / max(1, |f*|)``) and ``solution_error``
+   (``max |x - x*|``) are the worst over the first ``checked`` solves against
+   Clarabel at :data:`~dau_optimizer.reference.TOLERANCES`.
+
+
+   .. py:attribute:: family
+      :type:  str
+
+
+   .. py:attribute:: solver
+      :type:  str
+
+
+   .. py:attribute:: solves
+      :type:  int
+
+
+   .. py:attribute:: processes
+      :type:  int
+
+
+   .. py:attribute:: us_per_solve
+      :type:  float
+
+
+   .. py:attribute:: primal_residual
+      :type:  float
+
+
+   .. py:attribute:: dual_residual
+      :type:  float
+
+
+   .. py:attribute:: objective_error
+      :type:  float
+
+
+   .. py:attribute:: solution_error
+      :type:  float
+
+
+   .. py:attribute:: checked
+      :type:  int
+
+
+.. py:function:: bench(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC, solvers: tuple[str, ...], count: int, iterations: int = 100, processes: int | None = None, checked: int = 32) -> list[BenchRow]
+
+   Time each of ``solvers`` on ``count`` solves of ``family`` across a pool
+   of ``processes`` workers (default: every core), one BLAS thread each.
+
+   A solver that does not apply to the family (the fast gradient method on a
+   problem with equality rows other than a budget) or does not import or
+   build is skipped with a message on stderr.
+
+
+.. py:function:: format_bench(rows: list[BenchRow]) -> str
+

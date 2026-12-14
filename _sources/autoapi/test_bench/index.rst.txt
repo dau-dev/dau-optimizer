@@ -1,0 +1,56 @@
+test_bench
+==========
+
+.. py:module:: test_bench
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_bench.HAS_NUMBA
+   test_bench.HAS_MOREAU
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_bench._golden
+   test_bench.test_batch_holds_the_per_solve_vectors
+   test_bench.test_host_forms_run_the_golden_iteration
+   test_bench.test_fitted_multipliers_match_the_golden
+   test_bench.test_conic_form_matches_osqp
+   test_bench.test_moreau_form_matches_osqp
+   test_bench.test_bench_reports_rate_and_error
+   test_bench.test_bench_skips_a_method_that_does_not_apply
+   test_bench.test_command_line
+
+
+Module Contents
+---------------
+
+.. py:data:: HAS_NUMBA
+
+.. py:data:: HAS_MOREAU
+
+.. py:function:: _golden(golden, family, count)
+
+.. py:function:: test_batch_holds_the_per_solve_vectors()
+
+.. py:function:: test_host_forms_run_the_golden_iteration(solver, golden, family)
+
+.. py:function:: test_fitted_multipliers_match_the_golden()
+
+.. py:function:: test_conic_form_matches_osqp(family)
+
+.. py:function:: test_moreau_form_matches_osqp()
+
+.. py:function:: test_bench_reports_rate_and_error()
+
+.. py:function:: test_bench_skips_a_method_that_does_not_apply(capsys)
+
+.. py:function:: test_command_line(capsys)
+
