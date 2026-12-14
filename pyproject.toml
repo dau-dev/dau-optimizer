@@ -37,6 +37,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+bench = [
+    "moreau",
+    "numba",
+]
 develop = [
     "build",
     "bump-my-version",
@@ -47,6 +51,7 @@ develop = [
     "mdformat-myst",
     "mdformat-tables>=1",
     "moreau",
+    "numba",
     "pytest",
     "pytest-cov",
     "ruff",
