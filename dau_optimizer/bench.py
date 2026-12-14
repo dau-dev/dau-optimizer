@@ -34,6 +34,7 @@ import contextlib
 import functools
 import importlib
 import itertools
+import math
 import multiprocessing
 import os
 import shutil
@@ -54,6 +55,9 @@ __all__ = ("SOLVERS", "Batch", "BenchRow", "batch", "bench", "format_bench")
 
 OSQP_SETTINGS = {"eps_abs": 1e-5, "eps_rel": 1e-5, "polishing": False, "warm_starting": True, "verbose": False}
 IPM_TOLERANCE = 1e-6
+CHUNK_VALUES = 16_384
+"""Most entries of one per-solve vector in a chunk, so the vectorized forms
+work in cache; a batch is split into at least four chunks per worker."""
 
 
 @dataclass(frozen=True, eq=False)
@@ -545,7 +549,7 @@ def bench(
     processes = processes or os.cpu_count() or 1
     work = batch(family, count)
     references = [reference(family, family.sample(seed)) for seed in range(min(checked, count))]
-    chunks = _chunks(work, 4 * processes)
+    chunks = _chunks(work, max(4 * processes, math.ceil(len(work) * work.l.shape[1] / CHUNK_VALUES)))
     context = multiprocessing.get_context("spawn")
     rows = []
     for name in solvers:
