@@ -1,7 +1,7 @@
 import pytest
 
 from dau_optimizer import ADMM, FastGradient, Portfolio
-from dau_optimizer.model import XC7A200T, XC7K325T, Card, Workload, dsps_per_multiplier, estimate, gate
+from dau_optimizer.model import XC7A200T, XC7K325T, Card, Workload, dsps_per_multiplier, estimate, gate, main
 
 CARD = Card(XC7K325T, clock_hz=150e6, link_bytes_per_second=3.36e9, job_seconds=0.36e-3, shell_luts=30_000)
 
@@ -62,3 +62,11 @@ def test_utilization_caps_the_engines():
     full, capped = estimate(workload, CARD, 10_000), estimate(workload, CARD, 10_000, utilization=0.7)
     assert capped.engines * capped.dsps_per_engine <= 0.7 * XC7K325T.dsps
     assert capped.compute_us > full.compute_us
+
+
+def test_command_line(capsys):
+    main(["--word-bits", "32", "--host-us", "portfolio-20=10", "mpc=36"])
+    out = capsys.readouterr().out
+    assert out.startswith("XC7K325T, 150 MHz, 3.36 GB/s, 0.36 ms per job")
+    assert "| portfolio-20 | fast-gradient | 32 |" in out and "| STOP |" in out
+    assert "| portfolio-50 | fast-gradient | 32 |" in out

@@ -8,15 +8,18 @@ from dau_optimizer.bench import (
     BatchedADMM,
     BatchedFastGradient,
     ClarabelSolver,
+    MoreauSolver,
     NumbaADMM,
     NumbaFastGradient,
     OSQPSolver,
     batch,
     bench,
     format_bench,
+    main,
 )
 
 HAS_NUMBA = importlib.util.find_spec("numba") is not None
+HAS_MOREAU = importlib.util.find_spec("moreau") is not None
 
 
 def _golden(golden, family, count):
@@ -73,6 +76,15 @@ def test_conic_form_matches_osqp(family):
     assert np.max(np.abs(stationarity)) < 1e-6
 
 
+@pytest.mark.skipif(not HAS_MOREAU, reason="no moreau")
+def test_moreau_form_matches_osqp():
+    work = batch(MPC(), 3)
+    x_osqp, _ = OSQPSolver(work.qp, 0).solve(work.q, work.l, work.u)
+    x_moreau, y = MoreauSolver(work.qp, 0).solve(work.q, work.l, work.u)
+    np.testing.assert_allclose(x_moreau, x_osqp, atol=1e-3)
+    assert np.max(np.abs(x_moreau @ work.qp.P + work.q + y @ work.qp.A)) < 1e-5
+
+
 def test_bench_reports_rate_and_error():
     rows = bench(Portfolio(n=20), ("admm", "fast-gradient"), count=16, iterations=50, processes=1, checked=2)
     assert [r.solver for r in rows] == ["admm", "fast-gradient"]
@@ -85,3 +97,8 @@ def test_bench_reports_rate_and_error():
 def test_bench_skips_a_method_that_does_not_apply(capsys):
     assert bench(MPC(), ("fast-gradient",), count=4, processes=1, checked=1) == []
     assert "skipping fast-gradient" in capsys.readouterr().err
+
+
+def test_command_line(capsys):
+    main(["--families", "mpc", "--solvers", "admm", "--solves", "4", "--processes", "1", "--iterations", "20"])
+    assert "| mpc 4x2 N=10 | admm | 4 | 1 |" in capsys.readouterr().out
