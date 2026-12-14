@@ -643,6 +643,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">multiprocessing</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
@@ -663,6 +664,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="n">OSQP_SETTINGS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"eps_abs"</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span> <span class="s2">"eps_rel"</span><span class="p">:</span> <span class="mf">1e-5</span><span class="p">,</span> <span class="s2">"polishing"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"warm_starting"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"verbose"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
 <span class="n">IPM_TOLERANCE</span> <span class="o">=</span> <span class="mf">1e-6</span>
+<span class="n">CHUNK_VALUES</span> <span class="o">=</span> <span class="mi">16_384</span>
+<span class="sd">"""Most entries of one per-solve vector in a chunk, so the vectorized forms</span>
+<span class="sd">work in cache; a batch is split into at least four chunks per worker."""</span>
 
 
 <div class="viewcode-block" id="Batch">
@@ -1168,7 +1172,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">processes</span> <span class="o">=</span> <span class="n">processes</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">cpu_count</span><span class="p">()</span> <span class="ow">or</span> <span class="mi">1</span>
     <span class="n">work</span> <span class="o">=</span> <span class="n">batch</span><span class="p">(</span><span class="n">family</span><span class="p">,</span> <span class="n">count</span><span class="p">)</span>
     <span class="n">references</span> <span class="o">=</span> <span class="p">[</span><span class="n">reference</span><span class="p">(</span><span class="n">family</span><span class="p">,</span> <span class="n">family</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">seed</span><span class="p">))</span> <span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">checked</span><span class="p">,</span> <span class="n">count</span><span class="p">))]</span>
-    <span class="n">chunks</span> <span class="o">=</span> <span class="n">_chunks</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">processes</span><span class="p">)</span>
+    <span class="n">chunks</span> <span class="o">=</span> <span class="n">_chunks</span><span class="p">(</span><span class="n">work</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="mi">4</span> <span class="o">*</span> <span class="n">processes</span><span class="p">,</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">work</span><span class="p">)</span> <span class="o">*</span> <span class="n">work</span><span class="o">.</span><span class="n">l</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="n">CHUNK_VALUES</span><span class="p">)))</span>
     <span class="n">context</span> <span class="o">=</span> <span class="n">multiprocessing</span><span class="o">.</span><span class="n">get_context</span><span class="p">(</span><span class="s2">"spawn"</span><span class="p">)</span>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">solvers</span><span class="p">:</span>
