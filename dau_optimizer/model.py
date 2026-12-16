@@ -35,12 +35,28 @@ from __future__ import annotations
 
 import argparse
 import math
+import sys
 from dataclasses import dataclass, replace
 
 from .golden import ADMM, FastGradient
 from .problems import QP
 
-__all__ = ("XC7A200T", "XC7K325T", "Card", "Estimate", "Part", "Verdict", "Workload", "estimate", "gate")
+__all__ = (
+    "CARDS",
+    "XC7A200T",
+    "XC7K325T",
+    "XCVU9P",
+    "Card",
+    "Estimate",
+    "LargeEstimate",
+    "LargeWorkload",
+    "Part",
+    "Verdict",
+    "Workload",
+    "estimate",
+    "estimate_large",
+    "gate",
+)
 
 BRAM36_BITS = 36 * 1024
 LUTS_PER_ENGINE = 2_000
@@ -49,16 +65,27 @@ LUTS_PER_ENGINE = 2_000
 
 @dataclass(frozen=True)
 class Part:
-    """FPGA resources, from the vendor's data sheet."""
+    """FPGA resources, from the vendor's data sheet. ``multiplier`` is the
+    signed operand widths of one DSP slice: 25 x 18 for DSP48E1, 27 x 18 for
+    DSP48E2. ``uram`` counts 288 Kb UltraRAM blocks."""
 
     name: str
     luts: int
     dsps: int
     bram36: int
+    uram: int = 0
+    multiplier: tuple[int, int] = (25, 18)
+
+    @property
+    def memory_bits(self) -> int:
+        """On-chip RAM: block RAM and UltraRAM."""
+        return self.bram36 * BRAM36_BITS + self.uram * URAM_BITS
 
 
+URAM_BITS = 288 * 1024
 XC7K325T = Part("XC7K325T", luts=203_800, dsps=840, bram36=445)
 XC7A200T = Part("XC7A200T", luts=134_600, dsps=740, bram36=365)
+XCVU9P = Part("XCVU9P", luts=1_182_240, dsps=6_840, bram36=2_160, uram=960, multiplier=(27, 18))
 
 
 @dataclass(frozen=True)
@@ -72,6 +99,8 @@ class Card:
     link_bytes_per_second: float
     job_seconds: float
     shell_luts: int = 0
+    memory_bytes_per_second: float = 0.0
+    """Card DDR read rate, for a data matrix that does not fit on chip."""
 
 
 @dataclass(frozen=True)
@@ -132,9 +161,21 @@ def dsps_per_multiplier(word_bits: int) -> int:
     One slice multiplies 25 x 18 signed bits; wider operands split into a
     signed top part and unsigned lower parts of 24 and 17 bits.
     """
-    a = 1 if word_bits <= 25 else 1 + math.ceil((word_bits - 25) / 24)
-    b = 1 if word_bits <= 18 else 1 + math.ceil((word_bits - 18) / 17)
-    return a * b
+    return dsps_per_product(word_bits, word_bits)
+
+
+def dsps_per_product(a_bits: int, b_bits: int, multiplier: tuple[int, int] = (25, 18)) -> int:
+    """DSP slices for an exact signed ``a_bits`` x ``b_bits`` product on
+    slices that multiply ``multiplier`` signed bits. The wider operand goes
+    to the wide port; operands too wide split into a signed top part and
+    unsigned lower parts one bit narrower than the port."""
+    wide, narrow = multiplier
+    a, b = max(a_bits, b_bits), min(a_bits, b_bits)
+
+    def parts(bits: int, port: int) -> int:
+        return 1 if bits <= port else 1 + math.ceil((bits - port) / (port - 1))
+
+    return min(parts(a, wide) * parts(b, narrow), parts(b, wide) * parts(a, narrow))
 
 
 @dataclass(frozen=True)
@@ -246,7 +287,7 @@ class Verdict:
     build: bool
 
 
-def gate(estimate: Estimate, host_us: float, solves: float, build_seconds: float = 25 * 60, margin: float = 1.5) -> Verdict:
+def gate(estimate: Estimate | LargeEstimate, host_us: float, solves: float, build_seconds: float = 25 * 60, margin: float = 1.5) -> Verdict:
     """Compare the card's estimated rate, split with the host, against the
     host's best measured form, for a structure that will be solved
     ``solves`` times in all. A speedup under ``margin`` is parity, and a
@@ -266,7 +307,218 @@ def gate(estimate: Estimate, host_us: float, solves: float, build_seconds: float
     )
 
 
+@dataclass(frozen=True)
+class LargeWorkload:
+    """A first-order method on a large portfolio (:mod:`dau_optimizer.large_portfolio`),
+    its cost per iteration set by one data matrix.
+
+    * ``factor``: accelerated proximal gradient with ``S = GG' + diag(d)``;
+      ``G`` is ``n x size`` (factors), read twice per iteration (``G'y``,
+      then ``G u``).
+    * ``dense``: the same with a dense ``S``, ``n x n``, stored as its upper
+      triangle and read once per iteration.
+    * ``cvar``: PDHG on the mean-CVaR saddle point; ``R`` is ``size x n``
+      (scenarios), read twice per iteration (``R'y``, ``R w``).
+
+    Products are ``data_bits`` (the matrix) times ``word_bits`` (the
+    iterate). Every iteration also projects ``w`` onto the box and budget
+    with ``bisection_steps`` rounds over ``n`` coordinates. ``shared`` says
+    whether the matrix is the same for every solve of the batch (a frontier,
+    a resampled frontier with a fixed model, or a backtest whose model is
+    fixed for the batch) or arrives with each solve (a model re-estimated
+    per day or per resample).
+    """
+
+    family: str
+    n: int
+    size: int
+    iterations: int
+    shared: bool = True
+    data_bits: int = 18
+    word_bits: int = 25
+    bisection_steps: int = 29
+
+    def __post_init__(self) -> None:
+        if self.family not in ("factor", "dense", "cvar"):
+            raise ValueError(f"family must be 'factor', 'dense' or 'cvar', got {self.family!r}")
+
+    @property
+    def matrix_words(self) -> int:
+        """Words of the data matrix as stored (dense: the upper triangle)."""
+        if self.family == "dense":
+            return self.n * (self.n + 1) // 2
+        return self.n * self.size
+
+    def macs_per_iteration(self) -> int:
+        """Matrix products plus the elementwise multiplies (specific risk,
+        momentum, restart test; the dual step of PDHG)."""
+        n = self.n
+        if self.family == "factor":
+            return 2 * n * self.size + 3 * n
+        if self.family == "dense":
+            return n * n + 2 * n
+        return 2 * n * self.size + 2 * n + 2 * self.size
+
+    def link_bytes(self) -> int:
+        """Per solve: ``mu`` (and ``w0`` for the variance families) in and
+        ``w`` out at word size; the matrix too when it is not shared."""
+        word = math.ceil(self.word_bits / 8)
+        vectors = (2 if self.family == "cvar" else 3) * self.n * word
+        if self.shared:
+            return vectors
+        extra = self.n * word if self.family == "factor" else 0
+        return vectors + extra + math.ceil(self.matrix_words * self.data_bits / 8)
+
+
+@dataclass(frozen=True)
+class LargeEstimate:
+    """The card's rate for a :class:`LargeWorkload` over ``batch`` solves.
+
+    ``lanes`` multiply-accumulate lanes (``data_bits x word_bits``) take all
+    the DSPs the utilization allows; ``projection_units`` clamp-and-add
+    units take the LUTs left. ``resident`` says the matrix (two copies when
+    not shared: one in use, one loading) fits on-chip RAM; if not it streams
+    from card memory on every pass, shared by every solve in flight when the
+    batch shares it. ``cycles_per_iteration`` is the larger of the products,
+    the projection and the memory stream (solves interleave so they
+    overlap); ``card_us`` adds the link (overlapped) and the job cost spread
+    over the batch.
+    """
+
+    workload: LargeWorkload
+    card: Card
+    batch: int
+    lanes: int
+    projection_units: int
+    resident: bool
+    limited_by: str
+    cycles_per_iteration: float
+    compute_us: float
+    link_us: float
+    fixed_us: float
+
+    @property
+    def card_us(self) -> float:
+        return max(self.compute_us, self.link_us) + self.fixed_us
+
+
+LUTS_PER_LANE_BIT = 2
+"""Round and saturate on a lane's output, per word bit (the DSP accumulates)."""
+LUTS_PER_PROJECTION_BIT = 8
+"""Shift, soft threshold, clamp and the adder-tree share of one projection
+unit, per word bit."""
+
+
+def estimate_large(workload: LargeWorkload, card: Card, batch: int, utilization: float = 0.8) -> LargeEstimate:
+    """The card's rate for ``workload`` with engines taking at most
+    ``utilization`` of each resource. Generous to the card: every lane and
+    unit busy every cycle, no latency, and with a shared matrix enough
+    solves in flight that a streamed word serves every one of them."""
+    part, w = card.part, workload
+    per_lane = dsps_per_product(w.data_bits, w.word_bits, part.multiplier)
+    lanes = int(part.dsps * utilization) // per_lane
+    luts = int((part.luts - card.shell_luts) * utilization) - LUTS_PER_ENGINE - lanes * LUTS_PER_LANE_BIT * w.word_bits
+    units = max(1, min(w.n, luts // (LUTS_PER_PROJECTION_BIT * w.word_bits)))
+    copies = 1 if w.shared else 2
+    resident = copies * w.matrix_words * w.data_bits <= part.memory_bits * utilization
+    product = w.macs_per_iteration() / lanes
+    projection = w.bisection_steps * math.ceil(w.n / units)
+    passes = 1 if w.family == "dense" else 2
+    stream = 0.0
+    if not resident:
+        if card.memory_bytes_per_second <= 0:
+            raise ValueError(f"{w} does not fit on chip and the card has no memory rate")
+        bytes_per_iteration = passes * w.matrix_words * w.data_bits / 8
+        # a shared matrix serves every solve in flight; assume enough of them that it costs one pass per batch
+        per_solve = bytes_per_iteration / (batch if w.shared else 1)
+        stream = per_solve / card.memory_bytes_per_second * card.clock_hz
+    costs = {"DSP": product, "LUT": float(projection), "memory": stream}
+    limit = max(costs, key=costs.__getitem__)
+    cycles = costs[limit]
+    return LargeEstimate(
+        workload=w,
+        card=card,
+        batch=batch,
+        lanes=lanes,
+        projection_units=units,
+        resident=resident,
+        limited_by=limit,
+        cycles_per_iteration=cycles,
+        compute_us=w.iterations * cycles / card.clock_hz * 1e6,
+        link_us=w.link_bytes() / card.link_bytes_per_second * 1e6,
+        fixed_us=card.job_seconds / batch * 1e6,
+    )
+
+
+CARDS = {
+    "k325t": Card(XC7K325T, 150e6, 3.36e9, 0.36e-3, shell_luts=30_000, memory_bytes_per_second=12.8e9),
+    "vu9p": Card(XCVU9P, 250e6, 13e9, 0.36e-3, shell_luts=100_000, memory_bytes_per_second=57.6e9),
+}
+"""The two cards of the large screen. The XC7K325T card: 150 MHz, 3.36 GB/s
+measured (PCIe Gen2 x8), 0.36 ms per job, one 64-bit DDR3-1600 channel
+(assumed). The XCVU9P card (assumed): 250 MHz for a DSP-dense design, PCIe
+Gen3 x16 at 13 GB/s, the same job cost, a 100K-LUT shell, three 64-bit
+DDR4-2400 channels."""
+
+
+def large_main(argv: list[str] | None = None) -> None:
+    """``python -m dau_optimizer.model --large``: the large families on both cards."""
+    parser = argparse.ArgumentParser(prog="python -m dau_optimizer.model --large")
+    parser.add_argument("--large", action="store_true")
+    parser.add_argument("--cards", nargs="+", choices=sorted(CARDS), default=sorted(CARDS))
+    parser.add_argument("--sizes", nargs="+", type=int, default=[1000, 3000, 5000])
+    parser.add_argument("--factors", nargs="+", type=int, default=[20, 50, 100])
+    parser.add_argument("--scenarios", nargs="+", type=int, default=[1000, 5000])
+    parser.add_argument("--factor-iterations", type=int, default=200)
+    parser.add_argument("--dense-iterations", type=int, default=150)
+    parser.add_argument("--cvar-iterations", type=int, default=15_000)
+    parser.add_argument("--data-bits", type=int, default=18)
+    parser.add_argument("--word-bits", type=int, default=25)
+    parser.add_argument("--batch", type=int, default=250)
+    parser.add_argument("--utilization", type=float, default=0.8)
+    parser.add_argument("--build-hours", nargs=2, type=float, default=[25 / 60, 3.0], metavar=("K325T", "VU9P"))
+    parser.add_argument("--host-us", nargs="*", default=[], metavar="CASE=US", help="host's best µs/solve per case label")
+    args = parser.parse_args(argv)
+    host = {k: float(v) for k, v in (item.split("=") for item in args.host_us)}
+    build = {"k325t": args.build_hours[0] * 3600, "vu9p": args.build_hours[1] * 3600}
+
+    workloads = []
+    for n in args.sizes:
+        for shared in (True, False):
+            for k in args.factors:
+                workloads.append(LargeWorkload("factor", n, k, args.factor_iterations, shared, args.data_bits, args.word_bits))
+        workloads.append(LargeWorkload("dense", n, n, args.dense_iterations, True, args.data_bits, args.word_bits))
+        for t in args.scenarios:
+            workloads.append(LargeWorkload("cvar", n, t, args.cvar_iterations, True, args.data_bits, args.word_bits))
+
+    header = "| case | card | MAC/iter | matrix Mb | resident | lanes | proj units | limit | card µs/solve |"
+    if host:
+        header += " host µs | speedup | break-even solves |"
+    print(f"{args.data_bits} x {args.word_bits} bits, batch {args.batch}, utilization {args.utilization:g}\n")
+    print(header)
+    print("|" + "---|" * (header.count("|") - 1))
+    for w in workloads:
+        size = "" if w.family == "dense" else f"-{w.size}"
+        case = f"{w.family}-{w.n}{size}-{'shared' if w.shared else 'per-solve'}"
+        for name in args.cards:
+            e = estimate_large(w, CARDS[name], args.batch, args.utilization)
+            line = (
+                f"| {case} | {name} | {w.macs_per_iteration():,} | {w.matrix_words * w.data_bits / 1e6:.1f} | {'yes' if e.resident else 'no'} "
+                f"| {e.lanes} | {e.projection_units} | {e.limited_by} | {e.card_us:,.1f} |"
+            )
+            if case in host:
+                v = gate(e, host[case], math.inf, build[name], margin=2.0)
+                even = "never" if v.break_even_solves is None else f"{v.break_even_solves:.2g}"
+                line += f" {v.host_us:,.1f} | {v.speedup:.2f}x | {even} |"
+            elif host:
+                line += " | | |"
+            print(line)
+
+
 def main(argv: list[str] | None = None) -> None:
+    if "--large" in (sys.argv[1:] if argv is None else argv):
+        large_main(argv)
+        return
     from .bench import FAMILIES
 
     parts = {p.name: p for p in (XC7K325T, XC7A200T)}
