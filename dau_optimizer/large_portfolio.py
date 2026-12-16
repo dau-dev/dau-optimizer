@@ -46,6 +46,7 @@ import os
 import time
 from dataclasses import asdict, dataclass, field, replace
 from functools import cached_property
+from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
@@ -425,6 +426,8 @@ def _kernels():
     """Numba kernels for the first-order methods, compiled on first use."""
     import numba
 
+    prange: Any = numba.prange  # ty releases disagree on whether prange is iterable
+
     @numba.njit(fastmath=True, cache=True)
     def newton(z, w0, c, lo, hi, budget, t, a, b):
         """The shift ``t`` such that ``clamp(w0 + soft(z - t - w0, c), lo, hi)``
@@ -548,7 +551,7 @@ def _kernels():
         gradient step, prox, restart and momentum for every unfinished row.
         ``work`` is a scratch row per solve."""
         rows, n = y.shape
-        for r in numba.prange(rows):  # ty: ignore[not-iterable]
+        for r in prange(rows):
             if done[r]:
                 continue
             z = work[r]
@@ -617,7 +620,7 @@ def _kernels():
     def pdhg_primal_rows(rty, total_y, mu, lam, scale_zeta, tau, w, zeta, w_new, lo, hi, done):
         """Batched primal half-step after the product ``rty = Y R`` (rows are solves)."""
         rows, n = w.shape
-        for b in numba.prange(rows):  # ty: ignore[not-iterable]
+        for b in prange(rows):
             if done[b]:
                 continue
             v = np.empty(n)
@@ -630,12 +633,12 @@ def _kernels():
     def fista_factor_many(g, d, scale, step, mu, w0, c, lo, hi, budget, x0, tol, max_iter, out, iterations):
         """:func:`fista_factor` on every row at once, one row per thread, all
         reading the same ``G``."""
-        for r in numba.prange(mu.shape[0]):  # ty: ignore[not-iterable]
+        for r in prange(mu.shape[0]):
             iterations[r] = fista_factor(g, d, scale[r], step[r], mu[r], w0[r], c[r], lo, hi, budget, x0[r], tol, max_iter, out[r])
 
     @numba.njit(fastmath=True, parallel=True, cache=True)
     def fista_dense_many(s, scale, step, mu, w0, c, lo, hi, budget, x0, tol, max_iter, out, iterations):
-        for r in numba.prange(mu.shape[0]):  # ty: ignore[not-iterable]
+        for r in prange(mu.shape[0]):
             iterations[r] = fista_dense(s, scale[r], step[r], mu[r], w0[r], c[r], lo, hi, budget, x0[r], tol, max_iter, out[r])
 
     return (
