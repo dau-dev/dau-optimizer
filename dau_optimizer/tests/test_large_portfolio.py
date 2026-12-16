@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pytest
 
@@ -95,3 +97,34 @@ def test_command_line(capsys):
     assert "| factor n=200 k=10 | fista (1 core, setup included) | 1 |" in out
     main(["cvar", "--n", "120", "--scenarios", "200", "--solvers", "highs-simplex", "pdhg"])
     assert "| cvar n=120 T=200 | pdhg |" in capsys.readouterr().out
+
+
+SMALL = ["--n", "200", "--factors", "10", "--processes", "2", "--solves", "4", "--days", "3"]
+
+
+@pytest.mark.parametrize(
+    ("argv", "form"),
+    [
+        (["single", "--solvers", "osqp", "skfolio"], "skfolio (1 core, setup included)"),
+        (["throughput"], "fista-batch-f32 (threads)"),
+        (["backtest", "--solvers", "fista-cold", "fista-warm", "fista-threads-warm", "fista-batch-warm", "osqp-warm", "clarabel"], "osqp-warm"),
+        (["frontier"], "fista-warm-chain (1 core)"),
+        (["frontier", "--dense", "--solvers", "fista-batch", "clarabel"], "fista-batch (threads)"),
+        (["per-solve-data"], "processes"),
+        (["cvar", "--n", "120", "--scenarios", "200", "--solvers", "highs-ipm", "clarabel", "skfolio", "pdhg", "pdhg-batch-f32"], "pdhg-batch-f32"),
+    ],
+)
+def test_bench_modes(argv, form, tmp_path, capsys):
+    out = tmp_path / "rows.jsonl"
+    main([*argv, *SMALL, "--json", str(out)])
+    assert form in capsys.readouterr().out
+    rows = [json.loads(line) for line in out.read_text().splitlines()]
+    assert rows
+    assert all(r["us_per_solve"] > 0 for r in rows)
+
+
+def test_precision_and_host_rates(capsys):
+    main(["precision", "--n", "120", "--factors", "5"])
+    assert "| 18 x 25 |" in capsys.readouterr().out
+    main(["host", "--n", "200", "--factors", "10"])
+    assert "GMAC/s" in capsys.readouterr().out

@@ -422,7 +422,7 @@ def clarabel_cvar(family: CVaRPortfolio, values: dict[str, np.ndarray], risk_wei
 
 
 @functools.cache
-def _kernels():
+def _kernels():  # pragma: no cover (compiled by numba, so not traced)
     """Numba kernels for the first-order methods, compiled on first use."""
     import numba
 
