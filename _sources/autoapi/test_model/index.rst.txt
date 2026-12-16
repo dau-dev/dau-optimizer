@@ -24,6 +24,11 @@ Functions
    test_model.test_gate_adds_rates_and_prices_the_build
    test_model.test_utilization_caps_the_engines
    test_model.test_command_line
+   test_model.test_dsps_per_product_uses_the_wide_port
+   test_model.test_large_estimate_is_bounded_by_the_dsps
+   test_model.test_large_matrix_off_chip_streams_from_card_memory
+   test_model.test_per_solve_matrix_crosses_the_link
+   test_model.test_large_command_line
 
 
 Module Contents
@@ -44,4 +49,14 @@ Module Contents
 .. py:function:: test_utilization_caps_the_engines()
 
 .. py:function:: test_command_line(capsys)
+
+.. py:function:: test_dsps_per_product_uses_the_wide_port()
+
+.. py:function:: test_large_estimate_is_bounded_by_the_dsps()
+
+.. py:function:: test_large_matrix_off_chip_streams_from_card_memory()
+
+.. py:function:: test_per_solve_matrix_crosses_the_link()
+
+.. py:function:: test_large_command_line(capsys)
 

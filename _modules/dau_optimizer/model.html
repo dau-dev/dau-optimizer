@@ -547,6 +547,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_optimizer/large_portfolio/index.html">
+      <span class="fd-link-text">dau_optimizer.large_portfolio</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_optimizer/model/index.html">
       <span class="fd-link-text">dau_optimizer.model</span>
     </a>
@@ -572,6 +577,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_problems/index.html">
       <span class="fd-link-text">test_problems</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_large_portfolio/index.html">
+      <span class="fd-link-text">test_large_portfolio</span>
     </a>
   </li>
 </ul>
@@ -644,12 +654,28 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">replace</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.golden</span><span class="w"> </span><span class="kn">import</span> <span class="n">ADMM</span><span class="p">,</span> <span class="n">FastGradient</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.problems</span><span class="w"> </span><span class="kn">import</span> <span class="n">QP</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"XC7A200T"</span><span class="p">,</span> <span class="s2">"XC7K325T"</span><span class="p">,</span> <span class="s2">"Card"</span><span class="p">,</span> <span class="s2">"Estimate"</span><span class="p">,</span> <span class="s2">"Part"</span><span class="p">,</span> <span class="s2">"Verdict"</span><span class="p">,</span> <span class="s2">"Workload"</span><span class="p">,</span> <span class="s2">"estimate"</span><span class="p">,</span> <span class="s2">"gate"</span><span class="p">)</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"CARDS"</span><span class="p">,</span>
+    <span class="s2">"XC7A200T"</span><span class="p">,</span>
+    <span class="s2">"XC7K325T"</span><span class="p">,</span>
+    <span class="s2">"XCVU9P"</span><span class="p">,</span>
+    <span class="s2">"Card"</span><span class="p">,</span>
+    <span class="s2">"Estimate"</span><span class="p">,</span>
+    <span class="s2">"LargeEstimate"</span><span class="p">,</span>
+    <span class="s2">"LargeWorkload"</span><span class="p">,</span>
+    <span class="s2">"Part"</span><span class="p">,</span>
+    <span class="s2">"Verdict"</span><span class="p">,</span>
+    <span class="s2">"Workload"</span><span class="p">,</span>
+    <span class="s2">"estimate"</span><span class="p">,</span>
+    <span class="s2">"estimate_large"</span><span class="p">,</span>
+    <span class="s2">"gate"</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">BRAM36_BITS</span> <span class="o">=</span> <span class="mi">36</span> <span class="o">*</span> <span class="mi">1024</span>
 <span class="n">LUTS_PER_ENGINE</span> <span class="o">=</span> <span class="mi">2_000</span>
@@ -660,17 +686,28 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.Part">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Part</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""FPGA resources, from the vendor's data sheet."""</span>
+<span class="w">    </span><span class="sd">"""FPGA resources, from the vendor's data sheet. ``multiplier`` is the</span>
+<span class="sd">    signed operand widths of one DSP slice: 25 x 18 for DSP48E1, 27 x 18 for</span>
+<span class="sd">    DSP48E2. ``uram`` counts 288 Kb UltraRAM blocks."""</span>
 
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">luts</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">dsps</span><span class="p">:</span> <span class="nb">int</span>
-    <span class="n">bram36</span><span class="p">:</span> <span class="nb">int</span></div>
+    <span class="n">bram36</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">uram</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">multiplier</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">18</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">memory_bits</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""On-chip RAM: block RAM and UltraRAM."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">bram36</span> <span class="o">*</span> <span class="n">BRAM36_BITS</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">uram</span> <span class="o">*</span> <span class="n">URAM_BITS</span></div>
 
 
 
+<span class="n">URAM_BITS</span> <span class="o">=</span> <span class="mi">288</span> <span class="o">*</span> <span class="mi">1024</span>
 <span class="n">XC7K325T</span> <span class="o">=</span> <span class="n">Part</span><span class="p">(</span><span class="s2">"XC7K325T"</span><span class="p">,</span> <span class="n">luts</span><span class="o">=</span><span class="mi">203_800</span><span class="p">,</span> <span class="n">dsps</span><span class="o">=</span><span class="mi">840</span><span class="p">,</span> <span class="n">bram36</span><span class="o">=</span><span class="mi">445</span><span class="p">)</span>
 <span class="n">XC7A200T</span> <span class="o">=</span> <span class="n">Part</span><span class="p">(</span><span class="s2">"XC7A200T"</span><span class="p">,</span> <span class="n">luts</span><span class="o">=</span><span class="mi">134_600</span><span class="p">,</span> <span class="n">dsps</span><span class="o">=</span><span class="mi">740</span><span class="p">,</span> <span class="n">bram36</span><span class="o">=</span><span class="mi">365</span><span class="p">)</span>
+<span class="n">XCVU9P</span> <span class="o">=</span> <span class="n">Part</span><span class="p">(</span><span class="s2">"XCVU9P"</span><span class="p">,</span> <span class="n">luts</span><span class="o">=</span><span class="mi">1_182_240</span><span class="p">,</span> <span class="n">dsps</span><span class="o">=</span><span class="mi">6_840</span><span class="p">,</span> <span class="n">bram36</span><span class="o">=</span><span class="mi">2_160</span><span class="p">,</span> <span class="n">uram</span><span class="o">=</span><span class="mi">960</span><span class="p">,</span> <span class="n">multiplier</span><span class="o">=</span><span class="p">(</span><span class="mi">27</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="Card">
@@ -685,7 +722,9 @@ window.runMermaid = runMermaid;</script>
     <span class="n">clock_hz</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">link_bytes_per_second</span><span class="p">:</span> <span class="nb">float</span>
     <span class="n">job_seconds</span><span class="p">:</span> <span class="nb">float</span>
-    <span class="n">shell_luts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span></div>
+    <span class="n">shell_luts</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">memory_bytes_per_second</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="w">    </span><span class="sd">"""Card DDR read rate, for a data matrix that does not fit on chip."""</span></div>
 
 
 
@@ -774,9 +813,21 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    One slice multiplies 25 x 18 signed bits; wider operands split into a</span>
 <span class="sd">    signed top part and unsigned lower parts of 24 and 17 bits.</span>
 <span class="sd">    """</span>
-    <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">word_bits</span> <span class="o">&lt;=</span> <span class="mi">25</span> <span class="k">else</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">word_bits</span> <span class="o">-</span> <span class="mi">25</span><span class="p">)</span> <span class="o">/</span> <span class="mi">24</span><span class="p">)</span>
-    <span class="n">b</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">word_bits</span> <span class="o">&lt;=</span> <span class="mi">18</span> <span class="k">else</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">word_bits</span> <span class="o">-</span> <span class="mi">18</span><span class="p">)</span> <span class="o">/</span> <span class="mi">17</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">b</span>
+    <span class="k">return</span> <span class="n">dsps_per_product</span><span class="p">(</span><span class="n">word_bits</span><span class="p">,</span> <span class="n">word_bits</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dsps_per_product</span><span class="p">(</span><span class="n">a_bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">b_bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">multiplier</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">25</span><span class="p">,</span> <span class="mi">18</span><span class="p">))</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""DSP slices for an exact signed ``a_bits`` x ``b_bits`` product on</span>
+<span class="sd">    slices that multiply ``multiplier`` signed bits. The wider operand goes</span>
+<span class="sd">    to the wide port; operands too wide split into a signed top part and</span>
+<span class="sd">    unsigned lower parts one bit narrower than the port."""</span>
+    <span class="n">wide</span><span class="p">,</span> <span class="n">narrow</span> <span class="o">=</span> <span class="n">multiplier</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">a_bits</span><span class="p">,</span> <span class="n">b_bits</span><span class="p">),</span> <span class="nb">min</span><span class="p">(</span><span class="n">a_bits</span><span class="p">,</span> <span class="n">b_bits</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">parts</span><span class="p">(</span><span class="n">bits</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">bits</span> <span class="o">&lt;=</span> <span class="n">port</span> <span class="k">else</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">((</span><span class="n">bits</span> <span class="o">-</span> <span class="n">port</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">port</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+
+    <span class="k">return</span> <span class="nb">min</span><span class="p">(</span><span class="n">parts</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">wide</span><span class="p">)</span> <span class="o">*</span> <span class="n">parts</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">narrow</span><span class="p">),</span> <span class="n">parts</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">wide</span><span class="p">)</span> <span class="o">*</span> <span class="n">parts</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">narrow</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="Estimate">
@@ -899,7 +950,7 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="gate">
 <a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.gate">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span><span class="n">estimate</span><span class="p">:</span> <span class="n">Estimate</span><span class="p">,</span> <span class="n">host_us</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">solves</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">build_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">25</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="n">margin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Verdict</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">gate</span><span class="p">(</span><span class="n">estimate</span><span class="p">:</span> <span class="n">Estimate</span> <span class="o">|</span> <span class="n">LargeEstimate</span><span class="p">,</span> <span class="n">host_us</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">solves</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">build_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">25</span> <span class="o">*</span> <span class="mi">60</span><span class="p">,</span> <span class="n">margin</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.5</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Verdict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compare the card's estimated rate, split with the host, against the</span>
 <span class="sd">    host's best measured form, for a structure that will be solved</span>
 <span class="sd">    ``solves`` times in all. A speedup under ``margin`` is parity, and a</span>
@@ -920,7 +971,236 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="LargeWorkload">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.LargeWorkload">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LargeWorkload</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""A first-order method on a large portfolio (:mod:`dau_optimizer.large_portfolio`),</span>
+<span class="sd">    its cost per iteration set by one data matrix.</span>
+
+<span class="sd">    * ``factor``: accelerated proximal gradient with ``S = GG' + diag(d)``;</span>
+<span class="sd">      ``G`` is ``n x size`` (factors), read twice per iteration (``G'y``,</span>
+<span class="sd">      then ``G u``).</span>
+<span class="sd">    * ``dense``: the same with a dense ``S``, ``n x n``, stored as its upper</span>
+<span class="sd">      triangle and read once per iteration.</span>
+<span class="sd">    * ``cvar``: PDHG on the mean-CVaR saddle point; ``R`` is ``size x n``</span>
+<span class="sd">      (scenarios), read twice per iteration (``R'y``, ``R w``).</span>
+
+<span class="sd">    Products are ``data_bits`` (the matrix) times ``word_bits`` (the</span>
+<span class="sd">    iterate). Every iteration also projects ``w`` onto the box and budget</span>
+<span class="sd">    with ``bisection_steps`` rounds over ``n`` coordinates. ``shared`` says</span>
+<span class="sd">    whether the matrix is the same for every solve of the batch (a frontier,</span>
+<span class="sd">    a resampled frontier with a fixed model, or a backtest whose model is</span>
+<span class="sd">    fixed for the batch) or arrives with each solve (a model re-estimated</span>
+<span class="sd">    per day or per resample).</span>
+<span class="sd">    """</span>
+
+    <span class="n">family</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">n</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">size</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">iterations</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">shared</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="n">data_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">18</span>
+    <span class="n">word_bits</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">25</span>
+    <span class="n">bisection_steps</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">29</span>
+
+<div class="viewcode-block" id="LargeWorkload.__post_init__">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.LargeWorkload.__post_init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">family</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"factor"</span><span class="p">,</span> <span class="s2">"dense"</span><span class="p">,</span> <span class="s2">"cvar"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"family must be 'factor', 'dense' or 'cvar', got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">family</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span></div>
+
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">matrix_words</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Words of the data matrix as stored (dense: the upper triangle)."""</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="s2">"dense"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">*</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">size</span>
+
+<div class="viewcode-block" id="LargeWorkload.macs_per_iteration">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.LargeWorkload.macs_per_iteration">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">macs_per_iteration</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Matrix products plus the elementwise multiplies (specific risk,</span>
+<span class="sd">        momentum, restart test; the dual step of PDHG)."""</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="s2">"factor"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">size</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">*</span> <span class="n">n</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="s2">"dense"</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">n</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span>
+        <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">size</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">size</span></div>
+
+
+<div class="viewcode-block" id="LargeWorkload.link_bytes">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.LargeWorkload.link_bytes">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">link_bytes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Per solve: ``mu`` (and ``w0`` for the variance families) in and</span>
+<span class="sd">        ``w`` out at word size; the matrix too when it is not shared."""</span>
+        <span class="n">word</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">word_bits</span> <span class="o">/</span> <span class="mi">8</span><span class="p">)</span>
+        <span class="n">vectors</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="s2">"cvar"</span> <span class="k">else</span> <span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">*</span> <span class="n">word</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">vectors</span>
+        <span class="n">extra</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">*</span> <span class="n">word</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="s2">"factor"</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="k">return</span> <span class="n">vectors</span> <span class="o">+</span> <span class="n">extra</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">matrix_words</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">data_bits</span> <span class="o">/</span> <span class="mi">8</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="LargeEstimate">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.LargeEstimate">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">LargeEstimate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The card's rate for a :class:`LargeWorkload` over ``batch`` solves.</span>
+
+<span class="sd">    ``lanes`` multiply-accumulate lanes (``data_bits x word_bits``) take all</span>
+<span class="sd">    the DSPs the utilization allows; ``projection_units`` clamp-and-add</span>
+<span class="sd">    units take the LUTs left. ``resident`` says the matrix (two copies when</span>
+<span class="sd">    not shared: one in use, one loading) fits on-chip RAM; if not it streams</span>
+<span class="sd">    from card memory on every pass, shared by every solve in flight when the</span>
+<span class="sd">    batch shares it. ``cycles_per_iteration`` is the larger of the products,</span>
+<span class="sd">    the projection and the memory stream (solves interleave so they</span>
+<span class="sd">    overlap); ``card_us`` adds the link (overlapped) and the job cost spread</span>
+<span class="sd">    over the batch.</span>
+<span class="sd">    """</span>
+
+    <span class="n">workload</span><span class="p">:</span> <span class="n">LargeWorkload</span>
+    <span class="n">card</span><span class="p">:</span> <span class="n">Card</span>
+    <span class="n">batch</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">lanes</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">projection_units</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">resident</span><span class="p">:</span> <span class="nb">bool</span>
+    <span class="n">limited_by</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">cycles_per_iteration</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">compute_us</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">link_us</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">fixed_us</span><span class="p">:</span> <span class="nb">float</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">card_us</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">compute_us</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">link_us</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">fixed_us</span></div>
+
+
+
+<span class="n">LUTS_PER_LANE_BIT</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="sd">"""Round and saturate on a lane's output, per word bit (the DSP accumulates)."""</span>
+<span class="n">LUTS_PER_PROJECTION_BIT</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="sd">"""Shift, soft threshold, clamp and the adder-tree share of one projection</span>
+<span class="sd">unit, per word bit."""</span>
+
+
+<div class="viewcode-block" id="estimate_large">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/model/index.html#dau_optimizer.model.estimate_large">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">estimate_large</span><span class="p">(</span><span class="n">workload</span><span class="p">:</span> <span class="n">LargeWorkload</span><span class="p">,</span> <span class="n">card</span><span class="p">:</span> <span class="n">Card</span><span class="p">,</span> <span class="n">batch</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">utilization</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.8</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LargeEstimate</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The card's rate for ``workload`` with engines taking at most</span>
+<span class="sd">    ``utilization`` of each resource. Generous to the card: every lane and</span>
+<span class="sd">    unit busy every cycle, no latency, and with a shared matrix enough</span>
+<span class="sd">    solves in flight that a streamed word serves every one of them."""</span>
+    <span class="n">part</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">card</span><span class="o">.</span><span class="n">part</span><span class="p">,</span> <span class="n">workload</span>
+    <span class="n">per_lane</span> <span class="o">=</span> <span class="n">dsps_per_product</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">data_bits</span><span class="p">,</span> <span class="n">w</span><span class="o">.</span><span class="n">word_bits</span><span class="p">,</span> <span class="n">part</span><span class="o">.</span><span class="n">multiplier</span><span class="p">)</span>
+    <span class="n">lanes</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">dsps</span> <span class="o">*</span> <span class="n">utilization</span><span class="p">)</span> <span class="o">//</span> <span class="n">per_lane</span>
+    <span class="n">luts</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="n">part</span><span class="o">.</span><span class="n">luts</span> <span class="o">-</span> <span class="n">card</span><span class="o">.</span><span class="n">shell_luts</span><span class="p">)</span> <span class="o">*</span> <span class="n">utilization</span><span class="p">)</span> <span class="o">-</span> <span class="n">LUTS_PER_ENGINE</span> <span class="o">-</span> <span class="n">lanes</span> <span class="o">*</span> <span class="n">LUTS_PER_LANE_BIT</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">word_bits</span>
+    <span class="n">units</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="p">,</span> <span class="n">luts</span> <span class="o">//</span> <span class="p">(</span><span class="n">LUTS_PER_PROJECTION_BIT</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">word_bits</span><span class="p">)))</span>
+    <span class="n">copies</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">w</span><span class="o">.</span><span class="n">shared</span> <span class="k">else</span> <span class="mi">2</span>
+    <span class="n">resident</span> <span class="o">=</span> <span class="n">copies</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">matrix_words</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">data_bits</span> <span class="o">&lt;=</span> <span class="n">part</span><span class="o">.</span><span class="n">memory_bits</span> <span class="o">*</span> <span class="n">utilization</span>
+    <span class="n">product</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">macs_per_iteration</span><span class="p">()</span> <span class="o">/</span> <span class="n">lanes</span>
+    <span class="n">projection</span> <span class="o">=</span> <span class="n">w</span><span class="o">.</span><span class="n">bisection_steps</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">n</span> <span class="o">/</span> <span class="n">units</span><span class="p">)</span>
+    <span class="n">passes</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">w</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="s2">"dense"</span> <span class="k">else</span> <span class="mi">2</span>
+    <span class="n">stream</span> <span class="o">=</span> <span class="mf">0.0</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">resident</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">card</span><span class="o">.</span><span class="n">memory_bytes_per_second</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2"> does not fit on chip and the card has no memory rate"</span><span class="p">)</span>
+        <span class="n">bytes_per_iteration</span> <span class="o">=</span> <span class="n">passes</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">matrix_words</span> <span class="o">*</span> <span class="n">w</span><span class="o">.</span><span class="n">data_bits</span> <span class="o">/</span> <span class="mi">8</span>
+        <span class="c1"># a shared matrix serves every solve in flight; assume enough of them that it costs one pass per batch</span>
+        <span class="n">per_solve</span> <span class="o">=</span> <span class="n">bytes_per_iteration</span> <span class="o">/</span> <span class="p">(</span><span class="n">batch</span> <span class="k">if</span> <span class="n">w</span><span class="o">.</span><span class="n">shared</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">stream</span> <span class="o">=</span> <span class="n">per_solve</span> <span class="o">/</span> <span class="n">card</span><span class="o">.</span><span class="n">memory_bytes_per_second</span> <span class="o">*</span> <span class="n">card</span><span class="o">.</span><span class="n">clock_hz</span>
+    <span class="n">costs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"DSP"</span><span class="p">:</span> <span class="n">product</span><span class="p">,</span> <span class="s2">"LUT"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">projection</span><span class="p">),</span> <span class="s2">"memory"</span><span class="p">:</span> <span class="n">stream</span><span class="p">}</span>
+    <span class="n">limit</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">costs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">costs</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">)</span>
+    <span class="n">cycles</span> <span class="o">=</span> <span class="n">costs</span><span class="p">[</span><span class="n">limit</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">LargeEstimate</span><span class="p">(</span>
+        <span class="n">workload</span><span class="o">=</span><span class="n">w</span><span class="p">,</span>
+        <span class="n">card</span><span class="o">=</span><span class="n">card</span><span class="p">,</span>
+        <span class="n">batch</span><span class="o">=</span><span class="n">batch</span><span class="p">,</span>
+        <span class="n">lanes</span><span class="o">=</span><span class="n">lanes</span><span class="p">,</span>
+        <span class="n">projection_units</span><span class="o">=</span><span class="n">units</span><span class="p">,</span>
+        <span class="n">resident</span><span class="o">=</span><span class="n">resident</span><span class="p">,</span>
+        <span class="n">limited_by</span><span class="o">=</span><span class="n">limit</span><span class="p">,</span>
+        <span class="n">cycles_per_iteration</span><span class="o">=</span><span class="n">cycles</span><span class="p">,</span>
+        <span class="n">compute_us</span><span class="o">=</span><span class="n">w</span><span class="o">.</span><span class="n">iterations</span> <span class="o">*</span> <span class="n">cycles</span> <span class="o">/</span> <span class="n">card</span><span class="o">.</span><span class="n">clock_hz</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span>
+        <span class="n">link_us</span><span class="o">=</span><span class="n">w</span><span class="o">.</span><span class="n">link_bytes</span><span class="p">()</span> <span class="o">/</span> <span class="n">card</span><span class="o">.</span><span class="n">link_bytes_per_second</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span>
+        <span class="n">fixed_us</span><span class="o">=</span><span class="n">card</span><span class="o">.</span><span class="n">job_seconds</span> <span class="o">/</span> <span class="n">batch</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="n">CARDS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"k325t"</span><span class="p">:</span> <span class="n">Card</span><span class="p">(</span><span class="n">XC7K325T</span><span class="p">,</span> <span class="mf">150e6</span><span class="p">,</span> <span class="mf">3.36e9</span><span class="p">,</span> <span class="mf">0.36e-3</span><span class="p">,</span> <span class="n">shell_luts</span><span class="o">=</span><span class="mi">30_000</span><span class="p">,</span> <span class="n">memory_bytes_per_second</span><span class="o">=</span><span class="mf">12.8e9</span><span class="p">),</span>
+    <span class="s2">"vu9p"</span><span class="p">:</span> <span class="n">Card</span><span class="p">(</span><span class="n">XCVU9P</span><span class="p">,</span> <span class="mf">250e6</span><span class="p">,</span> <span class="mf">13e9</span><span class="p">,</span> <span class="mf">0.36e-3</span><span class="p">,</span> <span class="n">shell_luts</span><span class="o">=</span><span class="mi">100_000</span><span class="p">,</span> <span class="n">memory_bytes_per_second</span><span class="o">=</span><span class="mf">57.6e9</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="sd">"""The two cards of the large screen. The XC7K325T card: 150 MHz, 3.36 GB/s</span>
+<span class="sd">measured (PCIe Gen2 x8), 0.36 ms per job, one 64-bit DDR3-1600 channel</span>
+<span class="sd">(assumed). The XCVU9P card (assumed): 250 MHz for a DSP-dense design, PCIe</span>
+<span class="sd">Gen3 x16 at 13 GB/s, the same job cost, a 100K-LUT shell, three 64-bit</span>
+<span class="sd">DDR4-2400 channels."""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">large_main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``python -m dau_optimizer.model --large``: the large families on both cards."""</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">prog</span><span class="o">=</span><span class="s2">"python -m dau_optimizer.model --large"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--large"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--cards"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span> <span class="n">choices</span><span class="o">=</span><span class="nb">sorted</span><span class="p">(</span><span class="n">CARDS</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="nb">sorted</span><span class="p">(</span><span class="n">CARDS</span><span class="p">))</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--sizes"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">3000</span><span class="p">,</span> <span class="mi">5000</span><span class="p">])</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--factors"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">100</span><span class="p">])</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--scenarios"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"+"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">5000</span><span class="p">])</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--factor-iterations"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">200</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--dense-iterations"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--cvar-iterations"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">15_000</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--data-bits"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">18</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--word-bits"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--batch"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">250</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--utilization"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--build-hours"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[</span><span class="mi">25</span> <span class="o">/</span> <span class="mi">60</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">],</span> <span class="n">metavar</span><span class="o">=</span><span class="p">(</span><span class="s2">"K325T"</span><span class="p">,</span> <span class="s2">"VU9P"</span><span class="p">))</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--host-us"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=</span><span class="s2">"*"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">[],</span> <span class="n">metavar</span><span class="o">=</span><span class="s2">"CASE=US"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"host's best µs/solve per case label"</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+    <span class="n">host</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"="</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">host_us</span><span class="p">)}</span>
+    <span class="n">build</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"k325t"</span><span class="p">:</span> <span class="n">args</span><span class="o">.</span><span class="n">build_hours</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">,</span> <span class="s2">"vu9p"</span><span class="p">:</span> <span class="n">args</span><span class="o">.</span><span class="n">build_hours</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3600</span><span class="p">}</span>
+
+    <span class="n">workloads</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">sizes</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">shared</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">factors</span><span class="p">:</span>
+                <span class="n">workloads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">LargeWorkload</span><span class="p">(</span><span class="s2">"factor"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">factor_iterations</span><span class="p">,</span> <span class="n">shared</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">data_bits</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">word_bits</span><span class="p">))</span>
+        <span class="n">workloads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">LargeWorkload</span><span class="p">(</span><span class="s2">"dense"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">dense_iterations</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">data_bits</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">word_bits</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">scenarios</span><span class="p">:</span>
+            <span class="n">workloads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">LargeWorkload</span><span class="p">(</span><span class="s2">"cvar"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">cvar_iterations</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">data_bits</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">word_bits</span><span class="p">))</span>
+
+    <span class="n">header</span> <span class="o">=</span> <span class="s2">"| case | card | MAC/iter | matrix Mb | resident | lanes | proj units | limit | card µs/solve |"</span>
+    <span class="k">if</span> <span class="n">host</span><span class="p">:</span>
+        <span class="n">header</span> <span class="o">+=</span> <span class="s2">" host µs | speedup | break-even solves |"</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">data_bits</span><span class="si">}</span><span class="s2"> x </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">word_bits</span><span class="si">}</span><span class="s2"> bits, batch </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">batch</span><span class="si">}</span><span class="s2">, utilization </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">utilization</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">header</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"|"</span> <span class="o">+</span> <span class="s2">"---|"</span> <span class="o">*</span> <span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"|"</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">workloads</span><span class="p">:</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">w</span><span class="o">.</span><span class="n">family</span> <span class="o">==</span> <span class="s2">"dense"</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"-</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">case</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">family</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">n</span><span class="si">}{</span><span class="n">size</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="s1">'shared'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">shared</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'per-solve'</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">args</span><span class="o">.</span><span class="n">cards</span><span class="p">:</span>
+            <span class="n">e</span> <span class="o">=</span> <span class="n">estimate_large</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">CARDS</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">args</span><span class="o">.</span><span class="n">batch</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">utilization</span><span class="p">)</span>
+            <span class="n">line</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"| </span><span class="si">{</span><span class="n">case</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">macs_per_iteration</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">w</span><span class="o">.</span><span class="n">matrix_words</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">data_bits</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">1e6</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="s1">'yes'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">e</span><span class="o">.</span><span class="n">resident</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'no'</span><span class="si">}</span><span class="s2"> "</span>
+                <span class="sa">f</span><span class="s2">"| </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">lanes</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">projection_units</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">limited_by</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">card_us</span><span class="si">:</span><span class="s2">,.1f</span><span class="si">}</span><span class="s2"> |"</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">case</span> <span class="ow">in</span> <span class="n">host</span><span class="p">:</span>
+                <span class="n">v</span> <span class="o">=</span> <span class="n">gate</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">host</span><span class="p">[</span><span class="n">case</span><span class="p">],</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">build</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">margin</span><span class="o">=</span><span class="mf">2.0</span><span class="p">)</span>
+                <span class="n">even</span> <span class="o">=</span> <span class="s2">"never"</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">break_even_solves</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">break_even_solves</span><span class="si">:</span><span class="s2">.2g</span><span class="si">}</span><span class="s2">"</span>
+                <span class="n">line</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">host_us</span><span class="si">:</span><span class="s2">,.1f</span><span class="si">}</span><span class="s2"> | </span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">speedup</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">x | </span><span class="si">{</span><span class="n">even</span><span class="si">}</span><span class="s2"> |"</span>
+            <span class="k">elif</span> <span class="n">host</span><span class="p">:</span>
+                <span class="n">line</span> <span class="o">+=</span> <span class="s2">" | | |"</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">argv</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="s2">"--large"</span> <span class="ow">in</span> <span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="k">if</span> <span class="n">argv</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">argv</span><span class="p">):</span>
+        <span class="n">large_main</span><span class="p">(</span><span class="n">argv</span><span class="p">)</span>
+        <span class="k">return</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.bench</span><span class="w"> </span><span class="kn">import</span> <span class="n">FAMILIES</span>
 
     <span class="n">parts</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span><span class="n">XC7K325T</span><span class="p">,</span> <span class="n">XC7A200T</span><span class="p">)}</span>

@@ -46,6 +46,8 @@ Attributes
 
    dau_optimizer.model.XC7K325T
    dau_optimizer.model.XC7A200T
+   dau_optimizer.model.XCVU9P
+   dau_optimizer.model.CARDS
 
 
 Classes
@@ -58,6 +60,8 @@ Classes
    dau_optimizer.model.Workload
    dau_optimizer.model.Estimate
    dau_optimizer.model.Verdict
+   dau_optimizer.model.LargeWorkload
+   dau_optimizer.model.LargeEstimate
 
 
 Functions
@@ -67,6 +71,7 @@ Functions
 
    dau_optimizer.model.estimate
    dau_optimizer.model.gate
+   dau_optimizer.model.estimate_large
 
 
 Module Contents
@@ -74,7 +79,9 @@ Module Contents
 
 .. py:class:: Part
 
-   FPGA resources, from the vendor's data sheet.
+   FPGA resources, from the vendor's data sheet. ``multiplier`` is the
+   signed operand widths of one DSP slice: 25 x 18 for DSP48E1, 27 x 18 for
+   DSP48E2. ``uram`` counts 288 Kb UltraRAM blocks.
 
 
    .. py:attribute:: name
@@ -93,9 +100,32 @@ Module Contents
       :type:  int
 
 
+   .. py:attribute:: uram
+      :type:  int
+      :value: 0
+
+
+
+   .. py:attribute:: multiplier
+      :type:  tuple[int, int]
+      :value: (25, 18)
+
+
+
+   .. py:property:: memory_bits
+      :type: int
+
+
+      block RAM and UltraRAM.
+
+      :type: On-chip RAM
+
+
 .. py:data:: XC7K325T
 
 .. py:data:: XC7A200T
+
+.. py:data:: XCVU9P
 
 .. py:class:: Card
 
@@ -124,6 +154,14 @@ Module Contents
       :type:  int
       :value: 0
 
+
+
+   .. py:attribute:: memory_bytes_per_second
+      :type:  float
+      :value: 0.0
+
+
+      Card DDR read rate, for a data matrix that does not fit on chip.
 
 
 .. py:class:: Workload
@@ -318,7 +356,7 @@ Module Contents
       :type:  bool
 
 
-.. py:function:: gate(estimate: Estimate, host_us: float, solves: float, build_seconds: float = 25 * 60, margin: float = 1.5) -> Verdict
+.. py:function:: gate(estimate: Estimate | LargeEstimate, host_us: float, solves: float, build_seconds: float = 25 * 60, margin: float = 1.5) -> Verdict
 
    Compare the card's estimated rate, split with the host, against the
    host's best measured form, for a structure that will be solved
@@ -326,4 +364,174 @@ Module Contents
    build that the saving over ``solves`` does not pay for is a loss; either
    says stop before RTL.
 
+
+.. py:class:: LargeWorkload
+
+   A first-order method on a large portfolio (:mod:`dau_optimizer.large_portfolio`),
+   its cost per iteration set by one data matrix.
+
+   * ``factor``: accelerated proximal gradient with ``S = GG' + diag(d)``;
+     ``G`` is ``n x size`` (factors), read twice per iteration (``G'y``,
+     then ``G u``).
+   * ``dense``: the same with a dense ``S``, ``n x n``, stored as its upper
+     triangle and read once per iteration.
+   * ``cvar``: PDHG on the mean-CVaR saddle point; ``R`` is ``size x n``
+     (scenarios), read twice per iteration (``R'y``, ``R w``).
+
+   Products are ``data_bits`` (the matrix) times ``word_bits`` (the
+   iterate). Every iteration also projects ``w`` onto the box and budget
+   with ``bisection_steps`` rounds over ``n`` coordinates. ``shared`` says
+   whether the matrix is the same for every solve of the batch (a frontier,
+   a resampled frontier with a fixed model, or a backtest whose model is
+   fixed for the batch) or arrives with each solve (a model re-estimated
+   per day or per resample).
+
+
+   .. py:attribute:: family
+      :type:  str
+
+
+   .. py:attribute:: n
+      :type:  int
+
+
+   .. py:attribute:: size
+      :type:  int
+
+
+   .. py:attribute:: iterations
+      :type:  int
+
+
+   .. py:attribute:: shared
+      :type:  bool
+      :value: True
+
+
+
+   .. py:attribute:: data_bits
+      :type:  int
+      :value: 18
+
+
+
+   .. py:attribute:: word_bits
+      :type:  int
+      :value: 25
+
+
+
+   .. py:attribute:: bisection_steps
+      :type:  int
+      :value: 29
+
+
+
+   .. py:method:: __post_init__() -> None
+
+
+   .. py:property:: matrix_words
+      :type: int
+
+
+      the upper triangle).
+
+      :type: Words of the data matrix as stored (dense
+
+
+   .. py:method:: macs_per_iteration() -> int
+
+      Matrix products plus the elementwise multiplies (specific risk,
+      momentum, restart test; the dual step of PDHG).
+
+
+
+   .. py:method:: link_bytes() -> int
+
+      Per solve: ``mu`` (and ``w0`` for the variance families) in and
+      ``w`` out at word size; the matrix too when it is not shared.
+
+
+
+.. py:class:: LargeEstimate
+
+   The card's rate for a :class:`LargeWorkload` over ``batch`` solves.
+
+   ``lanes`` multiply-accumulate lanes (``data_bits x word_bits``) take all
+   the DSPs the utilization allows; ``projection_units`` clamp-and-add
+   units take the LUTs left. ``resident`` says the matrix (two copies when
+   not shared: one in use, one loading) fits on-chip RAM; if not it streams
+   from card memory on every pass, shared by every solve in flight when the
+   batch shares it. ``cycles_per_iteration`` is the larger of the products,
+   the projection and the memory stream (solves interleave so they
+   overlap); ``card_us`` adds the link (overlapped) and the job cost spread
+   over the batch.
+
+
+   .. py:attribute:: workload
+      :type:  LargeWorkload
+
+
+   .. py:attribute:: card
+      :type:  Card
+
+
+   .. py:attribute:: batch
+      :type:  int
+
+
+   .. py:attribute:: lanes
+      :type:  int
+
+
+   .. py:attribute:: projection_units
+      :type:  int
+
+
+   .. py:attribute:: resident
+      :type:  bool
+
+
+   .. py:attribute:: limited_by
+      :type:  str
+
+
+   .. py:attribute:: cycles_per_iteration
+      :type:  float
+
+
+   .. py:attribute:: compute_us
+      :type:  float
+
+
+   .. py:attribute:: link_us
+      :type:  float
+
+
+   .. py:attribute:: fixed_us
+      :type:  float
+
+
+   .. py:property:: card_us
+      :type: float
+
+
+
+.. py:function:: estimate_large(workload: LargeWorkload, card: Card, batch: int, utilization: float = 0.8) -> LargeEstimate
+
+   The card's rate for ``workload`` with engines taking at most
+   ``utilization`` of each resource. Generous to the card: every lane and
+   unit busy every cycle, no latency, and with a shared matrix enough
+   solves in flight that a streamed word serves every one of them.
+
+
+.. py:data:: CARDS
+
+   150 MHz, 3.36 GB/s
+   measured (PCIe Gen2 x8), 0.36 ms per job, one 64-bit DDR3-1600 channel
+   (assumed). The XCVU9P card (assumed): 250 MHz for a DSP-dense design, PCIe
+   Gen3 x16 at 13 GB/s, the same job cost, a 100K-LUT shell, three 64-bit
+   DDR4-2400 channels.
+
+   :type: The two cards of the large screen. The XC7K325T card
 

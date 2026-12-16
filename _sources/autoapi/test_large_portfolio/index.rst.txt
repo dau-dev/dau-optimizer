@@ -1,0 +1,61 @@
+test_large_portfolio
+====================
+
+.. py:module:: test_large_portfolio
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_large_portfolio.SMALL
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_large_portfolio.family
+   test_large_portfolio.test_family_needs_room_for_the_budget
+   test_large_portfolio.test_cvar_of_equally_likely_losses
+   test_large_portfolio.test_lipschitz_bounds_the_hessian_off_the_budget
+   test_large_portfolio.test_fista_matches_clarabel
+   test_large_portfolio.test_batched_forms_match_one_solve
+   test_large_portfolio.test_fixed_point_reaches_the_float_answer
+   test_large_portfolio.test_pdhg_reaches_the_lp_optimum
+   test_large_portfolio.test_command_line
+   test_large_portfolio.test_bench_modes
+   test_large_portfolio.test_precision_and_host_rates
+
+
+Module Contents
+---------------
+
+.. py:function:: family(request)
+
+.. py:function:: test_family_needs_room_for_the_budget()
+
+.. py:function:: test_cvar_of_equally_likely_losses()
+
+.. py:function:: test_lipschitz_bounds_the_hessian_off_the_budget(family)
+
+.. py:function:: test_fista_matches_clarabel(family)
+
+.. py:function:: test_batched_forms_match_one_solve(family)
+
+.. py:function:: test_fixed_point_reaches_the_float_answer()
+
+.. py:function:: test_pdhg_reaches_the_lp_optimum()
+
+.. py:function:: test_command_line(capsys)
+
+.. py:data:: SMALL
+   :value: ['--n', '200', '--factors', '10', '--processes', '2', '--solves', '4', '--days', '3']
+
+
+.. py:function:: test_bench_modes(argv, form, tmp_path, capsys)
+
+.. py:function:: test_precision_and_host_rates(capsys)
+

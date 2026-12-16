@@ -1,0 +1,402 @@
+dau_optimizer.large_portfolio
+=============================
+
+.. py:module:: dau_optimizer.large_portfolio
+
+.. autoapi-nested-parse::
+
+   Large long-only portfolios: problem families, host solvers and timings.
+
+   Three families at n = 1,000 to 5,000 assets, each with its structure fixed
+   by a seed and its values drawn per solve:
+
+   * :class:`FactorPortfolio` with ``dense=False``: ``minimize gamma w'Sw -
+     mu'w + sum_i c |w_i - w0_i|`` over ``sum(w) == 1, 0 <= w <= max_weight``
+     with ``S = GG' + diag(d)``, ``G`` the ``n x k`` loadings scaled by factor
+     volatility. The cost term is a proportional transaction cost against the
+     previous weights ``w0``.
+   * :class:`FactorPortfolio` with ``dense=True``: the same with ``S`` a dense
+     shrunk sample covariance (the default prior in skfolio and most
+     practitioners' first model).
+   * :class:`CVaRPortfolio`: ``minimize -mu'w + lam CVaR_beta(-Rw)`` over the
+     same set, ``R`` a ``T x n`` matrix of scenario returns (Rockafellar and
+     Uryasev; an LP).
+
+   Host solvers, each in its best form here:
+
+   * Interior point on the structure-exploiting form: Clarabel on the factor
+     QP with ``y = G'w`` as variables (or the dense QP, or the CVaR LP), HiGHS
+     on the CVaR LP; OSQP on the factor QP, warm-started.
+   * The first-order methods a card would run, compiled with numba:
+     :func:`fista` (accelerated proximal gradient with adaptive restart, the
+     prox being a soft threshold around ``w0`` clamped to the box with the
+     budget found by a Newton search) and :func:`pdhg` (restarted primal-dual
+     hybrid gradient on the CVaR saddle point). Both have a one-solve form
+     (matrix-vector products, one solve per core) and a batched form whose
+     products are matrix-matrix products across solves that share the data
+     matrix, on every core.
+
+   ``python -m dau_optimizer.large_portfolio`` times them; see :func:`main`.
+   :func:`fixed_point_fista` runs the factor method in integer arithmetic with
+   a narrow data word and a wider iterate word, to find the word lengths a
+   card needs.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.large_portfolio.FactorPortfolio
+   dau_optimizer.large_portfolio.CVaRPortfolio
+   dau_optimizer.large_portfolio.clarabel_factor
+   dau_optimizer.large_portfolio.Timing
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_optimizer.large_portfolio.lipschitz
+   dau_optimizer.large_portfolio.factor_qp
+   dau_optimizer.large_portfolio.cvar_lp
+   dau_optimizer.large_portfolio.highs_cvar
+   dau_optimizer.large_portfolio.clarabel_cvar
+   dau_optimizer.large_portfolio.fista
+   dau_optimizer.large_portfolio.fista_batch
+   dau_optimizer.large_portfolio.pdhg
+   dau_optimizer.large_portfolio.pdhg_batch
+   dau_optimizer.large_portfolio.fixed_point_fista
+
+
+Module Contents
+---------------
+
+.. py:class:: FactorPortfolio
+
+   Long-only mean-variance with a proportional transaction cost.
+
+   The loadings have a market column around 1 and ``factors - 1`` style or
+   industry columns around 0; factor volatilities are 16% for the market
+   and 2% to 6% for the rest, specific volatilities 15% to 45%, all
+   annual. Expected returns are a market premium on the market loading plus
+   a per-solve alpha with a 3% cross-sectional spread. With ``dense=True``
+   the covariance is the sample covariance of ``n`` draws from that model,
+   shrunk 20% toward its diagonal, and has no low-rank structure to use.
+
+
+   .. py:attribute:: n
+      :type:  int
+
+
+   .. py:attribute:: factors
+      :type:  int
+      :value: 50
+
+
+
+   .. py:attribute:: dense
+      :type:  bool
+      :value: False
+
+
+
+   .. py:attribute:: risk_aversion
+      :type:  float
+      :value: 2.0
+
+
+
+   .. py:attribute:: cost
+      :type:  float
+      :value: 0.001
+
+
+
+   .. py:attribute:: max_weight
+      :type:  float
+      :value: 0.01
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:method:: __post_init__() -> None
+
+
+   .. py:property:: _model
+      :type: tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+
+
+
+   .. py:property:: loadings
+      :type: numpy.ndarray
+
+
+      loadings times factor volatility, ``n x factors``.
+
+      :type: ``G``
+
+
+   .. py:property:: specific_variance
+      :type: numpy.ndarray
+
+
+
+   .. py:property:: covariance
+      :type: numpy.ndarray
+
+
+      ``GG' + diag(d)``, or with ``dense=True`` the
+      shrunk sample covariance.
+
+      :type: The dense covariance
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      Expected returns and previous weights for one solve. The previous
+      weights hold ``2 / max_weight`` random names at half the bound.
+
+
+
+   .. py:property:: premium
+      :type: numpy.ndarray
+
+
+
+   .. py:method:: alphas(days: int, seed: int = 0, persistence: float = 0.95) -> numpy.ndarray
+
+      Expected returns for ``days`` consecutive days of a backtest: the
+      premium plus an alpha that follows an AR(1) with ``persistence``.
+
+
+
+   .. py:method:: objective(w: numpy.ndarray, values: dict[str, numpy.ndarray], risk_aversion: float | None = None) -> float
+
+
+.. py:class:: CVaRPortfolio
+
+   Long-only mean-CVaR over ``scenarios`` daily return scenarios.
+
+   ``minimize -mu'w + lam CVaR_beta(-Rw)`` over ``sum(w) == 1, 0 <= w <=
+   max_weight``. The scenarios come from the same kind of factor model as
+   :class:`FactorPortfolio` with Student-t (4 degrees of freedom) factor
+   and specific returns, at daily scale; ``mu`` is daily.
+
+
+   .. py:attribute:: n
+      :type:  int
+
+
+   .. py:attribute:: scenarios
+      :type:  int
+      :value: 2000
+
+
+
+   .. py:attribute:: factors
+      :type:  int
+      :value: 20
+
+
+
+   .. py:attribute:: beta
+      :type:  float
+      :value: 0.95
+
+
+
+   .. py:attribute:: risk_weight
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: max_weight
+      :type:  float
+      :value: 0.01
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:property:: returns
+      :type: numpy.ndarray
+
+
+      ``R``, ``scenarios x n``.
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+
+   .. py:method:: objective(w: numpy.ndarray, values: dict[str, numpy.ndarray], risk_weight: float | None = None) -> float
+
+
+.. py:function:: lipschitz(family: FactorPortfolio, risk_aversion: float | None = None) -> float
+
+   ``L``: the largest eigenvalue of the objective's Hessian ``2 gamma S``
+   restricted to ``sum(w) == 0``, with a margin of 1e-6.
+
+   The prox absorbs any gradient component along the ones vector into the
+   budget shift, so the step only has to be stable on that subspace; for a
+   market factor near 1 this is several times smaller than the full ``L``.
+
+
+.. py:function:: factor_qp(family: FactorPortfolio, values: dict[str, numpy.ndarray], risk_aversion: float | None = None)
+
+   The structure-exploiting QP ``minimize 1/2 x'Px + q'x, l <= Ax <= u``
+   in scipy sparse form, ``x = (w, y, s)`` with ``y = G'w`` (absent when
+   ``dense``) and ``s >= |w - w0|``. Returns ``P, q, A, l, u`` and the slice
+   of ``x`` holding ``w``.
+
+
+.. py:class:: clarabel_factor(family: FactorPortfolio, risk_aversion: float | None = None, tolerance: float = IPM_TOLERANCE)
+
+   Clarabel on :func:`factor_qp`, set up once per structure and updated in
+   place per solve (``q`` and ``b`` only).
+
+
+   .. py:attribute:: family
+
+
+   .. py:attribute:: solver
+
+
+   .. py:attribute:: iterations
+      :value: 0
+
+
+
+   .. py:method:: __call__(values: dict[str, numpy.ndarray]) -> numpy.ndarray
+
+
+.. py:function:: cvar_lp(family: CVaRPortfolio, values: dict[str, numpy.ndarray], risk_weight: float | None = None)
+
+   The Rockafellar-Uryasev LP: ``x = (w, zeta, u)``, minimize ``-mu'w +
+   lam (zeta + sum(u) / ((1 - beta) T))`` subject to ``u_t + zeta + r_t'w >=
+   0``, ``u >= 0``, the budget and the box. Returns ``c, A, l, u, lo, hi``
+   for ``l <= Ax <= u, lo <= x <= hi``.
+
+
+.. py:function:: highs_cvar(family: CVaRPortfolio, values: dict[str, numpy.ndarray], solver: str = 'ipm', risk_weight: float | None = None, tolerance: float = 1e-08)
+
+   HiGHS on :func:`cvar_lp`: ``solver`` is ``ipm`` (with crossover),
+   ``simplex`` or ``pdlp``. Returns ``w``, the solve seconds and iterations.
+
+
+.. py:function:: clarabel_cvar(family: CVaRPortfolio, values: dict[str, numpy.ndarray], risk_weight: float | None = None, tolerance: float = IPM_TOLERANCE)
+
+   Clarabel on :func:`cvar_lp`; returns ``w``, seconds and iterations.
+
+
+.. py:class:: Timing
+
+   One timed run: ``seconds`` wall time for ``solves`` solves, the
+   iterations of each solve, and the worst errors against a reference over
+   the solves checked: ``weight_error`` ``max |w - w*|`` and
+   ``objective_error`` ``(f - f*) / max(1e-3, |f*|)`` (signed: negative
+   means better than the reference, which happens within its tolerance).
+
+
+   .. py:attribute:: form
+      :type:  str
+
+
+   .. py:attribute:: solves
+      :type:  int
+
+
+   .. py:attribute:: seconds
+      :type:  float
+
+
+   .. py:attribute:: iterations
+      :type:  list[int]
+      :value: []
+
+
+
+   .. py:attribute:: weight_error
+      :type:  float
+
+
+   .. py:attribute:: objective_error
+      :type:  float
+
+
+   .. py:property:: us_per_solve
+      :type: float
+
+
+
+.. py:function:: fista(family: FactorPortfolio, values: dict[str, numpy.ndarray], tol: float = 1e-09, max_iter: int = 100000, x0: numpy.ndarray | None = None, risk_aversion: float | None = None, step: float | None = None) -> tuple[numpy.ndarray, int]
+
+   One solve of a :class:`FactorPortfolio` by accelerated proximal
+   gradient with adaptive restart, compiled with numba, matrix-vector form.
+
+   Stops when no weight moves by more than ``tol`` in an iteration.
+   ``x0`` warm-starts it (default: the previous weights ``w0``). ``step`` is
+   ``1 / L`` (computed with :func:`lipschitz` when omitted).
+   Returns the weights and the iterations taken.
+
+
+.. py:function:: fista_batch(family: FactorPortfolio, mu: numpy.ndarray, w0: numpy.ndarray, x0: numpy.ndarray | None = None, risk_aversion: numpy.ndarray | None = None, tol: float = 1e-09, max_iter: int = 100000, dtype=np.float64, steps: numpy.ndarray | None = None) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   Many solves sharing ``G`` (or the dense ``S``), one row each, with the
+   products as matrix-matrix products (BLAS on every core) and the prox in
+   parallel over rows. ``risk_aversion`` is per row (default: the family's).
+   Rows that converge stop updating; the working set is compacted when a
+   quarter of it is done. ``dtype`` float32 runs the products in single
+   precision. Returns the weights and each row's iterations.
+
+
+.. py:function:: pdhg(family: CVaRPortfolio, values: dict[str, numpy.ndarray], settings: PDHGSettings | None = None, risk_weight: float | None = None, norm: float | None = None) -> tuple[numpy.ndarray, int]
+
+   One solve of a :class:`CVaRPortfolio` by restarted PDHG, matrix-vector
+   form, compiled with numba. ``norm`` is ``||[R, s 1]||_2`` (computed when
+   omitted). Returns the weights and the iterations taken.
+
+
+.. py:function:: pdhg_batch(family: CVaRPortfolio, mu: numpy.ndarray, risk_weight: numpy.ndarray, iterations: int, dtype=np.float64) -> numpy.ndarray
+
+   ``iterations`` of plain PDHG (fixed primal weight 1, no restarts) for
+   many solves sharing ``R``, rows are solves, with the products as
+   matrix-matrix products. This is the throughput form: it times an
+   iteration across a batch; :func:`pdhg` gives the iteration count.
+
+
+.. py:function:: fixed_point_fista(family: FactorPortfolio, values: dict[str, numpy.ndarray], iterations: int, data_bits: int = 18, word_bits: int = 25, step: float | None = None, bisection_steps: int | None = None) -> tuple[numpy.ndarray, dict]
+
+   The factor method in exact integer arithmetic, as a card would run it.
+
+   Formats: the data matrix ``H = sqrt(2 gamma / L) G`` is a signed
+   ``data_bits`` word with a power-of-two scale chosen so its largest entry
+   fits; weights and every vector in weight units (``y``, ``z``, ``x``,
+   ``w0``, the soft threshold, ``mu / L``) are signed ``word_bits`` words
+   with ``word_bits - 2`` fractional bits; the factor vector ``u = H'y`` is
+   a ``word_bits`` word with its own power-of-two scale. Products are exact
+   and accumulate exactly (``data_bits x word_bits`` fits one DSP48 for 18
+   x 25, or 18 x 27 on DSP48E2), rounded once to nearest. The specific term
+   is ``y - (2 gamma d / L) y`` with the coefficient an 18-bit fraction.
+   Momentum comes from a table indexed by iterations since restart, as an
+   18-bit fraction; the restart test is the sign of an exact dot product;
+   the budget shift is found by bisection over ``bisection_steps`` rounds
+   (default ``word_bits + 4``). Iterations are fixed (no convergence test).
+
+   Returns the weights and a dict: ``overflow`` (any saturation),
+   ``accumulator_bits`` (the widest exact sum formed, sign included, for
+   the DSP48's 48-bit accumulator) and the formats.
+
+

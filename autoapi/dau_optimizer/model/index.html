@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="dau_optimizer.problems" href="../problems/index.html" />
-    <link rel="prev" title="dau_optimizer.golden" href="../golden/index.html" />
+    <link rel="prev" title="dau_optimizer.large_portfolio" href="../large_portfolio/index.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -143,6 +143,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../large_portfolio/index.html">
+      <span class="fd-link-text">dau_optimizer.large_portfolio</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link fd-current" href="#">
       <span class="fd-link-text">dau_optimizer.model</span>
     </a>
@@ -168,6 +173,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../test_problems/index.html">
       <span class="fd-link-text">test_problems</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_large_portfolio/index.html">
+      <span class="fd-link-text">test_large_portfolio</span>
     </a>
   </li>
 </ul>
@@ -221,11 +231,23 @@
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.model.Part.bram36">Part.bram36</a>
   </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.Part.uram">Part.uram</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.Part.multiplier">Part.multiplier</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.Part.memory_bits">Part.memory_bits</a>
+  </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.XC7K325T">XC7K325T</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.XC7A200T">XC7A200T</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.XCVU9P">XCVU9P</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.Card">Card</a>
@@ -244,6 +266,9 @@
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.model.Card.shell_luts">Card.shell_luts</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.Card.memory_bytes_per_second">Card.memory_bytes_per_second</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.Workload">Workload</a>
@@ -365,6 +390,90 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.gate">gate()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.LargeWorkload">LargeWorkload</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.family">LargeWorkload.family</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.n">LargeWorkload.n</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.size">LargeWorkload.size</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.iterations">LargeWorkload.iterations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.shared">LargeWorkload.shared</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.data_bits">LargeWorkload.data_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.word_bits">LargeWorkload.word_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.bisection_steps">LargeWorkload.bisection_steps</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.__post_init__">LargeWorkload.__post_init__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.matrix_words">LargeWorkload.matrix_words</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.macs_per_iteration">LargeWorkload.macs_per_iteration()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.link_bytes">LargeWorkload.link_bytes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.LargeEstimate">LargeEstimate</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.workload">LargeEstimate.workload</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.card">LargeEstimate.card</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.batch">LargeEstimate.batch</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.lanes">LargeEstimate.lanes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.projection_units">LargeEstimate.projection_units</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.resident">LargeEstimate.resident</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.limited_by">LargeEstimate.limited_by</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.cycles_per_iteration">LargeEstimate.cycles_per_iteration</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.compute_us">LargeEstimate.compute_us</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.link_us">LargeEstimate.link_us</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.fixed_us">LargeEstimate.fixed_us</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.card_us">LargeEstimate.card_us</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.estimate_large">estimate_large()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.CARDS">CARDS</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -425,6 +534,12 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.XC7A200T" title="dau_optimizer.model.XC7A200T"><code class="xref py py-obj docutils literal notranslate"><span class="pre">XC7A200T</span></code></a></p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.XCVU9P" title="dau_optimizer.model.XCVU9P"><code class="xref py py-obj docutils literal notranslate"><span class="pre">XCVU9P</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.CARDS" title="dau_optimizer.model.CARDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CARDS</span></code></a></p></td>
+<td><p>150 MHz, 3.36 GB/s</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -433,7 +548,7 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.Part" title="dau_optimizer.model.Part"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Part</span></code></a></p></td>
-<td><p>FPGA resources, from the vendor's data sheet.</p></td>
+<td><p>FPGA resources, from the vendor's data sheet. <code class="docutils literal notranslate"><span class="pre">multiplier</span></code> is the</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.Card" title="dau_optimizer.model.Card"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Card</span></code></a></p></td>
 <td><p>A part on a board: the clock the engines run at, the measured</p></td>
@@ -446,6 +561,12 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.Verdict" title="dau_optimizer.model.Verdict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Verdict</span></code></a></p></td>
 <td><p>The card against the host's best form on the same batch.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.LargeWorkload" title="dau_optimizer.model.LargeWorkload"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LargeWorkload</span></code></a></p></td>
+<td><p>A first-order method on a large portfolio (<a class="reference internal" href="../large_portfolio/index.html#module-dau_optimizer.large_portfolio" title="dau_optimizer.large_portfolio"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dau_optimizer.large_portfolio</span></code></a>),</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.LargeEstimate" title="dau_optimizer.model.LargeEstimate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LargeEstimate</span></code></a></p></td>
+<td><p>The card's rate for a <a class="reference internal" href="#dau_optimizer.model.LargeWorkload" title="dau_optimizer.model.LargeWorkload"><code class="xref py py-class docutils literal notranslate"><span class="pre">LargeWorkload</span></code></a> over <code class="docutils literal notranslate"><span class="pre">batch</span></code> solves.</p></td>
 </tr>
 </tbody>
 </table>
@@ -460,6 +581,9 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.gate" title="dau_optimizer.model.gate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gate</span></code></a>(estimate, host_us, solves[, build_seconds, margin]) → Verdict</p></td>
 <td><p>Compare the card's estimated rate, split with the host, against the</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.estimate_large" title="dau_optimizer.model.estimate_large"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_large</span></code></a>(workload, card, batch[, utilization]) → LargeEstimate</p></td>
+<td><p>The card's rate for <code class="docutils literal notranslate"><span class="pre">workload</span></code> with engines taking at most</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -468,7 +592,9 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_optimizer.model.Part">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">Part</span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#Part"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.Part" title="Link to this definition">¶</a></dt>
-<dd><p>FPGA resources, from the vendor’s data sheet.</p>
+<dd><p>FPGA resources, from the vendor’s data sheet. <code class="docutils literal notranslate"><span class="pre">multiplier</span></code> is the
+signed operand widths of one DSP slice: 25 x 18 for DSP48E1, 27 x 18 for
+DSP48E2. <code class="docutils literal notranslate"><span class="pre">uram</span></code> counts 288 Kb UltraRAM blocks.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_optimizer.model.Part.name">
 <span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#dau_optimizer.model.Part.name" title="Link to this definition">¶</a></dt>
@@ -489,6 +615,27 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 <span class="sig-name descname"><span class="pre">bram36</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.Part.bram36" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.Part.uram">
+<span class="sig-name descname"><span class="pre">uram</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.model.Part.uram" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.Part.multiplier">
+<span class="sig-name descname"><span class="pre">multiplier</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(25,</span> <span class="pre">18)</span></em><a class="headerlink" href="#dau_optimizer.model.Part.multiplier" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.model.Part.memory_bits">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">memory_bits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.Part.memory_bits" title="Link to this definition">¶</a></dt>
+<dd><p>block RAM and UltraRAM.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>On-chip RAM</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py data">
@@ -499,6 +646,11 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_optimizer.model.XC7A200T">
 <span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">XC7A200T</span></span><a class="headerlink" href="#dau_optimizer.model.XC7A200T" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_optimizer.model.XCVU9P">
+<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">XCVU9P</span></span><a class="headerlink" href="#dau_optimizer.model.XCVU9P" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py class">
@@ -531,6 +683,12 @@ shell (PCIe endpoint, memory controller, registers) leaves out of reach.</p>
 <dt class="sig sig-object py" id="dau_optimizer.model.Card.shell_luts">
 <span class="sig-name descname"><span class="pre">shell_luts</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.model.Card.shell_luts" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.Card.memory_bytes_per_second">
+<span class="sig-name descname"><span class="pre">memory_bytes_per_second</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#dau_optimizer.model.Card.memory_bytes_per_second" title="Link to this definition">¶</a></dt>
+<dd><p>Card DDR read rate, for a data matrix that does not fit on chip.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -756,12 +914,204 @@ when the speedup reaches <code class="docutils literal notranslate"><span class=
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_optimizer.model.gate">
-<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">gate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_optimizer.model.Estimate" title="dau_optimizer.model.Estimate"><span class="pre">Estimate</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">host_us</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solves</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_seconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">25</span> <span class="pre">*</span> <span class="pre">60</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">margin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.model.Verdict" title="dau_optimizer.model.Verdict"><span class="pre">Verdict</span></a></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#gate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.gate" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">gate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">estimate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_optimizer.model.Estimate" title="dau_optimizer.model.Estimate"><span class="pre">Estimate</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#dau_optimizer.model.LargeEstimate" title="dau_optimizer.model.LargeEstimate"><span class="pre">LargeEstimate</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">host_us</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solves</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">build_seconds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">25</span> <span class="pre">*</span> <span class="pre">60</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">margin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.model.Verdict" title="dau_optimizer.model.Verdict"><span class="pre">Verdict</span></a></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#gate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.gate" title="Link to this definition">¶</a></dt>
 <dd><p>Compare the card’s estimated rate, split with the host, against the
 host’s best measured form, for a structure that will be solved
 <code class="docutils literal notranslate"><span class="pre">solves</span></code> times in all. A speedup under <code class="docutils literal notranslate"><span class="pre">margin</span></code> is parity, and a
 build that the saving over <code class="docutils literal notranslate"><span class="pre">solves</span></code> does not pay for is a loss; either
 says stop before RTL.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">LargeWorkload</span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#LargeWorkload"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.LargeWorkload" title="Link to this definition">¶</a></dt>
+<dd><p>A first-order method on a large portfolio (<a class="reference internal" href="../large_portfolio/index.html#module-dau_optimizer.large_portfolio" title="dau_optimizer.large_portfolio"><code class="xref py py-mod docutils literal notranslate"><span class="pre">dau_optimizer.large_portfolio</span></code></a>),
+its cost per iteration set by one data matrix.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">factor</span></code>: accelerated proximal gradient with <code class="docutils literal notranslate"><span class="pre">S</span> <span class="pre">=</span> <span class="pre">GG'</span> <span class="pre">+</span> <span class="pre">diag(d)</span></code>;
+<code class="docutils literal notranslate"><span class="pre">G</span></code> is <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">x</span> <span class="pre">size</span></code> (factors), read twice per iteration (<code class="docutils literal notranslate"><span class="pre">G'y</span></code>,
+then <code class="docutils literal notranslate"><span class="pre">G</span> <span class="pre">u</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dense</span></code>: the same with a dense <code class="docutils literal notranslate"><span class="pre">S</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">x</span> <span class="pre">n</span></code>, stored as its upper
+triangle and read once per iteration.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cvar</span></code>: PDHG on the mean-CVaR saddle point; <code class="docutils literal notranslate"><span class="pre">R</span></code> is <code class="docutils literal notranslate"><span class="pre">size</span> <span class="pre">x</span> <span class="pre">n</span></code>
+(scenarios), read twice per iteration (<code class="docutils literal notranslate"><span class="pre">R'y</span></code>, <code class="docutils literal notranslate"><span class="pre">R</span> <span class="pre">w</span></code>).</p></li>
+</ul>
+<p>Products are <code class="docutils literal notranslate"><span class="pre">data_bits</span></code> (the matrix) times <code class="docutils literal notranslate"><span class="pre">word_bits</span></code> (the
+iterate). Every iteration also projects <code class="docutils literal notranslate"><span class="pre">w</span></code> onto the box and budget
+with <code class="docutils literal notranslate"><span class="pre">bisection_steps</span></code> rounds over <code class="docutils literal notranslate"><span class="pre">n</span></code> coordinates. <code class="docutils literal notranslate"><span class="pre">shared</span></code> says
+whether the matrix is the same for every solve of the batch (a frontier,
+a resampled frontier with a fixed model, or a backtest whose model is
+fixed for the batch) or arrives with each solve (a model re-estimated
+per day or per resample).</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.family">
+<span class="sig-name descname"><span class="pre">family</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.family" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.n">
+<span class="sig-name descname"><span class="pre">n</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.n" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.size">
+<span class="sig-name descname"><span class="pre">size</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.size" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.iterations">
+<span class="sig-name descname"><span class="pre">iterations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.iterations" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.shared">
+<span class="sig-name descname"><span class="pre">shared</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.shared" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.data_bits">
+<span class="sig-name descname"><span class="pre">data_bits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">18</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.data_bits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.word_bits">
+<span class="sig-name descname"><span class="pre">word_bits</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">25</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.word_bits" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.bisection_steps">
+<span class="sig-name descname"><span class="pre">bisection_steps</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">29</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.bisection_steps" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.__post_init__">
+<span class="sig-name descname"><span class="pre">__post_init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#LargeWorkload.__post_init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.__post_init__" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.matrix_words">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">matrix_words</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.matrix_words" title="Link to this definition">¶</a></dt>
+<dd><p>the upper triangle).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Words of the data matrix as stored (dense</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.macs_per_iteration">
+<span class="sig-name descname"><span class="pre">macs_per_iteration</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#LargeWorkload.macs_per_iteration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.macs_per_iteration" title="Link to this definition">¶</a></dt>
+<dd><p>Matrix products plus the elementwise multiplies (specific risk,
+momentum, restart test; the dual step of PDHG).</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeWorkload.link_bytes">
+<span class="sig-name descname"><span class="pre">link_bytes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#LargeWorkload.link_bytes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.LargeWorkload.link_bytes" title="Link to this definition">¶</a></dt>
+<dd><p>Per solve: <code class="docutils literal notranslate"><span class="pre">mu</span></code> (and <code class="docutils literal notranslate"><span class="pre">w0</span></code> for the variance families) in and
+<code class="docutils literal notranslate"><span class="pre">w</span></code> out at word size; the matrix too when it is not shared.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">LargeEstimate</span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#LargeEstimate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.LargeEstimate" title="Link to this definition">¶</a></dt>
+<dd><p>The card’s rate for a <a class="reference internal" href="#dau_optimizer.model.LargeWorkload" title="dau_optimizer.model.LargeWorkload"><code class="xref py py-class docutils literal notranslate"><span class="pre">LargeWorkload</span></code></a> over <code class="docutils literal notranslate"><span class="pre">batch</span></code> solves.</p>
+<p><code class="docutils literal notranslate"><span class="pre">lanes</span></code> multiply-accumulate lanes (<code class="docutils literal notranslate"><span class="pre">data_bits</span> <span class="pre">x</span> <span class="pre">word_bits</span></code>) take all
+the DSPs the utilization allows; <code class="docutils literal notranslate"><span class="pre">projection_units</span></code> clamp-and-add
+units take the LUTs left. <code class="docutils literal notranslate"><span class="pre">resident</span></code> says the matrix (two copies when
+not shared: one in use, one loading) fits on-chip RAM; if not it streams
+from card memory on every pass, shared by every solve in flight when the
+batch shares it. <code class="docutils literal notranslate"><span class="pre">cycles_per_iteration</span></code> is the larger of the products,
+the projection and the memory stream (solves interleave so they
+overlap); <code class="docutils literal notranslate"><span class="pre">card_us</span></code> adds the link (overlapped) and the job cost spread
+over the batch.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.workload">
+<span class="sig-name descname"><span class="pre">workload</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_optimizer.model.LargeWorkload" title="dau_optimizer.model.LargeWorkload"><span class="pre">LargeWorkload</span></a></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.workload" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.card">
+<span class="sig-name descname"><span class="pre">card</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_optimizer.model.Card" title="dau_optimizer.model.Card"><span class="pre">Card</span></a></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.card" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.batch">
+<span class="sig-name descname"><span class="pre">batch</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.batch" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.lanes">
+<span class="sig-name descname"><span class="pre">lanes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.lanes" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.projection_units">
+<span class="sig-name descname"><span class="pre">projection_units</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.projection_units" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.resident">
+<span class="sig-name descname"><span class="pre">resident</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.resident" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.limited_by">
+<span class="sig-name descname"><span class="pre">limited_by</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.limited_by" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.cycles_per_iteration">
+<span class="sig-name descname"><span class="pre">cycles_per_iteration</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.cycles_per_iteration" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.compute_us">
+<span class="sig-name descname"><span class="pre">compute_us</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.compute_us" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.link_us">
+<span class="sig-name descname"><span class="pre">link_us</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.link_us" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.fixed_us">
+<span class="sig-name descname"><span class="pre">fixed_us</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.fixed_us" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.model.LargeEstimate.card_us">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">card_us</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><a class="headerlink" href="#dau_optimizer.model.LargeEstimate.card_us" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_optimizer.model.estimate_large">
+<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">estimate_large</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">workload</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_optimizer.model.LargeWorkload" title="dau_optimizer.model.LargeWorkload"><span class="pre">LargeWorkload</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">card</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#dau_optimizer.model.Card" title="dau_optimizer.model.Card"><span class="pre">Card</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">utilization</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.8</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.model.LargeEstimate" title="dau_optimizer.model.LargeEstimate"><span class="pre">LargeEstimate</span></a></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#estimate_large"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.estimate_large" title="Link to this definition">¶</a></dt>
+<dd><p>The card’s rate for <code class="docutils literal notranslate"><span class="pre">workload</span></code> with engines taking at most
+<code class="docutils literal notranslate"><span class="pre">utilization</span></code> of each resource. Generous to the card: every lane and
+unit busy every cycle, no latency, and with a shared matrix enough
+solves in flight that a streamed word serves every one of them.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_optimizer.model.CARDS">
+<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">CARDS</span></span><a class="headerlink" href="#dau_optimizer.model.CARDS" title="Link to this definition">¶</a></dt>
+<dd><p>150 MHz, 3.36 GB/s
+measured (PCIe Gen2 x8), 0.36 ms per job, one 64-bit DDR3-1600 channel
+(assumed). The XCVU9P card (assumed): 250 MHz for a DSP-dense design, PCIe
+Gen3 x16 at 13 GB/s, the same job cost, a 100K-LUT shell, three 64-bit
+DDR4-2400 channels.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The two cards of the large screen. The XC7K325T card</p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
@@ -770,11 +1120,11 @@ says stop before RTL.</p>
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination">
-  <a class="fd-pagination-card fd-pagination-prev" href="../golden/index.html" title="Previous: dau_optimizer.golden">
+  <a class="fd-pagination-card fd-pagination-prev" href="../large_portfolio/index.html" title="Previous: dau_optimizer.large_portfolio">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Previous</span>
-      <span class="fd-pagination-title">dau_optimizer.golden</span>
+      <span class="fd-pagination-title">dau_optimizer.large_portfolio</span>
     </span>
   </a>
   <a class="fd-pagination-card fd-pagination-next" href="../problems/index.html" title="Next: dau_optimizer.problems">
@@ -827,11 +1177,23 @@ says stop before RTL.</p>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.model.Part.bram36">Part.bram36</a>
   </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.Part.uram">Part.uram</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.Part.multiplier">Part.multiplier</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.Part.memory_bits">Part.memory_bits</a>
+  </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.XC7K325T">XC7K325T</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.XC7A200T">XC7A200T</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.XCVU9P">XCVU9P</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.Card">Card</a>
@@ -850,6 +1212,9 @@ says stop before RTL.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.model.Card.shell_luts">Card.shell_luts</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.Card.memory_bytes_per_second">Card.memory_bytes_per_second</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.Workload">Workload</a>
@@ -970,6 +1335,90 @@ says stop before RTL.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.gate">gate()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.LargeWorkload">LargeWorkload</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.family">LargeWorkload.family</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.n">LargeWorkload.n</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.size">LargeWorkload.size</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.iterations">LargeWorkload.iterations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.shared">LargeWorkload.shared</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.data_bits">LargeWorkload.data_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.word_bits">LargeWorkload.word_bits</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.bisection_steps">LargeWorkload.bisection_steps</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.__post_init__">LargeWorkload.__post_init__()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.matrix_words">LargeWorkload.matrix_words</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.macs_per_iteration">LargeWorkload.macs_per_iteration()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeWorkload.link_bytes">LargeWorkload.link_bytes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.LargeEstimate">LargeEstimate</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.workload">LargeEstimate.workload</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.card">LargeEstimate.card</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.batch">LargeEstimate.batch</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.lanes">LargeEstimate.lanes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.projection_units">LargeEstimate.projection_units</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.resident">LargeEstimate.resident</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.limited_by">LargeEstimate.limited_by</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.cycles_per_iteration">LargeEstimate.cycles_per_iteration</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.compute_us">LargeEstimate.compute_us</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.link_us">LargeEstimate.link_us</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.fixed_us">LargeEstimate.fixed_us</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.model.LargeEstimate.card_us">LargeEstimate.card_us</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.estimate_large">estimate_large()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.CARDS">CARDS</a>
   </li>
 </ul>
 
