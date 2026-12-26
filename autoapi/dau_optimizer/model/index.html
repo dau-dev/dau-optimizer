@@ -215,9 +215,6 @@
     </button>
     <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
-    <a href="#attributes">Attributes</a>
-  </li>
-  <li class="fd-toc-item" data-depth="1">
     <a href="#classes">Classes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
@@ -251,15 +248,6 @@
     <a href="#dau_optimizer.model.Part.memory_bits">Part.memory_bits</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_optimizer.model.XC7K325T">XC7K325T</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_optimizer.model.XC7A200T">XC7A200T</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_optimizer.model.XCVU9P">XCVU9P</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.Card">Card</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -275,10 +263,10 @@
     <a href="#dau_optimizer.model.Card.job_seconds">Card.job_seconds</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_optimizer.model.Card.shell_luts">Card.shell_luts</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.model.Card.memory_bytes_per_second">Card.memory_bytes_per_second</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.card_facts">card_facts()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.Workload">Workload</a>
@@ -481,9 +469,6 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.estimate_large">estimate_large()</a>
   </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_optimizer.model.CARDS">CARDS</a>
-  </li>
 </ul>
 </div>
   </div>
@@ -507,9 +492,10 @@
   <section id="module-dau_optimizer.model">
 <span id="dau-optimizer-model"></span><h1>dau_optimizer.model<a class="headerlink" href="#module-dau_optimizer.model" title="Link to this heading">¶</a></h1>
 <p>Rate and resource model for a card running a golden method over a batch.</p>
-<p>Every board fact is a parameter: a <a class="reference internal" href="#dau_optimizer.model.Part" title="dau_optimizer.model.Part"><code class="xref py py-class docutils literal notranslate"><span class="pre">Part</span></code></a> carries the FPGA’s resources
-from its data sheet and a <a class="reference internal" href="#dau_optimizer.model.Card" title="dau_optimizer.model.Card"><code class="xref py py-class docutils literal notranslate"><span class="pre">Card</span></code></a> the clock, the host link rate and the
-fixed cost of one job. <a class="reference internal" href="#dau_optimizer.model.estimate" title="dau_optimizer.model.estimate"><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate()</span></code></a> sizes an engine for a
+<p>Every board fact comes from a platform option: <a class="reference internal" href="#dau_optimizer.model.card_facts" title="dau_optimizer.model.card_facts"><code class="xref py py-func docutils literal notranslate"><span class="pre">card_facts()</span></code></a> reads its
+budget into a <a class="reference internal" href="#dau_optimizer.model.Part" title="dau_optimizer.model.Part"><code class="xref py py-class docutils literal notranslate"><span class="pre">Part</span></code></a> and its clock, host link rate and job cost into a
+<a class="reference internal" href="#dau_optimizer.model.Card" title="dau_optimizer.model.Card"><code class="xref py py-class docutils literal notranslate"><span class="pre">Card</span></code></a>, and this module holds no part or board. <a class="reference internal" href="#dau_optimizer.model.estimate" title="dau_optimizer.model.estimate"><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate()</span></code></a> sizes
+an engine for a
 <a class="reference internal" href="#dau_optimizer.model.Workload" title="dau_optimizer.model.Workload"><code class="xref py py-class docutils literal notranslate"><span class="pre">Workload</span></code></a> (one method at one word length on one problem size), fits
 as many engines as the part allows and returns the rate in microseconds per
 solve over a batch. <a class="reference internal" href="#dau_optimizer.model.gate" title="dau_optimizer.model.gate"><code class="xref py py-func docutils literal notranslate"><span class="pre">gate()</span></code></a> puts that next to the host’s best measured
@@ -525,43 +511,25 @@ of compute and transfer, plus the fixed job cost spread over the batch.</p></li>
 </ul>
 <p>An engine has <code class="docutils literal notranslate"><span class="pre">lanes</span></code> multiply-accumulate lanes, each producing one output
 row of a matrix-vector product per row length of cycles, and its own copy of
-the method’s matrices in block RAM. A lane multiplies two words exactly, so a
-32-bit word takes four DSP48E1 (25 x 18 signed multipliers) and an 18-bit
-word one. The fast gradient method’s budget projection runs one bisection
+the method’s matrices in block RAM. A lane multiplies two words exactly, so on
+slices that multiply 25 x 18 signed bits a 32-bit word takes four and an
+18-bit word one. The fast gradient method’s budget projection runs one bisection
 round per cycle on <code class="docutils literal notranslate"><span class="pre">n</span></code> clamp-and-add units beside the lanes; ADMM clamps
 <code class="docutils literal notranslate"><span class="pre">z</span></code> on <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">+</span> <span class="pre">m</span></code> units. LUTs per engine are estimated as
 <code class="xref py py-data docutils literal notranslate"><span class="pre">LUTS_PER_ENGINE</span></code> plus four per bit for each lane and each clamp unit
 (accumulate, round, saturate, compare).</p>
-<p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.model</span></code> prints the estimate for the problem
-families; pass <code class="docutils literal notranslate"><span class="pre">--host-us</span> <span class="pre">family=µs</span></code> to apply the gate.</p>
-<section id="attributes">
-<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.XC7K325T" title="dau_optimizer.model.XC7K325T"><code class="xref py py-obj docutils literal notranslate"><span class="pre">XC7K325T</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.XC7A200T" title="dau_optimizer.model.XC7A200T"><code class="xref py py-obj docutils literal notranslate"><span class="pre">XC7A200T</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.XCVU9P" title="dau_optimizer.model.XCVU9P"><code class="xref py py-obj docutils literal notranslate"><span class="pre">XCVU9P</span></code></a></p></td>
-<td><p></p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.CARDS" title="dau_optimizer.model.CARDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CARDS</span></code></a></p></td>
-<td><p>150 MHz, 3.36 GB/s</p></td>
-</tr>
-</tbody>
-</table>
-</section>
+<p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.model</span> <span class="pre">--platform</span> <span class="pre">OPTION</span></code> prints the estimate for
+the problem families on that platform (<code class="docutils literal notranslate"><span class="pre">dau-build</span></code> resolves the option);
+pass <code class="docutils literal notranslate"><span class="pre">--host-us</span> <span class="pre">family=µs</span></code> to apply the gate.</p>
 <section id="classes">
 <h2>Classes<a class="headerlink" href="#classes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.Part" title="dau_optimizer.model.Part"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Part</span></code></a></p></td>
-<td><p>FPGA resources, from the vendor's data sheet. <code class="docutils literal notranslate"><span class="pre">multiplier</span></code> is the</p></td>
+<td><p>What a design may place: a platform's budget. <code class="docutils literal notranslate"><span class="pre">multiplier</span></code> is the</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.Card" title="dau_optimizer.model.Card"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Card</span></code></a></p></td>
-<td><p>A part on a board: the clock the engines run at, the measured</p></td>
+<td><p>A part on a board in a host: the clock the engines run at, the</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.Workload" title="dau_optimizer.model.Workload"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Workload</span></code></a></p></td>
 <td><p>A golden method at one word length on a QP with <code class="docutils literal notranslate"><span class="pre">n</span></code> variables and</p></td>
@@ -585,13 +553,16 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.estimate" title="dau_optimizer.model.estimate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate</span></code></a>(workload, card, batch[, utilization]) → Estimate</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.card_facts" title="dau_optimizer.model.card_facts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">card_facts</span></code></a>(platform) → Card</p></td>
+<td><p>The card a platform option states (a</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.estimate" title="dau_optimizer.model.estimate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate</span></code></a>(workload, card, batch[, utilization]) → Estimate</p></td>
 <td><p>Size the engine (lanes per engine) for the highest rate on <code class="docutils literal notranslate"><span class="pre">card</span></code> and</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.gate" title="dau_optimizer.model.gate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gate</span></code></a>(estimate, host_us, solves[, build_seconds, margin]) → Verdict</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.gate" title="dau_optimizer.model.gate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gate</span></code></a>(estimate, host_us, solves[, build_seconds, margin]) → Verdict</p></td>
 <td><p>Compare the card's estimated rate, split with the host, against the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.model.estimate_large" title="dau_optimizer.model.estimate_large"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_large</span></code></a>(workload, card, batch[, utilization]) → LargeEstimate</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.model.estimate_large" title="dau_optimizer.model.estimate_large"><code class="xref py py-obj docutils literal notranslate"><span class="pre">estimate_large</span></code></a>(workload, card, batch[, utilization]) → LargeEstimate</p></td>
 <td><p>The card's rate for <code class="docutils literal notranslate"><span class="pre">workload</span></code> with engines taking at most</p></td>
 </tr>
 </tbody>
@@ -602,9 +573,9 @@ families; pass <code class="docutils literal notranslate"><span class="pre">--ho
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_optimizer.model.Part">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">Part</span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#Part"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.Part" title="Link to this definition">¶</a></dt>
-<dd><p>FPGA resources, from the vendor’s data sheet. <code class="docutils literal notranslate"><span class="pre">multiplier</span></code> is the
-signed operand widths of one DSP slice: 25 x 18 for DSP48E1, 27 x 18 for
-DSP48E2. <code class="docutils literal notranslate"><span class="pre">uram</span></code> counts 288 Kb UltraRAM blocks.</p>
+<dd><p>What a design may place: a platform’s budget. <code class="docutils literal notranslate"><span class="pre">multiplier</span></code> is the
+signed operand widths of one DSP slice and <code class="docutils literal notranslate"><span class="pre">uram</span></code> counts 288 Kb
+UltraRAM blocks.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_optimizer.model.Part.name">
 <span class="sig-name descname"><span class="pre">name</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#dau_optimizer.model.Part.name" title="Link to this definition">¶</a></dt>
@@ -627,12 +598,12 @@ DSP48E2. <code class="docutils literal notranslate"><span class="pre">uram</span
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_optimizer.model.Part.uram">
-<span class="sig-name descname"><span class="pre">uram</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.model.Part.uram" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">uram</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><a class="headerlink" href="#dau_optimizer.model.Part.uram" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_optimizer.model.Part.multiplier">
-<span class="sig-name descname"><span class="pre">multiplier</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(25,</span> <span class="pre">18)</span></em><a class="headerlink" href="#dau_optimizer.model.Part.multiplier" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">multiplier</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_optimizer.model.Part.multiplier" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py property">
@@ -648,27 +619,11 @@ DSP48E2. <code class="docutils literal notranslate"><span class="pre">uram</span
 
 </dd></dl>
 
-<dl class="py data">
-<dt class="sig sig-object py" id="dau_optimizer.model.XC7K325T">
-<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">XC7K325T</span></span><a class="headerlink" href="#dau_optimizer.model.XC7K325T" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="dau_optimizer.model.XC7A200T">
-<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">XC7A200T</span></span><a class="headerlink" href="#dau_optimizer.model.XC7A200T" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py data">
-<dt class="sig sig-object py" id="dau_optimizer.model.XCVU9P">
-<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">XCVU9P</span></span><a class="headerlink" href="#dau_optimizer.model.XCVU9P" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_optimizer.model.Card">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">Card</span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#Card"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.Card" title="Link to this definition">¶</a></dt>
-<dd><p>A part on a board: the clock the engines run at, the measured
-host-to-card rate, the fixed cost of one job and the LUTs the board’s
-shell (PCIe endpoint, memory controller, registers) leaves out of reach.</p>
+<dd><p>A part on a board in a host: the clock the engines run at, the
+measured host-to-card rate and the fixed cost of one job.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="dau_optimizer.model.Card.part">
 <span class="sig-name descname"><span class="pre">part</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#dau_optimizer.model.Part" title="dau_optimizer.model.Part"><span class="pre">Part</span></a></em><a class="headerlink" href="#dau_optimizer.model.Card.part" title="Link to this definition">¶</a></dt>
@@ -690,16 +645,23 @@ shell (PCIe endpoint, memory controller, registers) leaves out of reach.</p>
 <dd></dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="dau_optimizer.model.Card.shell_luts">
-<span class="sig-name descname"><span class="pre">shell_luts</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.model.Card.shell_luts" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
 <dt class="sig sig-object py" id="dau_optimizer.model.Card.memory_bytes_per_second">
 <span class="sig-name descname"><span class="pre">memory_bytes_per_second</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></em><a class="headerlink" href="#dau_optimizer.model.Card.memory_bytes_per_second" title="Link to this definition">¶</a></dt>
-<dd><p>Card DDR read rate, for a data matrix that does not fit on chip.</p>
+<dd><p>Card memory read rate, for a data matrix that does not fit on chip;
+zero when the platform states none.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_optimizer.model.card_facts">
+<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">card_facts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">platform</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.model.Card" title="dau_optimizer.model.Card"><span class="pre">Card</span></a></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/model.html#card_facts"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.model.card_facts" title="Link to this definition">¶</a></dt>
+<dd><p>The card a platform option states (a
+<code class="docutils literal notranslate"><span class="pre">dau_build.platforms.PlatformDefinition</span></code>, or anything shaped like
+one): its budget, its fastest job clock, the host-to-card rate and job
+cost measured on its host, and the read rate of its memory (the lesser
+of its bandwidth and one widest beat a cycle). A fact the option does
+not state is an error naming it.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -1109,21 +1071,6 @@ unit busy every cycle, no latency, and with a shared matrix enough
 solves in flight that a streamed word serves every one of them.</p>
 </dd></dl>
 
-<dl class="py data">
-<dt class="sig sig-object py" id="dau_optimizer.model.CARDS">
-<span class="sig-prename descclassname"><span class="pre">dau_optimizer.model.</span></span><span class="sig-name descname"><span class="pre">CARDS</span></span><a class="headerlink" href="#dau_optimizer.model.CARDS" title="Link to this definition">¶</a></dt>
-<dd><p>150 MHz, 3.36 GB/s
-measured (PCIe Gen2 x8), 0.36 ms per job, one 64-bit DDR3-1600 channel
-(assumed). The XCVU9P card (assumed): 250 MHz for a DSP-dense design, PCIe
-Gen3 x16 at 13 GB/s, the same job cost, a 100K-LUT shell, three 64-bit
-DDR4-2400 channels.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The two cards of the large screen. The XC7K325T card</p>
-</dd>
-</dl>
-</dd></dl>
-
 </section>
 </section>
 
@@ -1161,9 +1108,6 @@ DDR4-2400 channels.</p>
       <path class="fd-toc-thumb" fill="none" />
     </svg><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
-    <a href="#attributes">Attributes</a>
-  </li>
-  <li class="fd-toc-item" data-depth="1">
     <a href="#classes">Classes</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
@@ -1197,15 +1141,6 @@ DDR4-2400 channels.</p>
     <a href="#dau_optimizer.model.Part.memory_bits">Part.memory_bits</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_optimizer.model.XC7K325T">XC7K325T</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_optimizer.model.XC7A200T">XC7A200T</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_optimizer.model.XCVU9P">XCVU9P</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.Card">Card</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -1221,10 +1156,10 @@ DDR4-2400 channels.</p>
     <a href="#dau_optimizer.model.Card.job_seconds">Card.job_seconds</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
-    <a href="#dau_optimizer.model.Card.shell_luts">Card.shell_luts</a>
-  </li>
-  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.model.Card.memory_bytes_per_second">Card.memory_bytes_per_second</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.model.card_facts">card_facts()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.Workload">Workload</a>
@@ -1426,9 +1361,6 @@ DDR4-2400 channels.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.model.estimate_large">estimate_large()</a>
-  </li>
-  <li class="fd-toc-item" data-depth="2">
-    <a href="#dau_optimizer.model.CARDS">CARDS</a>
   </li>
 </ul>
 

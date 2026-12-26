@@ -9,7 +9,11 @@ Attributes
 
 .. autoapisummary::
 
+   test_model.MID
+   test_model.SMALL
+   test_model.BIG
    test_model.CARD
+   test_model.BIG_CARD
 
 
 Functions
@@ -23,6 +27,9 @@ Functions
    test_model.test_dense_admm_is_dsp_bound_at_32_bits
    test_model.test_gate_adds_rates_and_prices_the_build
    test_model.test_utilization_caps_the_engines
+   test_model._platform
+   test_model.test_card_facts_come_from_the_platform
+   test_model.test_card_facts_name_what_the_platform_does_not_state
    test_model.test_command_line
    test_model.test_dsps_per_product_uses_the_wide_port
    test_model.test_large_estimate_is_bounded_by_the_dsps
@@ -34,7 +41,15 @@ Functions
 Module Contents
 ---------------
 
+.. py:data:: MID
+
+.. py:data:: SMALL
+
+.. py:data:: BIG
+
 .. py:data:: CARD
+
+.. py:data:: BIG_CARD
 
 .. py:function:: test_dsps_per_multiplier()
 
@@ -47,6 +62,12 @@ Module Contents
 .. py:function:: test_gate_adds_rates_and_prices_the_build()
 
 .. py:function:: test_utilization_caps_the_engines()
+
+.. py:function:: _platform()
+
+.. py:function:: test_card_facts_come_from_the_platform()
+
+.. py:function:: test_card_facts_name_what_the_platform_does_not_state()
 
 .. py:function:: test_command_line(capsys)
 

@@ -318,6 +318,10 @@ is skipped. Moreau and numba come with the <code class="docutils literal notrans
 each benchmark family: multiply-accumulates per iteration, DSP48 slices per
 lane and per engine, engines that fit, the resource that limits them, cycles per
 solve, compute and link time, and microseconds per solve over the batch.</p>
+<p>The part, the clock, the host-to-card rate and the job cost come from a
+platform option, which <code class="docutils literal notranslate"><span class="pre">dau-build</span></code> resolves (<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">dau-build</span></code>). The
+option must state <code class="docutils literal notranslate"><span class="pre">budget.dsp_multiplier_bits</span></code>, <code class="docutils literal notranslate"><span class="pre">host_link.h2c_bytes_per_s</span></code> and
+<code class="docutils literal notranslate"><span class="pre">host_link.job_tail_seconds</span></code>; the clock is the fastest of its job clock tiers.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Option</p></th>
@@ -326,55 +330,43 @@ solve, compute and link time, and microseconds per solve over the batch.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--part</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">XC7K325T</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">XC7K325T</span></code> or <code class="docutils literal notranslate"><span class="pre">XC7A200T</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--platform</span></code></p></td>
+<td><p>required</p></td>
+<td><p>platform option, for example <code class="docutils literal notranslate"><span class="pre">platforms/example/probe</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--clock-mhz</span></code></p></td>
-<td><p>150</p></td>
-<td><p>engine clock</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--config-dir</span></code></p></td>
+<td><p>none</p></td>
+<td><p>config directory holding platform options of your own</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--link-gbps</span></code></p></td>
-<td><p>3.36</p></td>
-<td><p>host-to-card GB/s</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--job-ms</span></code></p></td>
-<td><p>0.36</p></td>
-<td><p>fixed cost of one job, spread over the batch</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--shell-luts</span></code></p></td>
-<td><p>30000</p></td>
-<td><p>LUTs taken by the shell</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--batch</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--batch</span></code></p></td>
 <td><p>10000</p></td>
 <td><p>solves in one job</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--iterations</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--iterations</span></code></p></td>
 <td><p>100</p></td>
 <td><p>iterations per solve</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--word-bits</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--word-bits</span></code></p></td>
 <td><p>32 18</p></td>
 <td><p>word lengths to estimate</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--utilization</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--utilization</span></code></p></td>
 <td><p>1.0</p></td>
 <td><p>largest fraction of each resource the engines may take</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--solves</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--solves</span></code></p></td>
 <td><p>one batch</p></td>
 <td><p>solves of each structure over its life</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--build-minutes</span></code></p></td>
-<td><p>25</p></td>
-<td><p>time to build a design for one structure</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--build-minutes</span></code></p></td>
+<td><p>none</p></td>
+<td><p>time to build a design for one structure; needed with <code class="docutils literal notranslate"><span class="pre">--host-us</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--margin</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--margin</span></code></p></td>
 <td><p>1.5</p></td>
 <td><p>smallest speedup counted as a win</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--host-us</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--host-us</span></code></p></td>
 <td><p>none</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">FAMILY=US</span></code> pairs: the host’s best microseconds per solve</p></td>
 </tr>
@@ -387,9 +379,9 @@ which the build pays for itself, and a verdict: <code class="docutils literal no
 <section id="python-m-dau-optimizer-model-large">
 <h3><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.model</span> <span class="pre">--large</span></code><a class="headerlink" href="#python-m-dau-optimizer-model-large" title="Link to this heading">¶</a></h3>
 <p>Prints the same estimate for the large portfolio families of
-<code class="docutils literal notranslate"><span class="pre">dau_optimizer.large_portfolio</span></code> on two cards: <code class="docutils literal notranslate"><span class="pre">k325t</span></code> (XC7K325T, 150 MHz,
-3.36 GB/s, 0.36 ms per job, a 30,000-LUT shell) and <code class="docutils literal notranslate"><span class="pre">vu9p</span></code> (XCVU9P, 250 MHz,
-13 GB/s, 0.36 ms per job, a 100,000-LUT shell).</p>
+<code class="docutils literal notranslate"><span class="pre">dau_optimizer.large_portfolio</span></code> on each platform option given. A matrix that
+does not fit on chip streams from the platform’s memory tier, which must then
+state <code class="docutils literal notranslate"><span class="pre">bandwidth_bytes_per_s</span></code>.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Option</p></th>
@@ -398,55 +390,59 @@ which the build pays for itself, and a verdict: <code class="docutils literal no
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--cards</span></code></p></td>
-<td><p>both</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">k325t</span></code>, <code class="docutils literal notranslate"><span class="pre">vu9p</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--platforms</span></code></p></td>
+<td><p>required</p></td>
+<td><p>one or more platform options</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--sizes</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--config-dir</span></code></p></td>
+<td><p>none</p></td>
+<td><p>config directory holding platform options of your own</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--sizes</span></code></p></td>
 <td><p>1000 3000 5000</p></td>
 <td><p>assets</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--factors</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--factors</span></code></p></td>
 <td><p>20 50 100</p></td>
 <td><p>factors of the factor model</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--scenarios</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--scenarios</span></code></p></td>
 <td><p>1000 5000</p></td>
 <td><p>return scenarios of the CVaR family</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--factor-iterations</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--factor-iterations</span></code></p></td>
 <td><p>200</p></td>
 <td><p>iterations on the factor model</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--dense-iterations</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--dense-iterations</span></code></p></td>
 <td><p>150</p></td>
 <td><p>iterations on the dense covariance</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--cvar-iterations</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--cvar-iterations</span></code></p></td>
 <td><p>15000</p></td>
 <td><p>iterations on the CVaR family</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--data-bits</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--data-bits</span></code></p></td>
 <td><p>18</p></td>
 <td><p>data word length</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--word-bits</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--word-bits</span></code></p></td>
 <td><p>25</p></td>
 <td><p>iterate word length</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--batch</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--batch</span></code></p></td>
 <td><p>250</p></td>
 <td><p>solves in one job</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--utilization</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--utilization</span></code></p></td>
 <td><p>0.8</p></td>
 <td><p>largest fraction of each resource the engines may take</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--build-hours</span></code></p></td>
-<td><p>0.4167 3.0</p></td>
-<td><p>build time on <code class="docutils literal notranslate"><span class="pre">k325t</span></code> and on <code class="docutils literal notranslate"><span class="pre">vu9p</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--build-hours</span></code></p></td>
+<td><p>none</p></td>
+<td><p>build time, one per platform; needed with <code class="docutils literal notranslate"><span class="pre">--host-us</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--host-us</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--host-us</span></code></p></td>
 <td><p>none</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CASE=US</span></code> pairs, <code class="docutils literal notranslate"><span class="pre">CASE</span></code> as printed in the <code class="docutils literal notranslate"><span class="pre">case</span></code> column</p></td>
 </tr>

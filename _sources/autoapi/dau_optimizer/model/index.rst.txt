@@ -7,9 +7,10 @@ dau_optimizer.model
 
    Rate and resource model for a card running a golden method over a batch.
 
-   Every board fact is a parameter: a :class:`Part` carries the FPGA's resources
-   from its data sheet and a :class:`Card` the clock, the host link rate and the
-   fixed cost of one job. :func:`estimate` sizes an engine for a
+   Every board fact comes from a platform option: :func:`card_facts` reads its
+   budget into a :class:`Part` and its clock, host link rate and job cost into a
+   :class:`Card`, and this module holds no part or board. :func:`estimate` sizes
+   an engine for a
    :class:`Workload` (one method at one word length on one problem size), fits
    as many engines as the part allows and returns the rate in microseconds per
    solve over a batch. :func:`gate` puts that next to the host's best measured
@@ -26,28 +27,18 @@ dau_optimizer.model
 
    An engine has ``lanes`` multiply-accumulate lanes, each producing one output
    row of a matrix-vector product per row length of cycles, and its own copy of
-   the method's matrices in block RAM. A lane multiplies two words exactly, so a
-   32-bit word takes four DSP48E1 (25 x 18 signed multipliers) and an 18-bit
-   word one. The fast gradient method's budget projection runs one bisection
+   the method's matrices in block RAM. A lane multiplies two words exactly, so on
+   slices that multiply 25 x 18 signed bits a 32-bit word takes four and an
+   18-bit word one. The fast gradient method's budget projection runs one bisection
    round per cycle on ``n`` clamp-and-add units beside the lanes; ADMM clamps
    ``z`` on ``n + m`` units. LUTs per engine are estimated as
    :data:`LUTS_PER_ENGINE` plus four per bit for each lane and each clamp unit
    (accumulate, round, saturate, compare).
 
-   ``python -m dau_optimizer.model`` prints the estimate for the problem
-   families; pass ``--host-us family=µs`` to apply the gate.
+   ``python -m dau_optimizer.model --platform OPTION`` prints the estimate for
+   the problem families on that platform (``dau-build`` resolves the option);
+   pass ``--host-us family=µs`` to apply the gate.
 
-
-
-Attributes
-----------
-
-.. autoapisummary::
-
-   dau_optimizer.model.XC7K325T
-   dau_optimizer.model.XC7A200T
-   dau_optimizer.model.XCVU9P
-   dau_optimizer.model.CARDS
 
 
 Classes
@@ -69,6 +60,7 @@ Functions
 
 .. autoapisummary::
 
+   dau_optimizer.model.card_facts
    dau_optimizer.model.estimate
    dau_optimizer.model.gate
    dau_optimizer.model.estimate_large
@@ -79,9 +71,9 @@ Module Contents
 
 .. py:class:: Part
 
-   FPGA resources, from the vendor's data sheet. ``multiplier`` is the
-   signed operand widths of one DSP slice: 25 x 18 for DSP48E1, 27 x 18 for
-   DSP48E2. ``uram`` counts 288 Kb UltraRAM blocks.
+   What a design may place: a platform's budget. ``multiplier`` is the
+   signed operand widths of one DSP slice and ``uram`` counts 288 Kb
+   UltraRAM blocks.
 
 
    .. py:attribute:: name
@@ -102,14 +94,10 @@ Module Contents
 
    .. py:attribute:: uram
       :type:  int
-      :value: 0
-
 
 
    .. py:attribute:: multiplier
       :type:  tuple[int, int]
-      :value: (25, 18)
-
 
 
    .. py:property:: memory_bits
@@ -121,17 +109,10 @@ Module Contents
       :type: On-chip RAM
 
 
-.. py:data:: XC7K325T
-
-.. py:data:: XC7A200T
-
-.. py:data:: XCVU9P
-
 .. py:class:: Card
 
-   A part on a board: the clock the engines run at, the measured
-   host-to-card rate, the fixed cost of one job and the LUTs the board's
-   shell (PCIe endpoint, memory controller, registers) leaves out of reach.
+   A part on a board in a host: the clock the engines run at, the
+   measured host-to-card rate and the fixed cost of one job.
 
 
    .. py:attribute:: part
@@ -150,18 +131,23 @@ Module Contents
       :type:  float
 
 
-   .. py:attribute:: shell_luts
-      :type:  int
-      :value: 0
-
-
-
    .. py:attribute:: memory_bytes_per_second
       :type:  float
       :value: 0.0
 
 
-      Card DDR read rate, for a data matrix that does not fit on chip.
+      Card memory read rate, for a data matrix that does not fit on chip;
+      zero when the platform states none.
+
+
+.. py:function:: card_facts(platform) -> Card
+
+   The card a platform option states (a
+   ``dau_build.platforms.PlatformDefinition``, or anything shaped like
+   one): its budget, its fastest job clock, the host-to-card rate and job
+   cost measured on its host, and the read rate of its memory (the lesser
+   of its bandwidth and one widest beat a cycle). A fact the option does
+   not state is an error naming it.
 
 
 .. py:class:: Workload
@@ -524,14 +510,4 @@ Module Contents
    unit busy every cycle, no latency, and with a shared matrix enough
    solves in flight that a streamed word serves every one of them.
 
-
-.. py:data:: CARDS
-
-   150 MHz, 3.36 GB/s
-   measured (PCIe Gen2 x8), 0.36 ms per job, one 64-bit DDR3-1600 channel
-   (assumed). The XCVU9P card (assumed): 250 MHz for a DSP-dense design, PCIe
-   Gen3 x16 at 13 GB/s, the same job cost, a 100K-LUT shell, three 64-bit
-   DDR4-2400 channels.
-
-   :type: The two cards of the large screen. The XC7K325T card
 

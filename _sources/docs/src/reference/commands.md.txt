@@ -45,21 +45,23 @@ each benchmark family: multiply-accumulates per iteration, DSP48 slices per
 lane and per engine, engines that fit, the resource that limits them, cycles per
 solve, compute and link time, and microseconds per solve over the batch.
 
-| Option            | Default    | Meaning                                                   |
-| ----------------- | ---------- | --------------------------------------------------------- |
-| `--part`          | `XC7K325T` | `XC7K325T` or `XC7A200T`                                  |
-| `--clock-mhz`     | 150        | engine clock                                              |
-| `--link-gbps`     | 3.36       | host-to-card GB/s                                         |
-| `--job-ms`        | 0.36       | fixed cost of one job, spread over the batch              |
-| `--shell-luts`    | 30000      | LUTs taken by the shell                                   |
-| `--batch`         | 10000      | solves in one job                                         |
-| `--iterations`    | 100        | iterations per solve                                      |
-| `--word-bits`     | 32 18      | word lengths to estimate                                  |
-| `--utilization`   | 1.0        | largest fraction of each resource the engines may take    |
-| `--solves`        | one batch  | solves of each structure over its life                    |
-| `--build-minutes` | 25         | time to build a design for one structure                  |
-| `--margin`        | 1.5        | smallest speedup counted as a win                         |
-| `--host-us`       | none       | `FAMILY=US` pairs: the host's best microseconds per solve |
+The part, the clock, the host-to-card rate and the job cost come from a
+platform option, which `dau-build` resolves (`pip install dau-build`). The
+option must state `budget.dsp_multiplier_bits`, `host_link.h2c_bytes_per_s` and
+`host_link.job_tail_seconds`; the clock is the fastest of its job clock tiers.
+
+| Option            | Default   | Meaning                                                           |
+| ----------------- | --------- | ----------------------------------------------------------------- |
+| `--platform`      | required  | platform option, for example `platforms/example/probe`            |
+| `--config-dir`    | none      | config directory holding platform options of your own             |
+| `--batch`         | 10000     | solves in one job                                                 |
+| `--iterations`    | 100       | iterations per solve                                              |
+| `--word-bits`     | 32 18     | word lengths to estimate                                          |
+| `--utilization`   | 1.0       | largest fraction of each resource the engines may take            |
+| `--solves`        | one batch | solves of each structure over its life                            |
+| `--build-minutes` | none      | time to build a design for one structure; needed with `--host-us` |
+| `--margin`        | 1.5       | smallest speedup counted as a win                                 |
+| `--host-us`       | none      | `FAMILY=US` pairs: the host's best microseconds per solve         |
 
 With `--host-us`, each row for a listed family also shows the host rate, the
 rate with the batch split between card and host, the speedup, the solves after
@@ -69,13 +71,14 @@ which the build pays for itself, and a verdict: `build` when the speedup reaches
 ### `python -m dau_optimizer.model --large`
 
 Prints the same estimate for the large portfolio families of
-`dau_optimizer.large_portfolio` on two cards: `k325t` (XC7K325T, 150 MHz,
-3.36 GB/s, 0.36 ms per job, a 30,000-LUT shell) and `vu9p` (XCVU9P, 250 MHz,
-13 GB/s, 0.36 ms per job, a 100,000-LUT shell).
+`dau_optimizer.large_portfolio` on each platform option given. A matrix that
+does not fit on chip streams from the platform's memory tier, which must then
+state `bandwidth_bytes_per_s`.
 
 | Option                | Default        | Meaning                                                 |
 | --------------------- | -------------- | ------------------------------------------------------- |
-| `--cards`             | both           | `k325t`, `vu9p`                                         |
+| `--platforms`         | required       | one or more platform options                            |
+| `--config-dir`        | none           | config directory holding platform options of your own   |
 | `--sizes`             | 1000 3000 5000 | assets                                                  |
 | `--factors`           | 20 50 100      | factors of the factor model                             |
 | `--scenarios`         | 1000 5000      | return scenarios of the CVaR family                     |
@@ -86,7 +89,7 @@ Prints the same estimate for the large portfolio families of
 | `--word-bits`         | 25             | iterate word length                                     |
 | `--batch`             | 250            | solves in one job                                       |
 | `--utilization`       | 0.8            | largest fraction of each resource the engines may take  |
-| `--build-hours`       | 0.4167 3.0     | build time on `k325t` and on `vu9p`                     |
+| `--build-hours`       | none           | build time, one per platform; needed with `--host-us`   |
 | `--host-us`           | none           | `CASE=US` pairs, `CASE` as printed in the `case` column |
 
 ## `python -m dau_optimizer.large_portfolio MODE`
