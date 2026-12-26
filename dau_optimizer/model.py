@@ -1,8 +1,9 @@
 """Rate and resource model for a card running a golden method over a batch.
 
-Every board fact is a parameter: a :class:`Part` carries the FPGA's resources
-from its data sheet and a :class:`Card` the clock, the host link rate and the
-fixed cost of one job. :func:`estimate` sizes an engine for a
+Every board fact comes from a platform option: :func:`card_facts` reads its
+budget into a :class:`Part` and its clock, host link rate and job cost into a
+:class:`Card`, and this module holds no part or board. :func:`estimate` sizes
+an engine for a
 :class:`Workload` (one method at one word length on one problem size), fits
 as many engines as the part allows and returns the rate in microseconds per
 solve over a batch. :func:`gate` puts that next to the host's best measured
@@ -19,16 +20,17 @@ The model is deliberately generous to the card, so a loss under it is a loss:
 
 An engine has ``lanes`` multiply-accumulate lanes, each producing one output
 row of a matrix-vector product per row length of cycles, and its own copy of
-the method's matrices in block RAM. A lane multiplies two words exactly, so a
-32-bit word takes four DSP48E1 (25 x 18 signed multipliers) and an 18-bit
-word one. The fast gradient method's budget projection runs one bisection
+the method's matrices in block RAM. A lane multiplies two words exactly, so on
+slices that multiply 25 x 18 signed bits a 32-bit word takes four and an
+18-bit word one. The fast gradient method's budget projection runs one bisection
 round per cycle on ``n`` clamp-and-add units beside the lanes; ADMM clamps
 ``z`` on ``n + m`` units. LUTs per engine are estimated as
 :data:`LUTS_PER_ENGINE` plus four per bit for each lane and each clamp unit
 (accumulate, round, saturate, compare).
 
-``python -m dau_optimizer.model`` prints the estimate for the problem
-families; pass ``--host-us family=µs`` to apply the gate.
+``python -m dau_optimizer.model --platform OPTION`` prints the estimate for
+the problem families on that platform (``dau-build`` resolves the option);
+pass ``--host-us family=µs`` to apply the gate.
 """
 
 from __future__ import annotations
@@ -42,10 +44,6 @@ from .golden import ADMM, FastGradient
 from .problems import QP
 
 __all__ = (
-    "CARDS",
-    "XC7A200T",
-    "XC7K325T",
-    "XCVU9P",
     "Card",
     "Estimate",
     "LargeEstimate",
@@ -53,6 +51,7 @@ __all__ = (
     "Part",
     "Verdict",
     "Workload",
+    "card_facts",
     "estimate",
     "estimate_large",
     "gate",
@@ -65,16 +64,16 @@ LUTS_PER_ENGINE = 2_000
 
 @dataclass(frozen=True)
 class Part:
-    """FPGA resources, from the vendor's data sheet. ``multiplier`` is the
-    signed operand widths of one DSP slice: 25 x 18 for DSP48E1, 27 x 18 for
-    DSP48E2. ``uram`` counts 288 Kb UltraRAM blocks."""
+    """What a design may place: a platform's budget. ``multiplier`` is the
+    signed operand widths of one DSP slice and ``uram`` counts 288 Kb
+    UltraRAM blocks."""
 
     name: str
     luts: int
     dsps: int
     bram36: int
-    uram: int = 0
-    multiplier: tuple[int, int] = (25, 18)
+    uram: int
+    multiplier: tuple[int, int]
 
     @property
     def memory_bits(self) -> int:
@@ -83,24 +82,42 @@ class Part:
 
 
 URAM_BITS = 288 * 1024
-XC7K325T = Part("XC7K325T", luts=203_800, dsps=840, bram36=445)
-XC7A200T = Part("XC7A200T", luts=134_600, dsps=740, bram36=365)
-XCVU9P = Part("XCVU9P", luts=1_182_240, dsps=6_840, bram36=2_160, uram=960, multiplier=(27, 18))
 
 
 @dataclass(frozen=True)
 class Card:
-    """A part on a board: the clock the engines run at, the measured
-    host-to-card rate, the fixed cost of one job and the LUTs the board's
-    shell (PCIe endpoint, memory controller, registers) leaves out of reach."""
+    """A part on a board in a host: the clock the engines run at, the
+    measured host-to-card rate and the fixed cost of one job."""
 
     part: Part
     clock_hz: float
     link_bytes_per_second: float
     job_seconds: float
-    shell_luts: int = 0
     memory_bytes_per_second: float = 0.0
-    """Card DDR read rate, for a data matrix that does not fit on chip."""
+    """Card memory read rate, for a data matrix that does not fit on chip;
+    zero when the platform states none."""
+
+
+def card_facts(platform) -> Card:
+    """The card a platform option states (a
+    ``dau_build.platforms.PlatformDefinition``, or anything shaped like
+    one): its budget, its fastest job clock, the host-to-card rate and job
+    cost measured on its host, and the read rate of its memory. A fact the
+    option does not state is an error naming it."""
+    budget, link = platform.budget, platform.host_link
+    stated = {
+        "budget.dsp_multiplier_bits": budget.dsp_multiplier_bits,
+        "host_link.h2c_bytes_per_s": link.h2c_bytes_per_s,
+        "host_link.job_tail_seconds": link.job_tail_seconds,
+    }
+    missing = [name for name, value in stated.items() if value is None]
+    if missing:
+        raise ValueError(f"platform {platform.name!r} states no {', '.join(missing)}; compose an option that does")
+    part = Part(
+        platform.part, luts=budget.lut, dsps=budget.dsp, bram36=int(budget.bram36), uram=budget.uram, multiplier=tuple(budget.dsp_multiplier_bits)
+    )
+    clock_mhz = max(platform.job_clock_tiers_mhz, default=platform.effective_job_clock_mhz())
+    return Card(part, clock_mhz * 1e6, link.h2c_bytes_per_s, link.job_tail_seconds, float(platform.memory.bandwidth_bytes_per_s or 0))
 
 
 @dataclass(frozen=True)
@@ -155,16 +172,12 @@ class Workload:
         return (self.n + 2 * self.m + self.n + self.m) * math.ceil(self.word_bits / 8)
 
 
-def dsps_per_multiplier(word_bits: int) -> int:
-    """DSP48E1 slices for an exact signed ``word_bits`` x ``word_bits`` product.
-
-    One slice multiplies 25 x 18 signed bits; wider operands split into a
-    signed top part and unsigned lower parts of 24 and 17 bits.
-    """
-    return dsps_per_product(word_bits, word_bits)
+def dsps_per_multiplier(word_bits: int, multiplier: tuple[int, int]) -> int:
+    """DSP slices for an exact signed ``word_bits`` x ``word_bits`` product."""
+    return dsps_per_product(word_bits, word_bits, multiplier)
 
 
-def dsps_per_product(a_bits: int, b_bits: int, multiplier: tuple[int, int] = (25, 18)) -> int:
+def dsps_per_product(a_bits: int, b_bits: int, multiplier: tuple[int, int]) -> int:
     """DSP slices for an exact signed ``a_bits`` x ``b_bits`` product on
     slices that multiply ``multiplier`` signed bits. The wider operand goes
     to the wide port; operands too wide split into a signed top part and
@@ -215,7 +228,7 @@ def _cycles_per_solve(w: Workload, lanes: int) -> int:
 
 
 def _engine(w: Workload, card: Card, lanes: int, utilization: float) -> tuple[int, int, int, int, str]:
-    dsps = lanes * dsps_per_multiplier(w.word_bits)
+    dsps = lanes * dsps_per_multiplier(w.word_bits, card.part.multiplier)
     projection_units = w.n if w.method == "fast-gradient" else w.n + w.m
     luts = LUTS_PER_ENGINE + 4 * w.word_bits * (lanes + projection_units)
     words_per_bram = BRAM36_BITS // w.word_bits
@@ -224,7 +237,7 @@ def _engine(w: Workload, card: Card, lanes: int, utilization: float) -> tuple[in
     part = card.part
     fits = {
         "DSP": int(part.dsps * utilization) // dsps,
-        "LUT": int((part.luts - card.shell_luts) * utilization) // luts,
+        "LUT": int(part.luts * utilization) // luts,
         "BRAM": int(part.bram36 * utilization) // bram,
     }
     limit = min(fits, key=fits.__getitem__)
@@ -238,7 +251,7 @@ def estimate(workload: Workload, card: Card, batch: int, utilization: float = 1.
     that closes timing usually stays under 0.7 to 0.8). Raises
     ``ValueError`` if not even a one-lane engine fits."""
     best = None
-    for lanes in range(1, card.part.dsps // dsps_per_multiplier(workload.word_bits) + 1):
+    for lanes in range(1, card.part.dsps // dsps_per_multiplier(workload.word_bits, card.part.multiplier) + 1):
         dsps, luts, bram, engines, limit = _engine(workload, card, lanes, utilization)
         if engines == 0:
             continue
@@ -417,7 +430,7 @@ def estimate_large(workload: LargeWorkload, card: Card, batch: int, utilization:
     part, w = card.part, workload
     per_lane = dsps_per_product(w.data_bits, w.word_bits, part.multiplier)
     lanes = int(part.dsps * utilization) // per_lane
-    luts = int((part.luts - card.shell_luts) * utilization) - LUTS_PER_ENGINE - lanes * LUTS_PER_LANE_BIT * w.word_bits
+    luts = int(part.luts * utilization) - LUTS_PER_ENGINE - lanes * LUTS_PER_LANE_BIT * w.word_bits
     units = max(1, min(w.n, luts // (LUTS_PER_PROJECTION_BIT * w.word_bits)))
     copies = 1 if w.shared else 2
     resident = copies * w.matrix_words * w.data_bits <= part.memory_bits * utilization
@@ -450,22 +463,18 @@ def estimate_large(workload: LargeWorkload, card: Card, batch: int, utilization:
     )
 
 
-CARDS = {
-    "k325t": Card(XC7K325T, 150e6, 3.36e9, 0.36e-3, shell_luts=30_000, memory_bytes_per_second=12.8e9),
-    "vu9p": Card(XCVU9P, 250e6, 13e9, 0.36e-3, shell_luts=100_000, memory_bytes_per_second=57.6e9),
-}
-"""The two cards of the large screen. The XC7K325T card: 150 MHz, 3.36 GB/s
-measured (PCIe Gen2 x8), 0.36 ms per job, one 64-bit DDR3-1600 channel
-(assumed). The XCVU9P card (assumed): 250 MHz for a DSP-dense design, PCIe
-Gen3 x16 at 13 GB/s, the same job cost, a 100K-LUT shell, three 64-bit
-DDR4-2400 channels."""
+def _resolve(option: str, config_dir: str | None) -> Card:
+    from dau_build.config import resolve_platform
+
+    return card_facts(resolve_platform(option, config_dir=config_dir))
 
 
 def large_main(argv: list[str] | None = None) -> None:
-    """``python -m dau_optimizer.model --large``: the large families on both cards."""
+    """``python -m dau_optimizer.model --large``: the large families on each platform."""
     parser = argparse.ArgumentParser(prog="python -m dau_optimizer.model --large")
     parser.add_argument("--large", action="store_true")
-    parser.add_argument("--cards", nargs="+", choices=sorted(CARDS), default=sorted(CARDS))
+    parser.add_argument("--platforms", nargs="+", required=True, metavar="OPTION", help="platform options, e.g. platforms/example/probe")
+    parser.add_argument("--config-dir", help="config directory holding platform options of your own")
     parser.add_argument("--sizes", nargs="+", type=int, default=[1000, 3000, 5000])
     parser.add_argument("--factors", nargs="+", type=int, default=[20, 50, 100])
     parser.add_argument("--scenarios", nargs="+", type=int, default=[1000, 5000])
@@ -476,11 +485,14 @@ def large_main(argv: list[str] | None = None) -> None:
     parser.add_argument("--word-bits", type=int, default=25)
     parser.add_argument("--batch", type=int, default=250)
     parser.add_argument("--utilization", type=float, default=0.8)
-    parser.add_argument("--build-hours", nargs=2, type=float, default=[25 / 60, 3.0], metavar=("K325T", "VU9P"))
+    parser.add_argument("--build-hours", nargs="+", type=float, default=[], help="hours to build a design, one per platform; needed with --host-us")
     parser.add_argument("--host-us", nargs="*", default=[], metavar="CASE=US", help="host's best µs/solve per case label")
     args = parser.parse_args(argv)
     host = {k: float(v) for k, v in (item.split("=") for item in args.host_us)}
-    build = {"k325t": args.build_hours[0] * 3600, "vu9p": args.build_hours[1] * 3600}
+    if host and len(args.build_hours) != len(args.platforms):
+        parser.error("--host-us needs --build-hours with one value per platform")
+    cards = {option: _resolve(option, args.config_dir) for option in args.platforms}
+    build = {option: hours * 3600 for option, hours in zip(args.platforms, args.build_hours)}
 
     workloads = []
     for n in args.sizes:
@@ -491,7 +503,7 @@ def large_main(argv: list[str] | None = None) -> None:
         for t in args.scenarios:
             workloads.append(LargeWorkload("cvar", n, t, args.cvar_iterations, True, args.data_bits, args.word_bits))
 
-    header = "| case | card | MAC/iter | matrix Mb | resident | lanes | proj units | limit | card µs/solve |"
+    header = "| case | platform | MAC/iter | matrix Mb | resident | lanes | proj units | limit | card µs/solve |"
     if host:
         header += " host µs | speedup | break-even solves |"
     print(f"{args.data_bits} x {args.word_bits} bits, batch {args.batch}, utilization {args.utilization:g}\n")
@@ -500,8 +512,8 @@ def large_main(argv: list[str] | None = None) -> None:
     for w in workloads:
         size = "" if w.family == "dense" else f"-{w.size}"
         case = f"{w.family}-{w.n}{size}-{'shared' if w.shared else 'per-solve'}"
-        for name in args.cards:
-            e = estimate_large(w, CARDS[name], args.batch, args.utilization)
+        for name, card in cards.items():
+            e = estimate_large(w, card, args.batch, args.utilization)
             line = (
                 f"| {case} | {name} | {w.macs_per_iteration():,} | {w.matrix_words * w.data_bits / 1e6:.1f} | {'yes' if e.resident else 'no'} "
                 f"| {e.lanes} | {e.projection_units} | {e.limited_by} | {e.card_us:,.1f} |"
@@ -521,27 +533,26 @@ def main(argv: list[str] | None = None) -> None:
         return
     from .bench import FAMILIES
 
-    parts = {p.name: p for p in (XC7K325T, XC7A200T)}
     parser = argparse.ArgumentParser(prog="python -m dau_optimizer.model", description=__doc__.splitlines()[0])
-    parser.add_argument("--part", choices=sorted(parts), default=XC7K325T.name)
-    parser.add_argument("--clock-mhz", type=float, default=150.0)
-    parser.add_argument("--link-gbps", type=float, default=3.36, help="host-to-card GB/s")
-    parser.add_argument("--job-ms", type=float, default=0.36, help="fixed cost of one job")
-    parser.add_argument("--shell-luts", type=int, default=30_000, help="LUTs the shell takes")
+    parser.add_argument("--platform", required=True, metavar="OPTION", help="platform option, e.g. platforms/example/probe")
+    parser.add_argument("--config-dir", help="config directory holding platform options of your own")
     parser.add_argument("--batch", type=int, default=10_000)
     parser.add_argument("--iterations", type=int, default=100)
     parser.add_argument("--word-bits", type=int, nargs="+", default=[32, 18])
     parser.add_argument("--utilization", type=float, default=1.0, help="largest fraction of each resource the engines may take")
     parser.add_argument("--solves", type=float, default=None, help="solves of each structure over its life (default: one batch)")
-    parser.add_argument("--build-minutes", type=float, default=25.0)
+    parser.add_argument("--build-minutes", type=float, help="minutes to build a design for one structure; needed with --host-us")
     parser.add_argument("--margin", type=float, default=1.5)
     parser.add_argument("--host-us", nargs="*", default=[], metavar="FAMILY=US", help="best host µs/solve per family, from the bench")
     args = parser.parse_args(argv)
-    card = Card(parts[args.part], args.clock_mhz * 1e6, args.link_gbps * 1e9, args.job_ms * 1e-3, args.shell_luts)
     host = {k: float(v) for k, v in (item.split("=") for item in args.host_us)}
+    if host and args.build_minutes is None:
+        parser.error("--host-us needs --build-minutes")
+    card = _resolve(args.platform, args.config_dir)
 
     print(
-        f"{card.part.name}, {args.clock_mhz:g} MHz, {args.link_gbps:g} GB/s, {args.job_ms:g} ms per job, {args.shell_luts} shell LUTs, batch {args.batch}\n"
+        f"{args.platform} ({card.part.name}), {card.clock_hz / 1e6:g} MHz, {card.link_bytes_per_second / 1e9:g} GB/s, "
+        f"{card.job_seconds * 1e3:g} ms per job, batch {args.batch}\n"
     )
     header = "| family | method | bits | MAC/iter | DSP/lane | lanes | DSP/engine | engines | limit | cycles/solve | compute µs | link µs | card µs/solve |"
     if host:
@@ -560,7 +571,7 @@ def main(argv: list[str] | None = None) -> None:
                 w = replace(Workload.of(golden, qp), word_bits=bits)
                 e = estimate(w, card, args.batch, args.utilization)
                 line = (
-                    f"| {name} | {w.method} | {bits} | {e.macs_per_iteration} | {dsps_per_multiplier(bits)} | {e.lanes} | {e.dsps_per_engine} "
+                    f"| {name} | {w.method} | {bits} | {e.macs_per_iteration} | {dsps_per_multiplier(bits, card.part.multiplier)} | {e.lanes} | {e.dsps_per_engine} "
                     f"| {e.engines} | {e.limited_by} | {e.cycles_per_solve} | {e.compute_us:.2f} | {e.link_us:.2f} | {e.card_us:.2f} |"
                 )
                 if name in host:
