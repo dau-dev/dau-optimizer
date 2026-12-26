@@ -28,4 +28,4 @@ def reference(family: Portfolio | MPC, values: dict[str, np.ndarray], solver: st
     problem.solve(solver=solver, **TOLERANCES[solver])
     if problem.status != cp.OPTIMAL:
         raise RuntimeError(f"{solver} returned {problem.status}")
-    return family.solution(problem), float(problem.value)
+    return family.solution(problem), float(np.asarray(problem.value))
