@@ -44,5 +44,35 @@ Supported: QPs with a positive semidefinite objective and linear equality and in
 
 Not supported: second-order, exponential, power and semidefinite cones, integer variables, warm starts, adaptive step sizes, convergence tests (every solve runs its full iteration count) and gradients of the solution.
 
+## Documentation
+
+The full documentation is at
+[dau-dev.github.io/dau-optimizer](https://dau-dev.github.io/dau-optimizer/).
+
+- **Reference**: [Commands](docs/src/reference/commands.md) lists the options of the four command-line modules.
+- **How-to guides**: [Develop and contribute](docs/src/how-to/develop.md).
+
+## Installation
+
+Requires Python 3.12 or newer.
+
+```bash
+pip install dau-optimizer
+```
+
+The benchmarks' optional solvers (Moreau, numba and skfolio) come with the `bench` extra:
+
+```bash
+pip install "dau-optimizer[bench]"
+```
+
+For development:
+
+```bash
+git clone https://github.com/dau-dev/dau-optimizer.git
+cd dau-optimizer
+pip install -e ".[develop]"
+```
+
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).

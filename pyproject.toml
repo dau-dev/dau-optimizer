@@ -156,6 +156,9 @@ section-order = [
 [tool.yardang]
 title = "dau optimizer"
 root = "README.md"
-pages = []
+pages = [
+    "docs/src/reference/commands.md",
+    "docs/src/how-to/develop.md",
+]
 use-autoapi = true
 
