@@ -89,6 +89,7 @@ def _platform():
         budget=SimpleNamespace(lut=100_000, dsp=600, bram36=300.0, uram=8, dsp_multiplier_bits=(27, 18)),
         host_link=SimpleNamespace(h2c_bytes_per_s=2_000_000_000, job_tail_seconds=5e-4),
         memory=SimpleNamespace(bandwidth_bytes_per_s=3_200_000_000),
+        width_tiers=(64, 128),
         job_clock_tiers_mhz=(125, 200),
         effective_job_clock_mhz=lambda: 125,
     )
@@ -100,8 +101,9 @@ def test_card_facts_come_from_the_platform():
     assert (card.clock_hz, card.link_bytes_per_second, card.job_seconds, card.memory_bytes_per_second) == (200e6, 2e9, 5e-4, 3.2e9)
     slow = _platform()
     slow.job_clock_tiers_mhz = ()
+    assert (card_facts(slow).clock_hz, card_facts(slow).memory_bytes_per_second) == (125e6, 2e9)
     slow.memory.bandwidth_bytes_per_s = None
-    assert (card_facts(slow).clock_hz, card_facts(slow).memory_bytes_per_second) == (125e6, 0.0)
+    assert card_facts(slow).memory_bytes_per_second == 0.0
 
 
 def test_card_facts_name_what_the_platform_does_not_state():

@@ -102,8 +102,9 @@ def card_facts(platform) -> Card:
     """The card a platform option states (a
     ``dau_build.platforms.PlatformDefinition``, or anything shaped like
     one): its budget, its fastest job clock, the host-to-card rate and job
-    cost measured on its host, and the read rate of its memory. A fact the
-    option does not state is an error naming it."""
+    cost measured on its host, and the read rate of its memory (the lesser
+    of its bandwidth and one widest beat a cycle). A fact the option does
+    not state is an error naming it."""
     budget, link = platform.budget, platform.host_link
     stated = {
         "budget.dsp_multiplier_bits": budget.dsp_multiplier_bits,
@@ -116,8 +117,9 @@ def card_facts(platform) -> Card:
     part = Part(
         platform.part, luts=budget.lut, dsps=budget.dsp, bram36=int(budget.bram36), uram=budget.uram, multiplier=tuple(budget.dsp_multiplier_bits)
     )
-    clock_mhz = max(platform.job_clock_tiers_mhz, default=platform.effective_job_clock_mhz())
-    return Card(part, clock_mhz * 1e6, link.h2c_bytes_per_s, link.job_tail_seconds, float(platform.memory.bandwidth_bytes_per_s or 0))
+    clock_hz = max(platform.job_clock_tiers_mhz, default=platform.effective_job_clock_mhz()) * 1e6
+    memory = min(platform.memory.bandwidth_bytes_per_s or 0, max(platform.width_tiers) / 8 * clock_hz)
+    return Card(part, clock_hz, link.h2c_bytes_per_s, link.job_tail_seconds, float(memory))
 
 
 @dataclass(frozen=True)
