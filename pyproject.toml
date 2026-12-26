@@ -47,6 +47,7 @@ develop = [
     "bump-my-version",
     "check-dist",
     "codespell",
+    "dau-build>=0.30",
     "hatchling",
     "mdformat",
     "mdformat-myst",
