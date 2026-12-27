@@ -2,7 +2,7 @@ import cvxpy as cp
 import numpy as np
 import pytest
 
-from dau_optimizer import MPC, CondensedMPC, Portfolio, Unmixing, assign
+from dau_optimizer import MPC, CondensedMPC, Huber, Lasso, Portfolio, Unmixing, assign
 from dau_optimizer.reference import TOLERANCES, reference
 
 FAMILIES = [
@@ -15,6 +15,8 @@ FAMILIES = [
     Portfolio(n=200),
     MPC(),
     CondensedMPC(),
+    Lasso(),
+    Huber(),
 ]
 
 
@@ -42,7 +44,9 @@ def test_structure_is_fixed_by_the_seed():
     assert not np.array_equal(Unmixing().dictionary, Unmixing(seed=1).dictionary)
 
 
-@pytest.mark.parametrize("family", [Unmixing(), Unmixing(sum_to_one=False), Portfolio(n=20), Portfolio(n=50), MPC(), CondensedMPC()], ids=str)
+@pytest.mark.parametrize(
+    "family", [Unmixing(), Unmixing(sum_to_one=False), Portfolio(n=20), Portfolio(n=50), MPC(), CondensedMPC(), Lasso(), Huber()], ids=str
+)
 def test_canonical_and_cvxpy_forms_agree(family):
     values = family.sample(0)
     qp = family.qp(values)
@@ -64,6 +68,7 @@ def test_parameters_are_the_per_solve_values():
     assert set(mpc.cvxpy().param_dict) == {"x0"}
     assert set(Unmixing().cvxpy().param_dict) == {"y"}
     assert set(CondensedMPC().cvxpy().param_dict) == {"x0"}
+    assert set(Lasso().cvxpy().param_dict) == set(Huber().cvxpy().param_dict) == {"b"}
 
 
 def test_unmixing_shares_the_dictionary():
@@ -77,7 +82,7 @@ def test_unmixing_shares_the_dictionary():
     assert Unmixing(sum_to_one=False).qp(Unmixing().sample(0)).A.shape == (5, 5)
 
 
-@pytest.mark.parametrize("family", [Unmixing(), Portfolio(n=50), MPC(), CondensedMPC()], ids=str)
+@pytest.mark.parametrize("family", [Unmixing(), Portfolio(n=50), MPC(), CondensedMPC(), Lasso(), Huber()], ids=str)
 def test_osqp_and_clarabel_agree(family):
     values = family.sample(1)
     x_osqp, f_osqp = reference(family, values, cp.OSQP)
@@ -114,3 +119,32 @@ def test_condensed_mpc_is_mpc_without_state_bounds():
         x_full, _ = reference(full, values)
         np.testing.assert_allclose(u, x_full[(full.horizon + 1) * full.states :], atol=1e-6)
     np.testing.assert_array_equal(condensed.qp(condensed.sample(0)).P, condensed.qp(condensed.sample(1)).P)
+
+
+@pytest.mark.parametrize("family", [Lasso(), Huber()], ids=str)
+def test_regression_shares_the_design(family):
+    first, second = family.qp(family.sample(0)), family.qp(family.sample(1))
+    for name in ("P", "q", "A"):
+        np.testing.assert_array_equal(getattr(first, name), getattr(second, name))
+    rows = family.observations
+    np.testing.assert_array_equal(first.l[rows:], second.l[rows:])
+    assert not np.array_equal(first.l[:rows], second.l[:rows])
+    assert np.linalg.eigvalsh(first.P)[0] == 0
+
+
+def test_lasso_objective_is_the_penalized_fit():
+    family = Lasso()
+    values = family.sample(0)
+    x, f = reference(family, values)
+    beta = x[: family.features]
+    assert f == pytest.approx(0.5 * np.sum((family.design @ beta - values["b"]) ** 2) + family.penalty * np.abs(beta).sum(), rel=1e-8)
+    assert 0 < np.sum(np.abs(beta) > 1e-6) < family.features
+
+
+def test_huber_objective_is_the_huber_loss():
+    family = Huber()
+    values = family.sample(0)
+    x, f = reference(family, values)
+    z = family.design @ x[: family.features] - values["b"]
+    assert f == pytest.approx(0.5 * np.where(np.abs(z) <= 1, z**2, 2 * np.abs(z) - 1).sum(), rel=1e-8)
+    assert np.any(np.abs(z) > 1) and np.any(np.abs(z) < 1)

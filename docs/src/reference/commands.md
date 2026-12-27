@@ -7,10 +7,10 @@ Markdown tables to standard output.
 
 Prints the error of the golden methods against Clarabel for `Unmixing()` with
 and without the sum-to-one row, `Portfolio(n=50)`, `Portfolio(n=200)` and
-`CondensedMPC()` (`FastGradient` and `ADMM`) and for `MPC()` (`ADMM`), at 25,
-50, 100 and 200 iterations and at 12, 16, 20 and 24 fractional bits, with a
-float64 row for each iteration count. Each row is the worst case over four
-sampled solves with 32-bit words. It takes no arguments.
+`CondensedMPC()` (`FastGradient` and `ADMM`) and for `MPC()`, `Lasso()` and
+`Huber()` (`ADMM`), at 25, 50, 100 and 200 iterations and at 12, 16, 20 and 24
+fractional bits, with a float64 row for each iteration count. Each row is the
+worst case over four sampled solves with 32-bit words. It takes no arguments.
 
 | Column            | Meaning                                                 |
 | ----------------- | ------------------------------------------------------- |
@@ -26,13 +26,13 @@ Times a batch of solves of each family, warm, on a process pool, and prints
 microseconds per solve with the worst residuals and the error against Clarabel.
 Each solver is set up once per worker, outside the timed region.
 
-| Option         | Default      | Meaning                                                                                                                          |
-| -------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `--families`   | all          | `unmixing-5`, `unmixing-20`, `nnls-20`, `portfolio-20`, `portfolio-50`, `portfolio-100`, `portfolio-200`, `mpc`, `mpc-condensed` |
-| `--solvers`    | all          | `osqp`, `osqp-codegen`, `clarabel`, `moreau`, `fast-gradient`, `fast-gradient-numba`, `admm`, `admm-numba`                       |
-| `--solves`     | 10000        | solves in the batch                                                                                                              |
-| `--iterations` | 100          | iterations of `fast-gradient` and `admm`                                                                                         |
-| `--processes`  | one per core | worker processes                                                                                                                 |
+| Option         | Default      | Meaning                                                                                                                                            |
+| -------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--families`   | all          | `unmixing-5`, `unmixing-20`, `nnls-20`, `portfolio-20`, `portfolio-50`, `portfolio-100`, `portfolio-200`, `mpc`, `mpc-condensed`, `lasso`, `huber` |
+| `--solvers`    | all          | `osqp`, `osqp-codegen`, `clarabel`, `moreau`, `fast-gradient`, `fast-gradient-numba`, `admm`, `admm-numba`                                         |
+| `--solves`     | 10000        | solves in the batch                                                                                                                                |
+| `--iterations` | 100          | iterations of `fast-gradient` and `admm`                                                                                                           |
+| `--processes`  | one per core | worker processes                                                                                                                                   |
 
 `osqp-codegen` needs a C compiler and CMake, `moreau` needs Moreau, and the
 `-numba` solvers need numba. A solver whose dependency does not import or build
