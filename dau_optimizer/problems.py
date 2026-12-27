@@ -21,7 +21,7 @@ from dataclasses import dataclass
 import cvxpy as cp
 import numpy as np
 
-__all__ = ("MPC", "QP", "Portfolio", "Unmixing", "assign")
+__all__ = ("MPC", "QP", "CondensedMPC", "Portfolio", "Unmixing", "assign")
 
 
 @dataclass(frozen=True, eq=False)
@@ -273,3 +273,74 @@ class Unmixing:
 
     def solution(self, problem: cp.Problem) -> np.ndarray:
         return np.asarray(problem.var_dict["a"].value)
+
+
+@dataclass(frozen=True)
+class CondensedMPC:
+    """Linear MPC with input bounds only, condensed to the inputs.
+
+    The problem of :class:`MPC` without the state bounds: ``minimize 1/2
+    sum_t (x_t'Qx_t + u_t'Ru_t) + 1/2 x_N'Q_N x_N`` subject to
+    ``x_{t+1} = Ax_t + Bu_t``, ``x_0`` equal to the measured state and
+    ``|u_t| <= max_input``, with the dynamics and weights of an :class:`MPC`
+    of the same fields. Substituting ``x_t = A^t x_0 + sum_{j<t} A^{t-1-j} B
+    u_j`` removes the states, so the problem is a QP in
+    ``(u_0, ..., u_{N-1})`` alone over a box, which :class:`FastGradient`
+    takes. ``P = S'Q~S + R~`` is fixed by the structure, with ``S`` the map
+    from inputs to the predicted states ``x_1 .. x_N`` and ``Q~``, ``R~`` the
+    block-diagonal weights; per solve only ``q = S'Q~T x_0`` changes, with
+    ``T`` the map from ``x_0`` to the same states. The terms in ``x_0``
+    alone are kept in neither form.
+    """
+
+    states: int = 4
+    inputs: int = 2
+    horizon: int = 10
+    spectral_radius: float = 1.02
+    input_weight: float = 0.1
+    max_input: float = 1.0
+    initial_state_scale: float = 2.0
+    seed: int = 0
+
+    @property
+    def prediction(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """``S``, ``T`` and the state weights ``Q~``."""
+        nx, nu, N = self.states, self.inputs, self.horizon
+        mpc = MPC(states=nx, inputs=nu, spectral_radius=self.spectral_radius, input_weight=self.input_weight, seed=self.seed)
+        a, b = mpc.dynamics
+        q, _, q_terminal = mpc.weights
+        powers = [np.linalg.matrix_power(a, t) for t in range(N + 1)]
+        s = np.zeros((N * nx, N * nu))
+        for t in range(1, N + 1):
+            for j in range(t):
+                s[(t - 1) * nx : t * nx, j * nu : (j + 1) * nu] = powers[t - 1 - j] @ b
+        weights = np.kron(np.eye(N), q)
+        weights[-nx:, -nx:] = q_terminal
+        return s, np.vstack(powers[1:]), weights
+
+    @property
+    def hessian(self) -> np.ndarray:
+        s, _, weights = self.prediction
+        return s.T @ weights @ s + self.input_weight * np.eye(self.horizon * self.inputs)
+
+    def sample(self, seed: int) -> dict[str, np.ndarray]:
+        """The measured initial state for one solve."""
+        rng = np.random.default_rng((self.seed, seed))
+        return {"x0": self.initial_state_scale * rng.uniform(-1.0, 1.0, self.states)}
+
+    def qp(self, values: dict[str, np.ndarray]) -> QP:
+        s, t, weights = self.prediction
+        n = self.horizon * self.inputs
+        bound = np.full(n, self.max_input)
+        return QP(self.hessian, s.T @ weights @ t @ values["x0"], np.eye(n), -bound, bound)
+
+    def cvxpy(self) -> cp.Problem:
+        s, t, weights = self.prediction
+        u = cp.Variable((self.inputs, self.horizon), name="u")
+        x0 = cp.Parameter(self.states, name="x0")
+        inputs = cp.vec(u, order="F")
+        objective = 0.5 * cp.quad_form(inputs, cp.psd_wrap(self.hessian)) + (s.T @ weights @ t @ x0) @ inputs
+        return cp.Problem(cp.Minimize(objective), [u >= -self.max_input, u <= self.max_input])
+
+    def solution(self, problem: cp.Problem) -> np.ndarray:
+        return np.asarray(problem.var_dict["u"].value).ravel(order="F")

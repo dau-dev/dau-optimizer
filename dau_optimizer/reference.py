@@ -9,7 +9,7 @@ from __future__ import annotations
 import cvxpy as cp
 import numpy as np
 
-from .problems import MPC, Portfolio, Unmixing, assign
+from .problems import MPC, CondensedMPC, Portfolio, Unmixing, assign
 
 __all__ = ("TOLERANCES", "reference")
 
@@ -20,7 +20,9 @@ TOLERANCES: dict[str, dict] = {
 }
 
 
-def reference(family: Portfolio | MPC | Unmixing, values: dict[str, np.ndarray], solver: str = cp.CLARABEL) -> tuple[np.ndarray, float]:
+def reference(
+    family: Portfolio | MPC | CondensedMPC | Unmixing, values: dict[str, np.ndarray], solver: str = cp.CLARABEL
+) -> tuple[np.ndarray, float]:
     """Solve one instance with ``solver`` at :data:`TOLERANCES`; return the
     canonical decision vector and the objective value."""
     problem = family.cvxpy()
