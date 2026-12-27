@@ -244,10 +244,10 @@ Markdown tables to standard output.</p>
 <h2><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.envelope</span></code><a class="headerlink" href="#python-m-dau-optimizer-envelope" title="Link to this heading">¶</a></h2>
 <p>Prints the error of the golden methods against Clarabel for <code class="docutils literal notranslate"><span class="pre">Unmixing()</span></code> with
 and without the sum-to-one row, <code class="docutils literal notranslate"><span class="pre">Portfolio(n=50)</span></code>, <code class="docutils literal notranslate"><span class="pre">Portfolio(n=200)</span></code> and
-<code class="docutils literal notranslate"><span class="pre">CondensedMPC()</span></code> (<code class="docutils literal notranslate"><span class="pre">FastGradient</span></code> and <code class="docutils literal notranslate"><span class="pre">ADMM</span></code>) and for <code class="docutils literal notranslate"><span class="pre">MPC()</span></code> (<code class="docutils literal notranslate"><span class="pre">ADMM</span></code>), at 25,
-50, 100 and 200 iterations and at 12, 16, 20 and 24 fractional bits, with a
-float64 row for each iteration count. Each row is the worst case over four
-sampled solves with 32-bit words. It takes no arguments.</p>
+<code class="docutils literal notranslate"><span class="pre">CondensedMPC()</span></code> (<code class="docutils literal notranslate"><span class="pre">FastGradient</span></code> and <code class="docutils literal notranslate"><span class="pre">ADMM</span></code>) and for <code class="docutils literal notranslate"><span class="pre">MPC()</span></code>, <code class="docutils literal notranslate"><span class="pre">Lasso()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Huber()</span></code> (<code class="docutils literal notranslate"><span class="pre">ADMM</span></code>), at 25, 50, 100 and 200 iterations and at 12, 16, 20 and 24
+fractional bits, with a float64 row for each iteration count. Each row is the
+worst case over four sampled solves with 32-bit words. It takes no arguments.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Column</p></th>
@@ -288,7 +288,7 @@ Each solver is set up once per worker, outside the timed region.</p>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--families</span></code></p></td>
 <td><p>all</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">unmixing-5</span></code>, <code class="docutils literal notranslate"><span class="pre">unmixing-20</span></code>, <code class="docutils literal notranslate"><span class="pre">nnls-20</span></code>, <code class="docutils literal notranslate"><span class="pre">portfolio-20</span></code>, <code class="docutils literal notranslate"><span class="pre">portfolio-50</span></code>, <code class="docutils literal notranslate"><span class="pre">portfolio-100</span></code>, <code class="docutils literal notranslate"><span class="pre">portfolio-200</span></code>, <code class="docutils literal notranslate"><span class="pre">mpc</span></code>, <code class="docutils literal notranslate"><span class="pre">mpc-condensed</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">unmixing-5</span></code>, <code class="docutils literal notranslate"><span class="pre">unmixing-20</span></code>, <code class="docutils literal notranslate"><span class="pre">nnls-20</span></code>, <code class="docutils literal notranslate"><span class="pre">portfolio-20</span></code>, <code class="docutils literal notranslate"><span class="pre">portfolio-50</span></code>, <code class="docutils literal notranslate"><span class="pre">portfolio-100</span></code>, <code class="docutils literal notranslate"><span class="pre">portfolio-200</span></code>, <code class="docutils literal notranslate"><span class="pre">mpc</span></code>, <code class="docutils literal notranslate"><span class="pre">mpc-condensed</span></code>, <code class="docutils literal notranslate"><span class="pre">lasso</span></code>, <code class="docutils literal notranslate"><span class="pre">huber</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--solvers</span></code></p></td>
 <td><p>all</p></td>

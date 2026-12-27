@@ -27,6 +27,9 @@ Functions
    test_problems.test_moreau_agrees_with_clarabel
    test_problems.test_assign_sets_parameters
    test_problems.test_condensed_mpc_is_mpc_without_state_bounds
+   test_problems.test_regression_shares_the_design
+   test_problems.test_lasso_objective_is_the_penalized_fit
+   test_problems.test_huber_objective_is_the_huber_loss
 
 
 Module Contents
@@ -53,4 +56,10 @@ Module Contents
 .. py:function:: test_assign_sets_parameters()
 
 .. py:function:: test_condensed_mpc_is_mpc_without_state_bounds()
+
+.. py:function:: test_regression_shares_the_design(family)
+
+.. py:function:: test_lasso_objective_is_the_penalized_fit()
+
+.. py:function:: test_huber_objective_is_the_huber_loss()
 

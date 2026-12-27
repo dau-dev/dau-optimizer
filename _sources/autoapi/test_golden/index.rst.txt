@@ -27,7 +27,7 @@ Module Contents
 
 .. py:function:: test_golden_is_bit_reproducible(method, family)
 
-.. py:function:: test_fast_gradient_needs_box_and_budget()
+.. py:function:: test_fast_gradient_needs_box_and_budget(family)
 
 .. py:function:: test_golden_meets_the_envelope(method, family)
 

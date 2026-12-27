@@ -32,6 +32,8 @@ Classes
    dau_optimizer.problems.MPC
    dau_optimizer.problems.Unmixing
    dau_optimizer.problems.CondensedMPC
+   dau_optimizer.problems.Lasso
+   dau_optimizer.problems.Huber
 
 
 Functions
@@ -422,6 +424,150 @@ Module Contents
    .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
 
       The measured initial state for one solve.
+
+
+
+   .. py:method:: qp(values: dict[str, numpy.ndarray]) -> QP
+
+
+   .. py:method:: cvxpy() -> cvxpy.Problem
+
+
+   .. py:method:: solution(problem: cvxpy.Problem) -> numpy.ndarray
+
+
+.. py:class:: Lasso
+
+   Lasso regression of one response on a shared design, in the QP form of
+   the OSQP benchmarks.
+
+   ``minimize 1/2 ||X beta - b||^2 + penalty ||beta||_1``, with the residual
+   ``r = X beta - b`` and a bound ``t >= |beta|`` as variables:
+   ``minimize 1/2 r'r + penalty 1't`` subject to ``X beta - r = b``,
+   ``beta - t <= 0`` and ``beta + t >= 0``. The canonical variable is
+   ``(beta, r, t)``. The design ``X``, ``observations`` by ``features`` and
+   standard normal, comes from ``seed`` and is shared by every solve. Per
+   solve the response ``b = X beta_true + noise`` changes, with ``beta_true``
+   standard normal on about half of the features and zero on the rest, so
+   only ``l`` and ``u`` of the first ``observations`` rows change. ``P`` is
+   singular, so :class:`ADMM` runs the family and :class:`FastGradient` does
+   not. Non-negative least squares on a shared matrix is :class:`Unmixing`
+   with ``sum_to_one=False``.
+
+
+   .. py:attribute:: features
+      :type:  int
+      :value: 10
+
+
+
+   .. py:attribute:: observations
+      :type:  int
+      :value: 50
+
+
+
+   .. py:attribute:: penalty
+      :type:  float
+      :value: 10.0
+
+
+
+   .. py:attribute:: noise
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:property:: design
+      :type: numpy.ndarray
+
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      The response of one regression.
+
+
+
+   .. py:method:: qp(values: dict[str, numpy.ndarray]) -> QP
+
+
+   .. py:method:: cvxpy() -> cvxpy.Problem
+
+
+   .. py:method:: solution(problem: cvxpy.Problem) -> numpy.ndarray
+
+
+.. py:class:: Huber
+
+   Huber regression of one response on a shared design, in the QP form of
+   the OSQP benchmarks.
+
+   ``minimize 1/2 sum_i huber((X beta - b)_i)``, with ``huber(z) = z^2`` for
+   ``|z| <= 1`` and ``2|z| - 1`` beyond, written with the residual split as
+   ``X beta - b = u + r - s``: ``minimize 1/2 u'u + 1'(r + s)`` subject to
+   ``X beta - u - r + s = b``, ``r >= 0`` and ``s >= 0``. The canonical
+   variable is ``(beta, u, r, s)``. The design ``X``, ``observations`` by
+   ``features`` and standard normal, comes from ``seed`` and is shared by
+   every solve. Per solve the response ``b = X beta_true + noise`` changes,
+   with ``beta_true`` standard normal, Gaussian noise of standard deviation
+   ``noise`` and, on a fraction ``outliers`` of the observations, uniform
+   noise up to ``outlier_scale`` instead. Only ``l`` and ``u`` of the first
+   ``observations`` rows change. ``P`` is singular, so :class:`ADMM` runs
+   the family and :class:`FastGradient` does not.
+
+
+   .. py:attribute:: features
+      :type:  int
+      :value: 10
+
+
+
+   .. py:attribute:: observations
+      :type:  int
+      :value: 50
+
+
+
+   .. py:attribute:: noise
+      :type:  float
+      :value: 0.5
+
+
+
+   .. py:attribute:: outliers
+      :type:  float
+      :value: 0.05
+
+
+
+   .. py:attribute:: outlier_scale
+      :type:  float
+      :value: 10.0
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:property:: design
+      :type: numpy.ndarray
+
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      The response of one regression.
 
 
 

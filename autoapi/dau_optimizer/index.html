@@ -506,6 +506,75 @@
     <a href="#dau_optimizer.CondensedMPC.solution">CondensedMPC.solution()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Huber">Huber</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.features">Huber.features</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.observations">Huber.observations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.noise">Huber.noise</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.outliers">Huber.outliers</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.outlier_scale">Huber.outlier_scale</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.seed">Huber.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.design">Huber.design</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.sample">Huber.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.qp">Huber.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.cvxpy">Huber.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.solution">Huber.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Lasso">Lasso</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.features">Lasso.features</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.observations">Lasso.observations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.penalty">Lasso.penalty</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.noise">Lasso.noise</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.seed">Lasso.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.design">Lasso.design</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.sample">Lasso.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.qp">Lasso.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.cvxpy">Lasso.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.solution">Lasso.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.Portfolio">Portfolio</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -681,6 +750,12 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.CondensedMPC" title="dau_optimizer.CondensedMPC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CondensedMPC</span></code></a></p></td>
 <td><p>Linear MPC with input bounds only, condensed to the inputs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.Huber" title="dau_optimizer.Huber"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Huber</span></code></a></p></td>
+<td><p>Huber regression of one response on a shared design, in the QP form of</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.Lasso" title="dau_optimizer.Lasso"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Lasso</span></code></a></p></td>
+<td><p>Lasso regression of one response on a shared design, in the QP form of</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.Portfolio" title="dau_optimizer.Portfolio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Portfolio</span></code></a></p></td>
 <td><p>Long-only mean-variance portfolio with a factor-model covariance.</p></td>
@@ -1261,6 +1336,151 @@ alone are kept in neither form.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.Huber">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">Huber</span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Huber"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Huber" title="Link to this definition">¶</a></dt>
+<dd><p>Huber regression of one response on a shared design, in the QP form of
+the OSQP benchmarks.</p>
+<p><code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">sum_i</span> <span class="pre">huber((X</span> <span class="pre">beta</span> <span class="pre">-</span> <span class="pre">b)_i)</span></code>, with <code class="docutils literal notranslate"><span class="pre">huber(z)</span> <span class="pre">=</span> <span class="pre">z^2</span></code> for
+<code class="docutils literal notranslate"><span class="pre">|z|</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">2|z|</span> <span class="pre">-</span> <span class="pre">1</span></code> beyond, written with the residual split as
+<code class="docutils literal notranslate"><span class="pre">X</span> <span class="pre">beta</span> <span class="pre">-</span> <span class="pre">b</span> <span class="pre">=</span> <span class="pre">u</span> <span class="pre">+</span> <span class="pre">r</span> <span class="pre">-</span> <span class="pre">s</span></code>: <code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">u'u</span> <span class="pre">+</span> <span class="pre">1'(r</span> <span class="pre">+</span> <span class="pre">s)</span></code> subject to
+<code class="docutils literal notranslate"><span class="pre">X</span> <span class="pre">beta</span> <span class="pre">-</span> <span class="pre">u</span> <span class="pre">-</span> <span class="pre">r</span> <span class="pre">+</span> <span class="pre">s</span> <span class="pre">=</span> <span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">s</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>. The canonical
+variable is <code class="docutils literal notranslate"><span class="pre">(beta,</span> <span class="pre">u,</span> <span class="pre">r,</span> <span class="pre">s)</span></code>. The design <code class="docutils literal notranslate"><span class="pre">X</span></code>, <code class="docutils literal notranslate"><span class="pre">observations</span></code> by
+<code class="docutils literal notranslate"><span class="pre">features</span></code> and standard normal, comes from <code class="docutils literal notranslate"><span class="pre">seed</span></code> and is shared by
+every solve. Per solve the response <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">X</span> <span class="pre">beta_true</span> <span class="pre">+</span> <span class="pre">noise</span></code> changes,
+with <code class="docutils literal notranslate"><span class="pre">beta_true</span></code> standard normal, Gaussian noise of standard deviation
+<code class="docutils literal notranslate"><span class="pre">noise</span></code> and, on a fraction <code class="docutils literal notranslate"><span class="pre">outliers</span></code> of the observations, uniform
+noise up to <code class="docutils literal notranslate"><span class="pre">outlier_scale</span></code> instead. Only <code class="docutils literal notranslate"><span class="pre">l</span></code> and <code class="docutils literal notranslate"><span class="pre">u</span></code> of the first
+<code class="docutils literal notranslate"><span class="pre">observations</span></code> rows change. <code class="docutils literal notranslate"><span class="pre">P</span></code> is singular, so <a class="reference internal" href="#dau_optimizer.ADMM" title="dau_optimizer.ADMM"><code class="xref py py-class docutils literal notranslate"><span class="pre">ADMM</span></code></a> runs
+the family and <a class="reference internal" href="#dau_optimizer.FastGradient" title="dau_optimizer.FastGradient"><code class="xref py py-class docutils literal notranslate"><span class="pre">FastGradient</span></code></a> does not.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.features">
+<span class="sig-name descname"><span class="pre">features</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></em><a class="headerlink" href="#dau_optimizer.Huber.features" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.observations">
+<span class="sig-name descname"><span class="pre">observations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">50</span></em><a class="headerlink" href="#dau_optimizer.Huber.observations" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.noise">
+<span class="sig-name descname"><span class="pre">noise</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></em><a class="headerlink" href="#dau_optimizer.Huber.noise" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.outliers">
+<span class="sig-name descname"><span class="pre">outliers</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.05</span></em><a class="headerlink" href="#dau_optimizer.Huber.outliers" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.outlier_scale">
+<span class="sig-name descname"><span class="pre">outlier_scale</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></em><a class="headerlink" href="#dau_optimizer.Huber.outlier_scale" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.seed">
+<span class="sig-name descname"><span class="pre">seed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.Huber.seed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.design">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">design</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.Huber.design" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Huber.sample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Huber.sample" title="Link to this definition">¶</a></dt>
+<dd><p>The response of one regression.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.qp">
+<span class="sig-name descname"><span class="pre">qp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.QP" title="dau_optimizer.QP"><span class="pre">QP</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Huber.qp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Huber.qp" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.cvxpy">
+<span class="sig-name descname"><span class="pre">cvxpy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">cvxpy.Problem</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Huber.cvxpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Huber.cvxpy" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Huber.solution">
+<span class="sig-name descname"><span class="pre">solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">cvxpy.Problem</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Huber.solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Huber.solution" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">Lasso</span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Lasso"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Lasso" title="Link to this definition">¶</a></dt>
+<dd><p>Lasso regression of one response on a shared design, in the QP form of
+the OSQP benchmarks.</p>
+<p><code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">||X</span> <span class="pre">beta</span> <span class="pre">-</span> <span class="pre">b||^2</span> <span class="pre">+</span> <span class="pre">penalty</span> <span class="pre">||beta||_1</span></code>, with the residual
+<code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">=</span> <span class="pre">X</span> <span class="pre">beta</span> <span class="pre">-</span> <span class="pre">b</span></code> and a bound <code class="docutils literal notranslate"><span class="pre">t</span> <span class="pre">&gt;=</span> <span class="pre">|beta|</span></code> as variables:
+<code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">r'r</span> <span class="pre">+</span> <span class="pre">penalty</span> <span class="pre">1't</span></code> subject to <code class="docutils literal notranslate"><span class="pre">X</span> <span class="pre">beta</span> <span class="pre">-</span> <span class="pre">r</span> <span class="pre">=</span> <span class="pre">b</span></code>,
+<code class="docutils literal notranslate"><span class="pre">beta</span> <span class="pre">-</span> <span class="pre">t</span> <span class="pre">&lt;=</span> <span class="pre">0</span></code> and <code class="docutils literal notranslate"><span class="pre">beta</span> <span class="pre">+</span> <span class="pre">t</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>. The canonical variable is
+<code class="docutils literal notranslate"><span class="pre">(beta,</span> <span class="pre">r,</span> <span class="pre">t)</span></code>. The design <code class="docutils literal notranslate"><span class="pre">X</span></code>, <code class="docutils literal notranslate"><span class="pre">observations</span></code> by <code class="docutils literal notranslate"><span class="pre">features</span></code> and
+standard normal, comes from <code class="docutils literal notranslate"><span class="pre">seed</span></code> and is shared by every solve. Per
+solve the response <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">X</span> <span class="pre">beta_true</span> <span class="pre">+</span> <span class="pre">noise</span></code> changes, with <code class="docutils literal notranslate"><span class="pre">beta_true</span></code>
+standard normal on about half of the features and zero on the rest, so
+only <code class="docutils literal notranslate"><span class="pre">l</span></code> and <code class="docutils literal notranslate"><span class="pre">u</span></code> of the first <code class="docutils literal notranslate"><span class="pre">observations</span></code> rows change. <code class="docutils literal notranslate"><span class="pre">P</span></code> is
+singular, so <a class="reference internal" href="#dau_optimizer.ADMM" title="dau_optimizer.ADMM"><code class="xref py py-class docutils literal notranslate"><span class="pre">ADMM</span></code></a> runs the family and <a class="reference internal" href="#dau_optimizer.FastGradient" title="dau_optimizer.FastGradient"><code class="xref py py-class docutils literal notranslate"><span class="pre">FastGradient</span></code></a> does
+not. Non-negative least squares on a shared matrix is <a class="reference internal" href="#dau_optimizer.Unmixing" title="dau_optimizer.Unmixing"><code class="xref py py-class docutils literal notranslate"><span class="pre">Unmixing</span></code></a>
+with <code class="docutils literal notranslate"><span class="pre">sum_to_one=False</span></code>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.features">
+<span class="sig-name descname"><span class="pre">features</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></em><a class="headerlink" href="#dau_optimizer.Lasso.features" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.observations">
+<span class="sig-name descname"><span class="pre">observations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">50</span></em><a class="headerlink" href="#dau_optimizer.Lasso.observations" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.penalty">
+<span class="sig-name descname"><span class="pre">penalty</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></em><a class="headerlink" href="#dau_optimizer.Lasso.penalty" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.noise">
+<span class="sig-name descname"><span class="pre">noise</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#dau_optimizer.Lasso.noise" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.seed">
+<span class="sig-name descname"><span class="pre">seed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.Lasso.seed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.design">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">design</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.Lasso.design" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Lasso.sample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Lasso.sample" title="Link to this definition">¶</a></dt>
+<dd><p>The response of one regression.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.qp">
+<span class="sig-name descname"><span class="pre">qp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.QP" title="dau_optimizer.QP"><span class="pre">QP</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Lasso.qp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Lasso.qp" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.cvxpy">
+<span class="sig-name descname"><span class="pre">cvxpy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">cvxpy.Problem</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Lasso.cvxpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Lasso.cvxpy" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Lasso.solution">
+<span class="sig-name descname"><span class="pre">solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">cvxpy.Problem</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Lasso.solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Lasso.solution" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="dau_optimizer.Portfolio">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">Portfolio</span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Portfolio"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Portfolio" title="Link to this definition">¶</a></dt>
 <dd><p>Long-only mean-variance portfolio with a factor-model covariance.</p>
@@ -1817,6 +2037,75 @@ will reduce <cite>problem</cite> and return an equivalent one.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.CondensedMPC.solution">CondensedMPC.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Huber">Huber</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.features">Huber.features</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.observations">Huber.observations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.noise">Huber.noise</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.outliers">Huber.outliers</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.outlier_scale">Huber.outlier_scale</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.seed">Huber.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.design">Huber.design</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.sample">Huber.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.qp">Huber.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.cvxpy">Huber.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Huber.solution">Huber.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Lasso">Lasso</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.features">Lasso.features</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.observations">Lasso.observations</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.penalty">Lasso.penalty</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.noise">Lasso.noise</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.seed">Lasso.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.design">Lasso.design</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.sample">Lasso.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.qp">Lasso.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.cvxpy">Lasso.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Lasso.solution">Lasso.solution()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.Portfolio">Portfolio</a>
