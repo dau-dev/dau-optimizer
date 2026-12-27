@@ -3,7 +3,7 @@ import importlib.util
 import numpy as np
 import pytest
 
-from dau_optimizer import ADMM, MPC, FastGradient, Portfolio
+from dau_optimizer import ADMM, MPC, FastGradient, Portfolio, Unmixing
 from dau_optimizer.bench import (
     BatchedADMM,
     BatchedFastGradient,
@@ -40,13 +40,14 @@ def test_batch_holds_the_per_solve_vectors():
 @pytest.mark.parametrize(
     "solver, golden, family",
     [
+        (BatchedFastGradient, FastGradient(iterations=50), Unmixing(sum_to_one=False)),
         (BatchedFastGradient, FastGradient(iterations=50), Portfolio(n=20)),
         (BatchedADMM, ADMM(iterations=50), Portfolio(n=20)),
         (BatchedADMM, ADMM(iterations=50), MPC()),
         pytest.param(NumbaFastGradient, FastGradient(iterations=50), Portfolio(n=20), marks=pytest.mark.skipif(not HAS_NUMBA, reason="no numba")),
         pytest.param(NumbaADMM, ADMM(iterations=50), MPC(), marks=pytest.mark.skipif(not HAS_NUMBA, reason="no numba")),
     ],
-    ids=["fgm", "admm-portfolio", "admm-mpc", "fgm-numba", "admm-numba"],
+    ids=["fgm-nnls", "fgm", "admm-portfolio", "admm-mpc", "fgm-numba", "admm-numba"],
 )
 def test_host_forms_run_the_golden_iteration(solver, golden, family):
     work = batch(family, 4)
@@ -100,5 +101,8 @@ def test_bench_skips_a_method_that_does_not_apply(capsys):
 
 
 def test_command_line(capsys):
-    main(["--families", "mpc", "--solvers", "admm", "--solves", "4", "--processes", "1", "--iterations", "20"])
-    assert "| mpc 4x2 N=10 | admm | 4 | 1 |" in capsys.readouterr().out
+    main(["--families", "mpc", "unmixing-5", "nnls-20", "--solvers", "admm", "--solves", "4", "--processes", "1", "--iterations", "20"])
+    out = capsys.readouterr().out
+    assert "| mpc 4x2 N=10 | admm | 4 | 1 |" in out
+    assert "| unmixing 5x128 | admm | 4 | 1 |" in out
+    assert "| nnls 20x128 | admm | 4 | 1 |" in out

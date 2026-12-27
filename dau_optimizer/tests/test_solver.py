@@ -3,11 +3,11 @@ import numpy as np
 import pytest
 from cvxpy.error import SolverError
 
-from dau_optimizer import DAU, MPC, Portfolio, assign
+from dau_optimizer import DAU, MPC, Portfolio, Unmixing, assign
 from dau_optimizer.reference import reference
 
 
-@pytest.mark.parametrize("family", [Portfolio(n=20), MPC()], ids=str)
+@pytest.mark.parametrize("family", [Unmixing(), Unmixing(sum_to_one=False), Portfolio(n=20), MPC()], ids=str)
 def test_cvxpy_round_trip(family):
     values = family.sample(0)
     problem = family.cvxpy()
