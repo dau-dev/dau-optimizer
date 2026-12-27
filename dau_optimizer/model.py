@@ -565,7 +565,7 @@ def main(argv: list[str] | None = None) -> None:
         qp = family.qp(family.sample(0))
         goldens = (
             [FastGradient(iterations=args.iterations), ADMM(iterations=args.iterations)]
-            if name.startswith("portfolio")
+            if name.startswith(("unmixing", "nnls", "portfolio"))
             else [ADMM(iterations=args.iterations)]
         )
         for golden in goldens:

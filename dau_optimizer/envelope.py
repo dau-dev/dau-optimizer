@@ -1,6 +1,6 @@
 """Error of the golden methods against a reference, by iterations and fractional bits.
 
-``python -m dau_optimizer.envelope`` prints the table for both families.
+``python -m dau_optimizer.envelope`` prints the table for each family.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .golden import ADMM, FastGradient
-from .problems import MPC, Portfolio
+from .problems import MPC, Portfolio, Unmixing
 from .reference import reference
 
 __all__ = ("EnvelopeRow", "error_envelope", "format_envelope")
@@ -36,7 +36,7 @@ class EnvelopeRow:
 
 
 def error_envelope(
-    family: Portfolio | MPC,
+    family: Portfolio | MPC | Unmixing,
     method: type[ADMM | FastGradient],
     iterations: tuple[int, ...],
     fractional_bits: tuple[int, ...],
@@ -83,7 +83,14 @@ def format_envelope(rows: list[EnvelopeRow]) -> str:
 
 if __name__ == "__main__":
     iterations, bits = (25, 50, 100, 200), (12, 16, 20, 24)
-    for family, methods in ((Portfolio(n=50), (FastGradient, ADMM)), (Portfolio(n=200), (FastGradient, ADMM)), (MPC(), (ADMM,))):
+    families = (
+        (Unmixing(), (FastGradient, ADMM)),
+        (Unmixing(sum_to_one=False), (FastGradient, ADMM)),
+        (Portfolio(n=50), (FastGradient, ADMM)),
+        (Portfolio(n=200), (FastGradient, ADMM)),
+        (MPC(), (ADMM,)),
+    )
+    for family, methods in families:
         for method in methods:
             print(f"\n{family}\n")
             print(format_envelope(error_envelope(family, method, iterations, bits)))

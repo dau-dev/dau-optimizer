@@ -121,6 +121,7 @@ def test_command_line(capsys):
     assert out.startswith("platforms/example/probe (xc7k325tffg676-2), 125 MHz, 2 GB/s, 0.5 ms per job")
     assert "| portfolio-20 | fast-gradient | 32 |" in out and "| STOP |" in out
     assert "| portfolio-50 | fast-gradient | 32 |" in out
+    assert "| unmixing-5 | fast-gradient | 32 |" in out and "| nnls-20 | fast-gradient | 32 |" in out
 
 
 def test_dsps_per_product_uses_the_wide_port():

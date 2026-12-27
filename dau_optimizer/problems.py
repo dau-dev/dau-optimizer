@@ -21,7 +21,7 @@ from dataclasses import dataclass
 import cvxpy as cp
 import numpy as np
 
-__all__ = ("MPC", "QP", "Portfolio", "assign")
+__all__ = ("MPC", "QP", "Portfolio", "Unmixing", "assign")
 
 
 @dataclass(frozen=True, eq=False)
@@ -205,3 +205,71 @@ class MPC:
     def solution(self, problem: cp.Problem) -> np.ndarray:
         x, u = problem.var_dict["x"].value, problem.var_dict["u"].value
         return np.concatenate([np.asarray(x).ravel(order="F"), np.asarray(u).ravel(order="F")])
+
+
+@dataclass(frozen=True)
+class Unmixing:
+    """Linear spectral unmixing of one pixel against a shared dictionary.
+
+    ``minimize 1/2 ||E a - y||^2`` over the abundances ``a``, subject to
+    ``a >= 0`` and, when ``sum_to_one`` is set, ``sum(a) == 1`` (fully
+    constrained least squares; otherwise non-negative least squares). ``E``
+    holds one endmember spectrum per column, ``bands`` reflectances each,
+    drawn from ``seed``: a sloped baseline times ``features`` Gaussian
+    absorption bands. The pixel spectrum ``y`` changes per solve: abundances
+    from a Dirichlet distribution with concentration ``concentration`` (below
+    one, most pixels mix few endmembers), mixed through ``E``, plus Gaussian
+    noise of standard deviation ``noise``.
+
+    ``P = E'E`` is fixed by the structure and only ``q = -E'y`` changes per
+    solve. With the budget the box is ``0 <= a <= 1``: the upper bound
+    follows from the other constraints and is written so that the box is
+    finite, which the fast gradient method's budget projection needs. Without
+    the budget the box has no upper bound. The constant ``1/2 ||y||^2`` is
+    kept in neither form.
+    """
+
+    endmembers: int = 5
+    bands: int = 128
+    sum_to_one: bool = True
+    features: int = 6
+    concentration: float = 0.5
+    noise: float = 0.01
+    seed: int = 0
+
+    @property
+    def dictionary(self) -> np.ndarray:
+        rng = np.random.default_rng(self.seed)
+        wavelength = np.linspace(0.0, 1.0, self.bands)
+        spectra = rng.uniform(0.2, 0.6, (self.endmembers, 1)) + rng.uniform(-0.2, 0.2, (self.endmembers, 1)) * wavelength
+        for _ in range(self.features):
+            center = rng.uniform(0.0, 1.0, (self.endmembers, 1))
+            width = rng.uniform(0.01, 0.05, (self.endmembers, 1))
+            depth = rng.uniform(0.2, 0.8, (self.endmembers, 1))
+            spectra = spectra * (1.0 - depth * np.exp(-((wavelength - center) ** 2) / (2.0 * width**2)))
+        return spectra.T
+
+    def sample(self, seed: int) -> dict[str, np.ndarray]:
+        """The spectrum of one pixel."""
+        rng = np.random.default_rng((self.seed, seed))
+        abundances = rng.dirichlet(np.full(self.endmembers, self.concentration))
+        return {"y": self.dictionary @ abundances + self.noise * rng.standard_normal(self.bands)}
+
+    def qp(self, values: dict[str, np.ndarray]) -> QP:
+        n = self.endmembers
+        e = self.dictionary
+        if self.sum_to_one:
+            A = np.vstack([np.ones((1, n)), np.eye(n)])
+            return QP(e.T @ e, -e.T @ values["y"], A, np.concatenate([[1.0], np.zeros(n)]), np.ones(n + 1))
+        return QP(e.T @ e, -e.T @ values["y"], np.eye(n), np.zeros(n), np.full(n, np.inf))
+
+    def cvxpy(self) -> cp.Problem:
+        e = self.dictionary
+        a = cp.Variable(self.endmembers, name="a")
+        y = cp.Parameter(self.bands, name="y")
+        objective = 0.5 * cp.quad_form(a, cp.psd_wrap(e.T @ e)) - (e.T @ y) @ a
+        constraints = [cp.sum(a) == 1, a >= 0, a <= 1] if self.sum_to_one else [a >= 0]
+        return cp.Problem(cp.Minimize(objective), constraints)
+
+    def solution(self, problem: cp.Problem) -> np.ndarray:
+        return np.asarray(problem.var_dict["a"].value)

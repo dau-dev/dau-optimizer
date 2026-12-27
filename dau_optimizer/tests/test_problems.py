@@ -2,10 +2,19 @@ import cvxpy as cp
 import numpy as np
 import pytest
 
-from dau_optimizer import MPC, Portfolio, assign
-from dau_optimizer.reference import reference
+from dau_optimizer import MPC, Portfolio, Unmixing, assign
+from dau_optimizer.reference import TOLERANCES, reference
 
-FAMILIES = [Portfolio(n=20), Portfolio(n=50), Portfolio(n=100), Portfolio(n=200), MPC()]
+FAMILIES = [
+    Unmixing(),
+    Unmixing(sum_to_one=False),
+    Unmixing(endmembers=30, bands=200),
+    Portfolio(n=20),
+    Portfolio(n=50),
+    Portfolio(n=100),
+    Portfolio(n=200),
+    MPC(),
+]
 
 
 def _moreau_runs() -> bool:
@@ -29,16 +38,17 @@ def test_structure_is_fixed_by_the_seed():
     np.testing.assert_array_equal(Portfolio(n=20).qp(Portfolio(n=20).sample(0)).P, Portfolio(n=20).qp(Portfolio(n=20).sample(1)).P)
     assert not np.array_equal(Portfolio(n=20).covariance, Portfolio(n=20, seed=1).covariance)
     assert not np.array_equal(MPC().dynamics[0], MPC(seed=1).dynamics[0])
+    assert not np.array_equal(Unmixing().dictionary, Unmixing(seed=1).dictionary)
 
 
-@pytest.mark.parametrize("family", [Portfolio(n=20), Portfolio(n=50), MPC()], ids=str)
+@pytest.mark.parametrize("family", [Unmixing(), Unmixing(sum_to_one=False), Portfolio(n=20), Portfolio(n=50), MPC()], ids=str)
 def test_canonical_and_cvxpy_forms_agree(family):
     values = family.sample(0)
     qp = family.qp(values)
     x_star, f_star = reference(family, values)
     x = cp.Variable(qp.P.shape[0])
     canonical = cp.Problem(cp.Minimize(0.5 * cp.quad_form(x, cp.psd_wrap(qp.P)) + qp.q @ x), [qp.A @ x >= qp.l, qp.A @ x <= qp.u])
-    canonical.solve(solver=cp.CLARABEL)
+    canonical.solve(solver=cp.CLARABEL, **TOLERANCES[cp.CLARABEL])
     np.testing.assert_allclose(np.asarray(x.value), x_star, atol=1e-6)
     assert qp.objective(x_star) == pytest.approx(f_star, rel=1e-8, abs=1e-10)
     assert qp.primal_residual(x_star) < 1e-8
@@ -51,9 +61,21 @@ def test_parameters_are_the_per_solve_values():
     assert problem.is_dpp()
     mpc = MPC()
     assert set(mpc.cvxpy().param_dict) == {"x0"}
+    assert set(Unmixing().cvxpy().param_dict) == {"y"}
 
 
-@pytest.mark.parametrize("family", [Portfolio(n=50), MPC()], ids=str)
+def test_unmixing_shares_the_dictionary():
+    family = Unmixing(endmembers=8, bands=150)
+    first, second = family.qp(family.sample(0)), family.qp(family.sample(1))
+    np.testing.assert_array_equal(first.P, second.P)
+    np.testing.assert_array_equal(first.l, second.l)
+    np.testing.assert_array_equal(first.u, second.u)
+    assert family.dictionary.shape == (150, 8)
+    assert family.dictionary.min() > 0
+    assert Unmixing(sum_to_one=False).qp(Unmixing().sample(0)).A.shape == (5, 5)
+
+
+@pytest.mark.parametrize("family", [Unmixing(), Portfolio(n=50), MPC()], ids=str)
 def test_osqp_and_clarabel_agree(family):
     values = family.sample(1)
     x_osqp, f_osqp = reference(family, values, cp.OSQP)

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from dau_optimizer import ADMM, MPC, FastGradient, FixedPoint, Portfolio
+from dau_optimizer import ADMM, MPC, FastGradient, FixedPoint, Portfolio, Unmixing
 from dau_optimizer.envelope import error_envelope, format_envelope
 from dau_optimizer.reference import reference
 
@@ -33,8 +33,8 @@ def test_saturation_sets_overflow():
 
 @pytest.mark.parametrize(
     "method, family",
-    [(FastGradient(), Portfolio(n=50)), (ADMM(), Portfolio(n=50)), (ADMM(), MPC())],
-    ids=["fgm-portfolio", "admm-portfolio", "admm-mpc"],
+    [(FastGradient(), Unmixing()), (FastGradient(), Portfolio(n=50)), (ADMM(), Portfolio(n=50)), (ADMM(), MPC())],
+    ids=["fgm-unmixing", "fgm-portfolio", "admm-portfolio", "admm-mpc"],
 )
 def test_golden_is_bit_reproducible(method, family):
     qp = family.qp(family.sample(0))
@@ -52,8 +52,28 @@ def test_fast_gradient_needs_box_and_budget():
 
 @pytest.mark.parametrize(
     "method, family",
-    [(FastGradient(), Portfolio(n=20)), (FastGradient(), Portfolio(n=50)), (ADMM(), Portfolio(n=20)), (ADMM(), Portfolio(n=50)), (ADMM(), MPC())],
-    ids=["fgm-portfolio-20", "fgm-portfolio-50", "admm-portfolio-20", "admm-portfolio-50", "admm-mpc"],
+    [
+        (FastGradient(iterations=1000, fractional_bits=24), Unmixing()),
+        (FastGradient(iterations=1000, fractional_bits=24), Unmixing(sum_to_one=False)),
+        (ADMM(), Unmixing()),
+        (ADMM(), Unmixing(sum_to_one=False)),
+        (FastGradient(), Portfolio(n=20)),
+        (FastGradient(), Portfolio(n=50)),
+        (ADMM(), Portfolio(n=20)),
+        (ADMM(), Portfolio(n=50)),
+        (ADMM(), MPC()),
+    ],
+    ids=[
+        "fgm-unmixing",
+        "fgm-nnls",
+        "admm-unmixing",
+        "admm-nnls",
+        "fgm-portfolio-20",
+        "fgm-portfolio-50",
+        "admm-portfolio-20",
+        "admm-portfolio-50",
+        "admm-mpc",
+    ],
 )
 def test_golden_meets_the_envelope(method, family):
     for seed in range(2):
