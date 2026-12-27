@@ -26,6 +26,7 @@ Functions
    test_problems.test_osqp_and_clarabel_agree
    test_problems.test_moreau_agrees_with_clarabel
    test_problems.test_assign_sets_parameters
+   test_problems.test_condensed_mpc_is_mpc_without_state_bounds
 
 
 Module Contents
@@ -50,4 +51,6 @@ Module Contents
 .. py:function:: test_moreau_agrees_with_clarabel(family)
 
 .. py:function:: test_assign_sets_parameters()
+
+.. py:function:: test_condensed_mpc_is_mpc_without_state_bounds()
 

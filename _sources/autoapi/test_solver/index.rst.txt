@@ -18,7 +18,7 @@ Functions
 Module Contents
 ---------------
 
-.. py:function:: test_cvxpy_round_trip(family)
+.. py:function:: test_cvxpy_round_trip(family, iterations)
 
 .. py:function:: test_too_few_iterations_is_inaccurate()
 

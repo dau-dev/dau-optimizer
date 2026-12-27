@@ -41,6 +41,7 @@ Classes
    dau_optimizer.Solution
    dau_optimizer.MPC
    dau_optimizer.QP
+   dau_optimizer.CondensedMPC
    dau_optimizer.Portfolio
    dau_optimizer.Unmixing
    dau_optimizer.DAU
@@ -479,6 +480,99 @@ Package Contents
 
       Largest entry of the stationarity residual ``Px + q + A'y``.
 
+
+
+.. py:class:: CondensedMPC
+
+   Linear MPC with input bounds only, condensed to the inputs.
+
+   The problem of :class:`MPC` without the state bounds: ``minimize 1/2
+   sum_t (x_t'Qx_t + u_t'Ru_t) + 1/2 x_N'Q_N x_N`` subject to
+   ``x_{t+1} = Ax_t + Bu_t``, ``x_0`` equal to the measured state and
+   ``|u_t| <= max_input``, with the dynamics and weights of an :class:`MPC`
+   of the same fields. Substituting ``x_t = A^t x_0 + sum_{j<t} A^{t-1-j} B
+   u_j`` removes the states, so the problem is a QP in
+   ``(u_0, ..., u_{N-1})`` alone over a box, which :class:`FastGradient`
+   takes. ``P = S'Q~S + R~`` is fixed by the structure, with ``S`` the map
+   from inputs to the predicted states ``x_1 .. x_N`` and ``Q~``, ``R~`` the
+   block-diagonal weights; per solve only ``q = S'Q~T x_0`` changes, with
+   ``T`` the map from ``x_0`` to the same states. The terms in ``x_0``
+   alone are kept in neither form.
+
+
+   .. py:attribute:: states
+      :type:  int
+      :value: 4
+
+
+
+   .. py:attribute:: inputs
+      :type:  int
+      :value: 2
+
+
+
+   .. py:attribute:: horizon
+      :type:  int
+      :value: 10
+
+
+
+   .. py:attribute:: spectral_radius
+      :type:  float
+      :value: 1.02
+
+
+
+   .. py:attribute:: input_weight
+      :type:  float
+      :value: 0.1
+
+
+
+   .. py:attribute:: max_input
+      :type:  float
+      :value: 1.0
+
+
+
+   .. py:attribute:: initial_state_scale
+      :type:  float
+      :value: 2.0
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:property:: prediction
+      :type: tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]
+
+
+      ``S``, ``T`` and the state weights ``Q~``.
+
+
+   .. py:property:: hessian
+      :type: numpy.ndarray
+
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      The measured initial state for one solve.
+
+
+
+   .. py:method:: qp(values: dict[str, numpy.ndarray]) -> QP
+
+
+   .. py:method:: cvxpy() -> cvxpy.Problem
+
+
+   .. py:method:: solution(problem: cvxpy.Problem) -> numpy.ndarray
 
 
 .. py:class:: Portfolio

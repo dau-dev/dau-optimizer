@@ -461,6 +461,51 @@
     <a href="#dau_optimizer.QP.dual_residual">QP.dual_residual()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.CondensedMPC">CondensedMPC</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.states">CondensedMPC.states</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.inputs">CondensedMPC.inputs</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.horizon">CondensedMPC.horizon</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.spectral_radius">CondensedMPC.spectral_radius</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.input_weight">CondensedMPC.input_weight</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.max_input">CondensedMPC.max_input</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.initial_state_scale">CondensedMPC.initial_state_scale</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.seed">CondensedMPC.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.prediction">CondensedMPC.prediction</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.hessian">CondensedMPC.hessian</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.sample">CondensedMPC.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.qp">CondensedMPC.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.cvxpy">CondensedMPC.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.solution">CondensedMPC.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.Portfolio">Portfolio</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -634,13 +679,16 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.QP" title="dau_optimizer.QP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QP</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">x'Px</span> <span class="pre">+</span> <span class="pre">q'x</span> <span class="pre">subject</span> <span class="pre">to</span> <span class="pre">l</span> <span class="pre">&lt;=</span> <span class="pre">Ax</span> <span class="pre">&lt;=</span> <span class="pre">u</span></code>, dense.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.Portfolio" title="dau_optimizer.Portfolio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Portfolio</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.CondensedMPC" title="dau_optimizer.CondensedMPC"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CondensedMPC</span></code></a></p></td>
+<td><p>Linear MPC with input bounds only, condensed to the inputs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.Portfolio" title="dau_optimizer.Portfolio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Portfolio</span></code></a></p></td>
 <td><p>Long-only mean-variance portfolio with a factor-model covariance.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.Unmixing" title="dau_optimizer.Unmixing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Unmixing</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.Unmixing" title="dau_optimizer.Unmixing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Unmixing</span></code></a></p></td>
 <td><p>Linear spectral unmixing of one pixel against a shared dictionary.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.DAU" title="dau_optimizer.DAU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DAU</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.DAU" title="dau_optimizer.DAU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DAU</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">problem.solve(solver=DAU())</span></code> for QPs with linear constraints.</p></td>
 </tr>
 </tbody>
@@ -1119,6 +1167,96 @@ is an equality row.</p>
 <span class="sig-name descname"><span class="pre">dual_residual</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#QP.dual_residual"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.QP.dual_residual" title="Link to this definition">¶</a></dt>
 <dd><p>Largest entry of the stationarity residual <code class="docutils literal notranslate"><span class="pre">Px</span> <span class="pre">+</span> <span class="pre">q</span> <span class="pre">+</span> <span class="pre">A'y</span></code>.</p>
 </dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">CondensedMPC</span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#CondensedMPC"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.CondensedMPC" title="Link to this definition">¶</a></dt>
+<dd><p>Linear MPC with input bounds only, condensed to the inputs.</p>
+<p>The problem of <a class="reference internal" href="#dau_optimizer.MPC" title="dau_optimizer.MPC"><code class="xref py py-class docutils literal notranslate"><span class="pre">MPC</span></code></a> without the state bounds: <code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span>
+<span class="pre">sum_t</span> <span class="pre">(x_t'Qx_t</span> <span class="pre">+</span> <span class="pre">u_t'Ru_t)</span> <span class="pre">+</span> <span class="pre">1/2</span> <span class="pre">x_N'Q_N</span> <span class="pre">x_N</span></code> subject to
+<code class="docutils literal notranslate"><span class="pre">x_{t+1}</span> <span class="pre">=</span> <span class="pre">Ax_t</span> <span class="pre">+</span> <span class="pre">Bu_t</span></code>, <code class="docutils literal notranslate"><span class="pre">x_0</span></code> equal to the measured state and
+<code class="docutils literal notranslate"><span class="pre">|u_t|</span> <span class="pre">&lt;=</span> <span class="pre">max_input</span></code>, with the dynamics and weights of an <a class="reference internal" href="#dau_optimizer.MPC" title="dau_optimizer.MPC"><code class="xref py py-class docutils literal notranslate"><span class="pre">MPC</span></code></a>
+of the same fields. Substituting <code class="docutils literal notranslate"><span class="pre">x_t</span> <span class="pre">=</span> <span class="pre">A^t</span> <span class="pre">x_0</span> <span class="pre">+</span> <span class="pre">sum_{j&lt;t}</span> <span class="pre">A^{t-1-j}</span> <span class="pre">B</span>
+<span class="pre">u_j</span></code> removes the states, so the problem is a QP in
+<code class="docutils literal notranslate"><span class="pre">(u_0,</span> <span class="pre">...,</span> <span class="pre">u_{N-1})</span></code> alone over a box, which <a class="reference internal" href="#dau_optimizer.FastGradient" title="dau_optimizer.FastGradient"><code class="xref py py-class docutils literal notranslate"><span class="pre">FastGradient</span></code></a>
+takes. <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">S'Q~S</span> <span class="pre">+</span> <span class="pre">R~</span></code> is fixed by the structure, with <code class="docutils literal notranslate"><span class="pre">S</span></code> the map
+from inputs to the predicted states <code class="docutils literal notranslate"><span class="pre">x_1</span> <span class="pre">..</span> <span class="pre">x_N</span></code> and <code class="docutils literal notranslate"><span class="pre">Q~</span></code>, <code class="docutils literal notranslate"><span class="pre">R~</span></code> the
+block-diagonal weights; per solve only <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">=</span> <span class="pre">S'Q~T</span> <span class="pre">x_0</span></code> changes, with
+<code class="docutils literal notranslate"><span class="pre">T</span></code> the map from <code class="docutils literal notranslate"><span class="pre">x_0</span></code> to the same states. The terms in <code class="docutils literal notranslate"><span class="pre">x_0</span></code>
+alone are kept in neither form.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.states">
+<span class="sig-name descname"><span class="pre">states</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.states" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.inputs">
+<span class="sig-name descname"><span class="pre">inputs</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.inputs" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.horizon">
+<span class="sig-name descname"><span class="pre">horizon</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.horizon" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.spectral_radius">
+<span class="sig-name descname"><span class="pre">spectral_radius</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.02</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.spectral_radius" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.input_weight">
+<span class="sig-name descname"><span class="pre">input_weight</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.1</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.input_weight" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.max_input">
+<span class="sig-name descname"><span class="pre">max_input</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.max_input" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.initial_state_scale">
+<span class="sig-name descname"><span class="pre">initial_state_scale</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2.0</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.initial_state_scale" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.seed">
+<span class="sig-name descname"><span class="pre">seed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.seed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.prediction">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">prediction</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.prediction" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">S</span></code>, <code class="docutils literal notranslate"><span class="pre">T</span></code> and the state weights <code class="docutils literal notranslate"><span class="pre">Q~</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.hessian">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">hessian</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.CondensedMPC.hessian" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#CondensedMPC.sample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.CondensedMPC.sample" title="Link to this definition">¶</a></dt>
+<dd><p>The measured initial state for one solve.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.qp">
+<span class="sig-name descname"><span class="pre">qp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.QP" title="dau_optimizer.QP"><span class="pre">QP</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#CondensedMPC.qp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.CondensedMPC.qp" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.cvxpy">
+<span class="sig-name descname"><span class="pre">cvxpy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">cvxpy.Problem</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#CondensedMPC.cvxpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.CondensedMPC.cvxpy" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.CondensedMPC.solution">
+<span class="sig-name descname"><span class="pre">solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">cvxpy.Problem</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#CondensedMPC.solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.CondensedMPC.solution" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
 
 </dd></dl>
 
@@ -1634,6 +1772,51 @@ will reduce <cite>problem</cite> and return an equivalent one.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.QP.dual_residual">QP.dual_residual()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.CondensedMPC">CondensedMPC</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.states">CondensedMPC.states</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.inputs">CondensedMPC.inputs</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.horizon">CondensedMPC.horizon</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.spectral_radius">CondensedMPC.spectral_radius</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.input_weight">CondensedMPC.input_weight</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.max_input">CondensedMPC.max_input</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.initial_state_scale">CondensedMPC.initial_state_scale</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.seed">CondensedMPC.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.prediction">CondensedMPC.prediction</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.hessian">CondensedMPC.hessian</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.sample">CondensedMPC.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.qp">CondensedMPC.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.cvxpy">CondensedMPC.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.CondensedMPC.solution">CondensedMPC.solution()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.Portfolio">Portfolio</a>

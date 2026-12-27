@@ -72,7 +72,7 @@ Module Contents
       :type:  bool
 
 
-.. py:function:: error_envelope(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC | dau_optimizer.problems.Unmixing, method: type[dau_optimizer.golden.ADMM | dau_optimizer.golden.FastGradient], iterations: tuple[int, ...], fractional_bits: tuple[int, ...], samples: int = 4, word_bits: int = 32) -> list[EnvelopeRow]
+.. py:function:: error_envelope(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC | dau_optimizer.problems.CondensedMPC | dau_optimizer.problems.Unmixing, method: type[dau_optimizer.golden.ADMM | dau_optimizer.golden.FastGradient], iterations: tuple[int, ...], fractional_bits: tuple[int, ...], samples: int = 4, word_bits: int = 32) -> list[EnvelopeRow]
 
    Run ``method`` on ``samples`` instances of ``family`` at every
    (iterations, fractional bits) pair and in float64, against Clarabel.

@@ -34,7 +34,7 @@ Module Contents
 .. py:data:: TOLERANCES
    :type:  dict[str, dict]
 
-.. py:function:: reference(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC | dau_optimizer.problems.Unmixing, values: dict[str, numpy.ndarray], solver: str = cp.CLARABEL) -> tuple[numpy.ndarray, float]
+.. py:function:: reference(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC | dau_optimizer.problems.CondensedMPC | dau_optimizer.problems.Unmixing, values: dict[str, numpy.ndarray], solver: str = cp.CLARABEL) -> tuple[numpy.ndarray, float]
 
    Solve one instance with ``solver`` at :data:`TOLERANCES`; return the
    canonical decision vector and the objective value.
