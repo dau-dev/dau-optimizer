@@ -107,6 +107,8 @@ def test_command_line(capsys):
             "--families",
             "mpc",
             "mpc-condensed",
+            "lasso",
+            "huber",
             "unmixing-5",
             "nnls-20",
             "--solvers",
@@ -124,3 +126,5 @@ def test_command_line(capsys):
     assert "| unmixing 5x128 | admm | 4 | 1 |" in out
     assert "| nnls 20x128 | admm | 4 | 1 |" in out
     assert "| condensed mpc 4x2 N=10 | admm | 4 | 1 |" in out
+    assert "| lasso 50x10 | admm | 4 | 1 |" in out
+    assert "| huber 50x10 | admm | 4 | 1 |" in out

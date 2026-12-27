@@ -21,7 +21,7 @@ from dataclasses import dataclass
 import cvxpy as cp
 import numpy as np
 
-__all__ = ("MPC", "QP", "CondensedMPC", "Portfolio", "Unmixing", "assign")
+__all__ = ("MPC", "QP", "CondensedMPC", "Huber", "Lasso", "Portfolio", "Unmixing", "assign")
 
 
 @dataclass(frozen=True, eq=False)
@@ -344,3 +344,127 @@ class CondensedMPC:
 
     def solution(self, problem: cp.Problem) -> np.ndarray:
         return np.asarray(problem.var_dict["u"].value).ravel(order="F")
+
+
+@dataclass(frozen=True)
+class Lasso:
+    """Lasso regression of one response on a shared design, in the QP form of
+    the OSQP benchmarks.
+
+    ``minimize 1/2 ||X beta - b||^2 + penalty ||beta||_1``, with the residual
+    ``r = X beta - b`` and a bound ``t >= |beta|`` as variables:
+    ``minimize 1/2 r'r + penalty 1't`` subject to ``X beta - r = b``,
+    ``beta - t <= 0`` and ``beta + t >= 0``. The canonical variable is
+    ``(beta, r, t)``. The design ``X``, ``observations`` by ``features`` and
+    standard normal, comes from ``seed`` and is shared by every solve. Per
+    solve the response ``b = X beta_true + noise`` changes, with ``beta_true``
+    standard normal on about half of the features and zero on the rest, so
+    only ``l`` and ``u`` of the first ``observations`` rows change. ``P`` is
+    singular, so :class:`ADMM` runs the family and :class:`FastGradient` does
+    not. Non-negative least squares on a shared matrix is :class:`Unmixing`
+    with ``sum_to_one=False``.
+    """
+
+    features: int = 10
+    observations: int = 50
+    penalty: float = 10.0
+    noise: float = 1.0
+    seed: int = 0
+
+    @property
+    def design(self) -> np.ndarray:
+        return np.random.default_rng(self.seed).standard_normal((self.observations, self.features))
+
+    def sample(self, seed: int) -> dict[str, np.ndarray]:
+        """The response of one regression."""
+        rng = np.random.default_rng((self.seed, seed))
+        beta = rng.standard_normal(self.features) * (rng.uniform(size=self.features) < 0.5)
+        return {"b": self.design @ beta + self.noise * rng.standard_normal(self.observations)}
+
+    def qp(self, values: dict[str, np.ndarray]) -> QP:
+        n, m = self.features, self.observations
+        P = np.zeros((2 * n + m, 2 * n + m))
+        P[n : n + m, n : n + m] = np.eye(m)
+        q = np.concatenate([np.zeros(n + m), np.full(n, self.penalty)])
+        A = np.block(
+            [
+                [self.design, -np.eye(m), np.zeros((m, n))],
+                [np.eye(n), np.zeros((n, m)), -np.eye(n)],
+                [np.eye(n), np.zeros((n, m)), np.eye(n)],
+            ]
+        )
+        l = np.concatenate([values["b"], np.full(n, -np.inf), np.zeros(n)])
+        u = np.concatenate([values["b"], np.zeros(n), np.full(n, np.inf)])
+        return QP(P, q, A, l, u)
+
+    def cvxpy(self) -> cp.Problem:
+        beta = cp.Variable(self.features, name="beta")
+        r = cp.Variable(self.observations, name="r")
+        t = cp.Variable(self.features, name="t")
+        b = cp.Parameter(self.observations, name="b")
+        objective = 0.5 * cp.sum_squares(r) + self.penalty * cp.sum(t)
+        return cp.Problem(cp.Minimize(objective), [self.design @ beta - r == b, beta - t <= 0, beta + t >= 0])
+
+    def solution(self, problem: cp.Problem) -> np.ndarray:
+        return np.concatenate([np.asarray(problem.var_dict[name].value) for name in ("beta", "r", "t")])
+
+
+@dataclass(frozen=True)
+class Huber:
+    """Huber regression of one response on a shared design, in the QP form of
+    the OSQP benchmarks.
+
+    ``minimize 1/2 sum_i huber((X beta - b)_i)``, with ``huber(z) = z^2`` for
+    ``|z| <= 1`` and ``2|z| - 1`` beyond, written with the residual split as
+    ``X beta - b = u + r - s``: ``minimize 1/2 u'u + 1'(r + s)`` subject to
+    ``X beta - u - r + s = b``, ``r >= 0`` and ``s >= 0``. The canonical
+    variable is ``(beta, u, r, s)``. The design ``X``, ``observations`` by
+    ``features`` and standard normal, comes from ``seed`` and is shared by
+    every solve. Per solve the response ``b = X beta_true + noise`` changes,
+    with ``beta_true`` standard normal, Gaussian noise of standard deviation
+    ``noise`` and, on a fraction ``outliers`` of the observations, uniform
+    noise up to ``outlier_scale`` instead. Only ``l`` and ``u`` of the first
+    ``observations`` rows change. ``P`` is singular, so :class:`ADMM` runs
+    the family and :class:`FastGradient` does not.
+    """
+
+    features: int = 10
+    observations: int = 50
+    noise: float = 0.5
+    outliers: float = 0.05
+    outlier_scale: float = 10.0
+    seed: int = 0
+
+    @property
+    def design(self) -> np.ndarray:
+        return np.random.default_rng(self.seed).standard_normal((self.observations, self.features))
+
+    def sample(self, seed: int) -> dict[str, np.ndarray]:
+        """The response of one regression."""
+        rng = np.random.default_rng((self.seed, seed))
+        beta = rng.standard_normal(self.features)
+        outlier = rng.uniform(size=self.observations) < self.outliers
+        noise = np.where(outlier, self.outlier_scale * rng.uniform(size=self.observations), self.noise * rng.standard_normal(self.observations))
+        return {"b": self.design @ beta + noise}
+
+    def qp(self, values: dict[str, np.ndarray]) -> QP:
+        n, m = self.features, self.observations
+        P = np.zeros((n + 3 * m, n + 3 * m))
+        P[n : n + m, n : n + m] = np.eye(m)
+        q = np.concatenate([np.zeros(n + m), np.ones(2 * m)])
+        A = np.block([[self.design, -np.eye(m), -np.eye(m), np.eye(m)], [np.zeros((2 * m, n + m)), np.eye(2 * m)]])
+        l = np.concatenate([values["b"], np.zeros(2 * m)])
+        u = np.concatenate([values["b"], np.full(2 * m, np.inf)])
+        return QP(P, q, A, l, u)
+
+    def cvxpy(self) -> cp.Problem:
+        beta = cp.Variable(self.features, name="beta")
+        u = cp.Variable(self.observations, name="u")
+        r = cp.Variable(self.observations, name="r")
+        s = cp.Variable(self.observations, name="s")
+        b = cp.Parameter(self.observations, name="b")
+        objective = 0.5 * cp.sum_squares(u) + cp.sum(r + s)
+        return cp.Problem(cp.Minimize(objective), [self.design @ beta - u - r + s == b, r >= 0, s >= 0])
+
+    def solution(self, problem: cp.Problem) -> np.ndarray:
+        return np.concatenate([np.asarray(problem.var_dict[name].value) for name in ("beta", "u", "r", "s")])

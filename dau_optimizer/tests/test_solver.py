@@ -3,13 +3,21 @@ import numpy as np
 import pytest
 from cvxpy.error import SolverError
 
-from dau_optimizer import DAU, MPC, CondensedMPC, Portfolio, Unmixing, assign
+from dau_optimizer import DAU, MPC, CondensedMPC, Huber, Lasso, Portfolio, Unmixing, assign
 from dau_optimizer.reference import reference
 
 
 @pytest.mark.parametrize(
     "family, iterations",
-    [(Unmixing(), 100), (Unmixing(sum_to_one=False), 100), (Portfolio(n=20), 100), (MPC(), 100), (CondensedMPC(), 200)],
+    [
+        (Unmixing(), 100),
+        (Unmixing(sum_to_one=False), 100),
+        (Portfolio(n=20), 100),
+        (MPC(), 100),
+        (CondensedMPC(), 200),
+        (Lasso(), 300),
+        (Huber(), 100),
+    ],
     ids=str,
 )
 def test_cvxpy_round_trip(family, iterations):

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from dau_optimizer import ADMM, MPC, CondensedMPC, FastGradient, FixedPoint, Portfolio, Unmixing
+from dau_optimizer import ADMM, MPC, CondensedMPC, FastGradient, FixedPoint, Huber, Lasso, Portfolio, Unmixing
 from dau_optimizer.envelope import error_envelope, format_envelope
 from dau_optimizer.reference import reference
 
@@ -45,9 +45,10 @@ def test_golden_is_bit_reproducible(method, family):
     assert method.solve(qp, exact=False).x_raw is None
 
 
-def test_fast_gradient_needs_box_and_budget():
+@pytest.mark.parametrize("family", [MPC(), Lasso(), Huber()], ids=str)
+def test_fast_gradient_needs_box_and_budget(family):
     with pytest.raises(ValueError, match="identity box"):
-        FastGradient().solve(MPC().qp(MPC().sample(0)))
+        FastGradient().solve(family.qp(family.sample(0)))
 
 
 @pytest.mark.parametrize(
@@ -59,6 +60,8 @@ def test_fast_gradient_needs_box_and_budget():
         (ADMM(), Unmixing(sum_to_one=False)),
         (FastGradient(iterations=300, fractional_bits=24), CondensedMPC()),
         (ADMM(), CondensedMPC()),
+        (ADMM(iterations=300), Lasso()),
+        (ADMM(), Huber()),
         (FastGradient(), Portfolio(n=20)),
         (FastGradient(), Portfolio(n=50)),
         (ADMM(), Portfolio(n=20)),
@@ -72,6 +75,8 @@ def test_fast_gradient_needs_box_and_budget():
         "admm-nnls",
         "fgm-condensed-mpc",
         "admm-condensed-mpc",
+        "admm-lasso",
+        "admm-huber",
         "fgm-portfolio-20",
         "fgm-portfolio-50",
         "admm-portfolio-20",
