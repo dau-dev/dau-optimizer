@@ -2,7 +2,7 @@ import cvxpy as cp
 import numpy as np
 import pytest
 
-from dau_optimizer import MPC, Portfolio, Unmixing, assign
+from dau_optimizer import MPC, CondensedMPC, Portfolio, Unmixing, assign
 from dau_optimizer.reference import TOLERANCES, reference
 
 FAMILIES = [
@@ -14,6 +14,7 @@ FAMILIES = [
     Portfolio(n=100),
     Portfolio(n=200),
     MPC(),
+    CondensedMPC(),
 ]
 
 
@@ -41,7 +42,7 @@ def test_structure_is_fixed_by_the_seed():
     assert not np.array_equal(Unmixing().dictionary, Unmixing(seed=1).dictionary)
 
 
-@pytest.mark.parametrize("family", [Unmixing(), Unmixing(sum_to_one=False), Portfolio(n=20), Portfolio(n=50), MPC()], ids=str)
+@pytest.mark.parametrize("family", [Unmixing(), Unmixing(sum_to_one=False), Portfolio(n=20), Portfolio(n=50), MPC(), CondensedMPC()], ids=str)
 def test_canonical_and_cvxpy_forms_agree(family):
     values = family.sample(0)
     qp = family.qp(values)
@@ -62,6 +63,7 @@ def test_parameters_are_the_per_solve_values():
     mpc = MPC()
     assert set(mpc.cvxpy().param_dict) == {"x0"}
     assert set(Unmixing().cvxpy().param_dict) == {"y"}
+    assert set(CondensedMPC().cvxpy().param_dict) == {"x0"}
 
 
 def test_unmixing_shares_the_dictionary():
@@ -75,7 +77,7 @@ def test_unmixing_shares_the_dictionary():
     assert Unmixing(sum_to_one=False).qp(Unmixing().sample(0)).A.shape == (5, 5)
 
 
-@pytest.mark.parametrize("family", [Unmixing(), Portfolio(n=50), MPC()], ids=str)
+@pytest.mark.parametrize("family", [Unmixing(), Portfolio(n=50), MPC(), CondensedMPC()], ids=str)
 def test_osqp_and_clarabel_agree(family):
     values = family.sample(1)
     x_osqp, f_osqp = reference(family, values, cp.OSQP)
@@ -100,3 +102,15 @@ def test_assign_sets_parameters():
     values = family.sample(2)
     assign(problem, values)
     np.testing.assert_array_equal(problem.param_dict["x0"].value, values["x0"])
+
+
+def test_condensed_mpc_is_mpc_without_state_bounds():
+    condensed = CondensedMPC(seed=2)
+    full = MPC(max_state=np.inf, initial_state_scale=condensed.initial_state_scale, seed=2)
+    for seed in range(3):
+        values = condensed.sample(seed)
+        np.testing.assert_array_equal(values["x0"], full.sample(seed)["x0"])
+        u, _ = reference(condensed, values)
+        x_full, _ = reference(full, values)
+        np.testing.assert_allclose(u, x_full[(full.horizon + 1) * full.states :], atol=1e-6)
+    np.testing.assert_array_equal(condensed.qp(condensed.sample(0)).P, condensed.qp(condensed.sample(1)).P)

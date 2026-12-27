@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .golden import ADMM, FastGradient
-from .problems import MPC, Portfolio, Unmixing
+from .problems import MPC, CondensedMPC, Portfolio, Unmixing
 from .reference import reference
 
 __all__ = ("EnvelopeRow", "error_envelope", "format_envelope")
@@ -36,7 +36,7 @@ class EnvelopeRow:
 
 
 def error_envelope(
-    family: Portfolio | MPC | Unmixing,
+    family: Portfolio | MPC | CondensedMPC | Unmixing,
     method: type[ADMM | FastGradient],
     iterations: tuple[int, ...],
     fractional_bits: tuple[int, ...],
@@ -88,6 +88,7 @@ if __name__ == "__main__":
         (Unmixing(sum_to_one=False), (FastGradient, ADMM)),
         (Portfolio(n=50), (FastGradient, ADMM)),
         (Portfolio(n=200), (FastGradient, ADMM)),
+        (CondensedMPC(), (FastGradient, ADMM)),
         (MPC(), (ADMM,)),
     )
     for family, methods in families:

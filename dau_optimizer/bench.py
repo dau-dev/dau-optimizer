@@ -48,7 +48,7 @@ import numpy as np
 import scipy.sparse as sp
 
 from .golden import ADMM, FastGradient, _box_budget
-from .problems import MPC, QP, Portfolio, Unmixing
+from .problems import MPC, QP, CondensedMPC, Portfolio, Unmixing
 from .reference import reference
 
 __all__ = ("SOLVERS", "Batch", "BenchRow", "batch", "bench", "format_bench")
@@ -74,7 +74,7 @@ class Batch:
         return len(self.q)
 
 
-def batch(family: Portfolio | MPC | Unmixing, count: int) -> Batch:
+def batch(family: Portfolio | MPC | CondensedMPC | Unmixing, count: int) -> Batch:
     """Solves ``0 .. count - 1`` of ``family``, sampled with those seeds."""
     qps = [family.qp(family.sample(seed)) for seed in range(count)]
     return Batch(qps[0], np.stack([p.q for p in qps]), np.stack([p.l for p in qps]), np.stack([p.u for p in qps]))
@@ -480,11 +480,13 @@ class BenchRow:
     checked: int
 
 
-def _label(family: Portfolio | MPC | Unmixing) -> str:
+def _label(family: Portfolio | MPC | CondensedMPC | Unmixing) -> str:
     if isinstance(family, Portfolio):
         return f"portfolio n={family.n}"
     if isinstance(family, Unmixing):
         return f"{'unmixing' if family.sum_to_one else 'nnls'} {family.endmembers}x{family.bands}"
+    if isinstance(family, CondensedMPC):
+        return f"condensed mpc {family.states}x{family.inputs} N={family.horizon}"
     return f"mpc {family.states}x{family.inputs} N={family.horizon}"
 
 
@@ -534,7 +536,7 @@ def _one_thread_per_worker():
 
 
 def bench(
-    family: Portfolio | MPC | Unmixing,
+    family: Portfolio | MPC | CondensedMPC | Unmixing,
     solvers: tuple[str, ...],
     count: int,
     iterations: int = 100,
@@ -612,6 +614,7 @@ FAMILIES = {
     "unmixing-5": Unmixing(),
     "unmixing-20": Unmixing(endmembers=20),
     "nnls-20": Unmixing(endmembers=20, sum_to_one=False),
+    "mpc-condensed": CondensedMPC(),
     "portfolio-20": Portfolio(n=20),
     "portfolio-50": Portfolio(n=50),
     "portfolio-100": Portfolio(n=100),

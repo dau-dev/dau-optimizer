@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from dau_optimizer import ADMM, MPC, FastGradient, FixedPoint, Portfolio, Unmixing
+from dau_optimizer import ADMM, MPC, CondensedMPC, FastGradient, FixedPoint, Portfolio, Unmixing
 from dau_optimizer.envelope import error_envelope, format_envelope
 from dau_optimizer.reference import reference
 
@@ -33,8 +33,8 @@ def test_saturation_sets_overflow():
 
 @pytest.mark.parametrize(
     "method, family",
-    [(FastGradient(), Unmixing()), (FastGradient(), Portfolio(n=50)), (ADMM(), Portfolio(n=50)), (ADMM(), MPC())],
-    ids=["fgm-unmixing", "fgm-portfolio", "admm-portfolio", "admm-mpc"],
+    [(FastGradient(), Unmixing()), (FastGradient(), CondensedMPC()), (FastGradient(), Portfolio(n=50)), (ADMM(), Portfolio(n=50)), (ADMM(), MPC())],
+    ids=["fgm-unmixing", "fgm-condensed-mpc", "fgm-portfolio", "admm-portfolio", "admm-mpc"],
 )
 def test_golden_is_bit_reproducible(method, family):
     qp = family.qp(family.sample(0))
@@ -57,6 +57,8 @@ def test_fast_gradient_needs_box_and_budget():
         (FastGradient(iterations=1000, fractional_bits=24), Unmixing(sum_to_one=False)),
         (ADMM(), Unmixing()),
         (ADMM(), Unmixing(sum_to_one=False)),
+        (FastGradient(iterations=300, fractional_bits=24), CondensedMPC()),
+        (ADMM(), CondensedMPC()),
         (FastGradient(), Portfolio(n=20)),
         (FastGradient(), Portfolio(n=50)),
         (ADMM(), Portfolio(n=20)),
@@ -68,6 +70,8 @@ def test_fast_gradient_needs_box_and_budget():
         "fgm-nnls",
         "admm-unmixing",
         "admm-nnls",
+        "fgm-condensed-mpc",
+        "admm-condensed-mpc",
         "fgm-portfolio-20",
         "fgm-portfolio-50",
         "admm-portfolio-20",

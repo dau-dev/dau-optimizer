@@ -122,6 +122,7 @@ def test_command_line(capsys):
     assert "| portfolio-20 | fast-gradient | 32 |" in out and "| STOP |" in out
     assert "| portfolio-50 | fast-gradient | 32 |" in out
     assert "| unmixing-5 | fast-gradient | 32 |" in out and "| nnls-20 | fast-gradient | 32 |" in out
+    assert "| mpc-condensed | fast-gradient | 32 |" in out and "| mpc | fast-gradient |" not in out
 
 
 def test_dsps_per_product_uses_the_wide_port():

@@ -3,16 +3,20 @@ import numpy as np
 import pytest
 from cvxpy.error import SolverError
 
-from dau_optimizer import DAU, MPC, Portfolio, Unmixing, assign
+from dau_optimizer import DAU, MPC, CondensedMPC, Portfolio, Unmixing, assign
 from dau_optimizer.reference import reference
 
 
-@pytest.mark.parametrize("family", [Unmixing(), Unmixing(sum_to_one=False), Portfolio(n=20), MPC()], ids=str)
-def test_cvxpy_round_trip(family):
+@pytest.mark.parametrize(
+    "family, iterations",
+    [(Unmixing(), 100), (Unmixing(sum_to_one=False), 100), (Portfolio(n=20), 100), (MPC(), 100), (CondensedMPC(), 200)],
+    ids=str,
+)
+def test_cvxpy_round_trip(family, iterations):
     values = family.sample(0)
     problem = family.cvxpy()
     assign(problem, values)
-    problem.solve(solver=DAU())
+    problem.solve(solver=DAU(iterations=iterations))
     x_star, f_star = reference(family, values)
     assert problem.status == cp.OPTIMAL
     np.testing.assert_allclose(family.solution(problem), x_star, atol=1e-4)
@@ -21,7 +25,7 @@ def test_cvxpy_round_trip(family):
     assert stats["decision"] == "cpu"
     assert "no card path" in stats["reason"]
     assert stats["overflow"] is False
-    assert problem.solver_stats.num_iters == 100
+    assert problem.solver_stats.num_iters == iterations
     assert all(c.dual_value is not None for c in problem.constraints)
 
 
