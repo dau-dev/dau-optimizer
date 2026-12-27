@@ -500,6 +500,45 @@
     <a href="#dau_optimizer.Portfolio.solution">Portfolio.solution()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Unmixing">Unmixing</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.endmembers">Unmixing.endmembers</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.bands">Unmixing.bands</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.sum_to_one">Unmixing.sum_to_one</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.features">Unmixing.features</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.concentration">Unmixing.concentration</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.noise">Unmixing.noise</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.seed">Unmixing.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.dictionary">Unmixing.dictionary</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.sample">Unmixing.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.qp">Unmixing.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.cvxpy">Unmixing.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.solution">Unmixing.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.assign">assign()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -598,7 +637,10 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.Portfolio" title="dau_optimizer.Portfolio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Portfolio</span></code></a></p></td>
 <td><p>Long-only mean-variance portfolio with a factor-model covariance.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.DAU" title="dau_optimizer.DAU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DAU</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.Unmixing" title="dau_optimizer.Unmixing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Unmixing</span></code></a></p></td>
+<td><p>Linear spectral unmixing of one pixel against a shared dictionary.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.DAU" title="dau_optimizer.DAU"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DAU</span></code></a></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">problem.solve(solver=DAU())</span></code> for QPs with linear constraints.</p></td>
 </tr>
 </tbody>
@@ -1154,6 +1196,88 @@ constant <code class="docutils literal notranslate"><span class="pre">kappa</spa
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">Unmixing</span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Unmixing"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Unmixing" title="Link to this definition">¶</a></dt>
+<dd><p>Linear spectral unmixing of one pixel against a shared dictionary.</p>
+<p><code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">||E</span> <span class="pre">a</span> <span class="pre">-</span> <span class="pre">y||^2</span></code> over the abundances <code class="docutils literal notranslate"><span class="pre">a</span></code>, subject to
+<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code> and, when <code class="docutils literal notranslate"><span class="pre">sum_to_one</span></code> is set, <code class="docutils literal notranslate"><span class="pre">sum(a)</span> <span class="pre">==</span> <span class="pre">1</span></code> (fully
+constrained least squares; otherwise non-negative least squares). <code class="docutils literal notranslate"><span class="pre">E</span></code>
+holds one endmember spectrum per column, <code class="docutils literal notranslate"><span class="pre">bands</span></code> reflectances each,
+drawn from <code class="docutils literal notranslate"><span class="pre">seed</span></code>: a sloped baseline times <code class="docutils literal notranslate"><span class="pre">features</span></code> Gaussian
+absorption bands. The pixel spectrum <code class="docutils literal notranslate"><span class="pre">y</span></code> changes per solve: abundances
+from a Dirichlet distribution with concentration <code class="docutils literal notranslate"><span class="pre">concentration</span></code> (below
+one, most pixels mix few endmembers), mixed through <code class="docutils literal notranslate"><span class="pre">E</span></code>, plus Gaussian
+noise of standard deviation <code class="docutils literal notranslate"><span class="pre">noise</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">E'E</span></code> is fixed by the structure and only <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">=</span> <span class="pre">-E'y</span></code> changes per
+solve. With the budget the box is <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">a</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code>: the upper bound
+follows from the other constraints and is written so that the box is
+finite, which the fast gradient method’s budget projection needs. Without
+the budget the box has no upper bound. The constant <code class="docutils literal notranslate"><span class="pre">1/2</span> <span class="pre">||y||^2</span></code> is
+kept in neither form.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.endmembers">
+<span class="sig-name descname"><span class="pre">endmembers</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></em><a class="headerlink" href="#dau_optimizer.Unmixing.endmembers" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.bands">
+<span class="sig-name descname"><span class="pre">bands</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">128</span></em><a class="headerlink" href="#dau_optimizer.Unmixing.bands" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.sum_to_one">
+<span class="sig-name descname"><span class="pre">sum_to_one</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#dau_optimizer.Unmixing.sum_to_one" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.features">
+<span class="sig-name descname"><span class="pre">features</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></em><a class="headerlink" href="#dau_optimizer.Unmixing.features" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.concentration">
+<span class="sig-name descname"><span class="pre">concentration</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></em><a class="headerlink" href="#dau_optimizer.Unmixing.concentration" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.noise">
+<span class="sig-name descname"><span class="pre">noise</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.01</span></em><a class="headerlink" href="#dau_optimizer.Unmixing.noise" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.seed">
+<span class="sig-name descname"><span class="pre">seed</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_optimizer.Unmixing.seed" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.dictionary">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dictionary</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span></em><a class="headerlink" href="#dau_optimizer.Unmixing.dictionary" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.sample">
+<span class="sig-name descname"><span class="pre">sample</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Unmixing.sample"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Unmixing.sample" title="Link to this definition">¶</a></dt>
+<dd><p>The spectrum of one pixel.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.qp">
+<span class="sig-name descname"><span class="pre">qp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#dau_optimizer.QP" title="dau_optimizer.QP"><span class="pre">QP</span></a></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Unmixing.qp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Unmixing.qp" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.cvxpy">
+<span class="sig-name descname"><span class="pre">cvxpy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">cvxpy.Problem</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Unmixing.cvxpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Unmixing.cvxpy" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.Unmixing.solution">
+<span class="sig-name descname"><span class="pre">solution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">cvxpy.Problem</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#Unmixing.solution"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.Unmixing.solution" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_optimizer.assign">
 <span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">assign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">cvxpy.Problem</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/problems.html#assign"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.assign" title="Link to this definition">¶</a></dt>
@@ -1549,6 +1673,45 @@ will reduce <cite>problem</cite> and return an equivalent one.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.Portfolio.solution">Portfolio.solution()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.Unmixing">Unmixing</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.endmembers">Unmixing.endmembers</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.bands">Unmixing.bands</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.sum_to_one">Unmixing.sum_to_one</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.features">Unmixing.features</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.concentration">Unmixing.concentration</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.noise">Unmixing.noise</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.seed">Unmixing.seed</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.dictionary">Unmixing.dictionary</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.sample">Unmixing.sample()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.qp">Unmixing.qp()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.cvxpy">Unmixing.cvxpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.Unmixing.solution">Unmixing.solution()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.assign">assign()</a>

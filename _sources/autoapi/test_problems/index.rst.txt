@@ -22,6 +22,7 @@ Functions
    test_problems.test_structure_is_fixed_by_the_seed
    test_problems.test_canonical_and_cvxpy_forms_agree
    test_problems.test_parameters_are_the_per_solve_values
+   test_problems.test_unmixing_shares_the_dictionary
    test_problems.test_osqp_and_clarabel_agree
    test_problems.test_moreau_agrees_with_clarabel
    test_problems.test_assign_sets_parameters
@@ -41,6 +42,8 @@ Module Contents
 .. py:function:: test_canonical_and_cvxpy_forms_agree(family)
 
 .. py:function:: test_parameters_are_the_per_solve_values()
+
+.. py:function:: test_unmixing_shares_the_dictionary()
 
 .. py:function:: test_osqp_and_clarabel_agree(family)
 

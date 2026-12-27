@@ -90,7 +90,7 @@ Module Contents
    .. py:method:: __len__() -> int
 
 
-.. py:function:: batch(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC, count: int) -> Batch
+.. py:function:: batch(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC | dau_optimizer.problems.Unmixing, count: int) -> Batch
 
    Solves ``0 .. count - 1`` of ``family``, sampled with those seeds.
 
@@ -149,7 +149,7 @@ Module Contents
       :type:  int
 
 
-.. py:function:: bench(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC, solvers: tuple[str, ...], count: int, iterations: int = 100, processes: int | None = None, checked: int = 32) -> list[BenchRow]
+.. py:function:: bench(family: dau_optimizer.problems.Portfolio | dau_optimizer.problems.MPC | dau_optimizer.problems.Unmixing, solvers: tuple[str, ...], count: int, iterations: int = 100, processes: int | None = None, checked: int = 32) -> list[BenchRow]
 
    Time each of ``solvers`` on ``count`` solves of ``family`` across a pool
    of ``processes`` workers (default: every core), one BLAS thread each.

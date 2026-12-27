@@ -30,6 +30,7 @@ Classes
    dau_optimizer.problems.QP
    dau_optimizer.problems.Portfolio
    dau_optimizer.problems.MPC
+   dau_optimizer.problems.Unmixing
 
 
 Functions
@@ -243,6 +244,90 @@ Module Contents
    .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
 
       The measured initial state for one solve.
+
+
+
+   .. py:method:: qp(values: dict[str, numpy.ndarray]) -> QP
+
+
+   .. py:method:: cvxpy() -> cvxpy.Problem
+
+
+   .. py:method:: solution(problem: cvxpy.Problem) -> numpy.ndarray
+
+
+.. py:class:: Unmixing
+
+   Linear spectral unmixing of one pixel against a shared dictionary.
+
+   ``minimize 1/2 ||E a - y||^2`` over the abundances ``a``, subject to
+   ``a >= 0`` and, when ``sum_to_one`` is set, ``sum(a) == 1`` (fully
+   constrained least squares; otherwise non-negative least squares). ``E``
+   holds one endmember spectrum per column, ``bands`` reflectances each,
+   drawn from ``seed``: a sloped baseline times ``features`` Gaussian
+   absorption bands. The pixel spectrum ``y`` changes per solve: abundances
+   from a Dirichlet distribution with concentration ``concentration`` (below
+   one, most pixels mix few endmembers), mixed through ``E``, plus Gaussian
+   noise of standard deviation ``noise``.
+
+   ``P = E'E`` is fixed by the structure and only ``q = -E'y`` changes per
+   solve. With the budget the box is ``0 <= a <= 1``: the upper bound
+   follows from the other constraints and is written so that the box is
+   finite, which the fast gradient method's budget projection needs. Without
+   the budget the box has no upper bound. The constant ``1/2 ||y||^2`` is
+   kept in neither form.
+
+
+   .. py:attribute:: endmembers
+      :type:  int
+      :value: 5
+
+
+
+   .. py:attribute:: bands
+      :type:  int
+      :value: 128
+
+
+
+   .. py:attribute:: sum_to_one
+      :type:  bool
+      :value: True
+
+
+
+   .. py:attribute:: features
+      :type:  int
+      :value: 6
+
+
+
+   .. py:attribute:: concentration
+      :type:  float
+      :value: 0.5
+
+
+
+   .. py:attribute:: noise
+      :type:  float
+      :value: 0.01
+
+
+
+   .. py:attribute:: seed
+      :type:  int
+      :value: 0
+
+
+
+   .. py:property:: dictionary
+      :type: numpy.ndarray
+
+
+
+   .. py:method:: sample(seed: int) -> dict[str, numpy.ndarray]
+
+      The spectrum of one pixel.
 
 
 
