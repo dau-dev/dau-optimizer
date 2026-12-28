@@ -158,6 +158,7 @@ section-order = [
 title = "dau optimizer"
 root = "README.md"
 pages = [
+    "docs/src/tutorial/unmix-a-hyperspectral-image.md",
     "docs/src/reference/commands.md",
     "docs/src/how-to/develop.md",
 ]
