@@ -19,6 +19,7 @@ Submodules
    /autoapi/dau_optimizer/problems/index
    /autoapi/dau_optimizer/reference/index
    /autoapi/dau_optimizer/solver/index
+   /autoapi/dau_optimizer/unmixing/index
 
 
 Attributes

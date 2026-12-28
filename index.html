@@ -27,7 +27,7 @@
     <script src="_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Commands" href="docs/src/reference/commands.html" />
+    <link rel="next" title="Tutorial: unmix a hyperspectral image" href="docs/src/tutorial/unmix-a-hyperspectral-image.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -76,6 +76,11 @@
     <div class="fd-sidebar-group">
       
 <ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/tutorial/unmix-a-hyperspectral-image.html">
+      <span class="fd-link-text">Tutorial: unmix a hyperspectral image</span>
+    </a>
+  </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="docs/src/reference/commands.html">
       <span class="fd-link-text">Commands</span>
@@ -176,12 +181,22 @@
       <span class="fd-link-text">dau_optimizer.solver</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/unmixing/index.html">
+      <span class="fd-link-text">dau_optimizer.unmixing</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_problems/index.html">
       <span class="fd-link-text">test_problems</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_unmixing/index.html">
+      <span class="fd-link-text">test_unmixing</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -243,6 +258,7 @@
 <p><code class="docutils literal notranslate"><span class="pre">dau-optimizer</span></code> solves the same small convex QP many times with the structure fixed and the values changing per solve: the unmixing of each pixel of a hyperspectral image against one set of material spectra, an MPC step per measured state, a regression per group on one design matrix, or a portfolio rebalance per day of a backtest. The structure (sizes, sparsity, constraint kinds, word lengths) is what a card would be built for, and the values are what would be sent to it on each solve.</p>
 <p>This release has no card path. It contains:</p>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_optimizer.unmixing</span></code>, which unmixes a hyperspectral image of your own. <code class="docutils literal notranslate"><span class="pre">unmix(image,</span> <span class="pre">spectra)</span></code> fits each pixel as a non-negative combination of the material spectra you give it, and returns the fraction of each material, the brightness and the residual as maps. It solves each pixel exactly with an active-set method in NumPy. <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.unmixing</span></code> does the same for files.</p></li>
 <li><p>Problem families with a seed. Each gives the canonical QP <code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">x'Px</span> <span class="pre">+</span> <span class="pre">q'x</span> <span class="pre">subject</span> <span class="pre">to</span> <span class="pre">l</span> <span class="pre">&lt;=</span> <span class="pre">Ax</span> <span class="pre">&lt;=</span> <span class="pre">u</span></code> and a CVXPY problem whose per-solve values are <code class="docutils literal notranslate"><span class="pre">cp.Parameter</span></code>s.</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">Unmixing</span></code>, linear spectral unmixing of one pixel: <code class="docutils literal notranslate"><span class="pre">minimize</span> <span class="pre">1/2</span> <span class="pre">||E</span> <span class="pre">a</span> <span class="pre">-</span> <span class="pre">y||^2</span></code> over the abundances <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>, with <code class="docutils literal notranslate"><span class="pre">sum(a)</span> <span class="pre">==</span> <span class="pre">1</span></code> (fully constrained least squares) or, with <code class="docutils literal notranslate"><span class="pre">sum_to_one=False</span></code>, without it (non-negative least squares). The endmember spectra in the columns of <code class="docutils literal notranslate"><span class="pre">E</span></code> are synthetic, drawn from the seed, and shared by every solve, so <code class="docutils literal notranslate"><span class="pre">P</span> <span class="pre">=</span> <span class="pre">E'E</span></code> is fixed and only <code class="docutils literal notranslate"><span class="pre">q</span> <span class="pre">=</span> <span class="pre">-E'y</span></code> changes with the pixel spectrum <code class="docutils literal notranslate"><span class="pre">y</span></code>. With the budget, the box is <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">a</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code> (the upper bound follows from the other constraints) and the constraints have the shape of the long-only portfolio’s, a box and one budget row, so <code class="docutils literal notranslate"><span class="pre">FastGradient</span></code> runs the family unchanged.</p></li>
@@ -284,7 +300,8 @@
 <p>The full documentation is at
 <a class="reference external" href="https://dau-dev.github.io/dau-optimizer/">dau-dev.github.io/dau-optimizer</a>.</p>
 <ul class="simple">
-<li><p><strong>Reference</strong>: <a class="reference internal" href="docs/src/reference/commands.html"><span class="std std-doc">Commands</span></a> lists the options of the four command-line modules.</p></li>
+<li><p><strong>Tutorial</strong>: <a class="reference internal" href="docs/src/tutorial/unmix-a-hyperspectral-image.html"><span class="std std-doc">Unmix a hyperspectral image</span></a> finds the inks in printed squares and checks them against the known mixtures.</p></li>
+<li><p><strong>Reference</strong>: <a class="reference internal" href="docs/src/reference/commands.html"><span class="std std-doc">Commands</span></a> lists the options of the five command-line modules.</p></li>
 <li><p><strong>How-to guides</strong>: <a class="reference internal" href="docs/src/how-to/develop.html"><span class="std std-doc">Develop and contribute</span></a>.</p></li>
 </ul>
 </section>
@@ -314,10 +331,10 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination"><span></span>
-  <a class="fd-pagination-card fd-pagination-next" href="docs/src/reference/commands.html" title="Next: Commands">
+  <a class="fd-pagination-card fd-pagination-next" href="docs/src/tutorial/unmix-a-hyperspectral-image.html" title="Next: Tutorial: unmix a hyperspectral image">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">Commands</span>
+      <span class="fd-pagination-title">Tutorial: unmix a hyperspectral image</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>

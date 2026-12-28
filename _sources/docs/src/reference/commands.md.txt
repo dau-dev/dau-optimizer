@@ -1,6 +1,6 @@
 # Commands
 
-The package has four command-line modules, run with `python -m`. Each prints
+The package has five command-line modules, run with `python -m`. Each prints
 Markdown tables to standard output.
 
 ## `python -m dau_optimizer.envelope`
@@ -122,3 +122,35 @@ Times host solvers on the large long-only portfolio families. `MODE` is one of:
 | `--json`      | none         | file to which results are appended as JSON lines |
 
 skfolio, used by the `skfolio` forms, and numba come with the `bench` extra.
+
+## `python -m dau_optimizer.unmixing IMAGE SPECTRA MAPS`
+
+Fits each pixel of a hyperspectral image as a non-negative combination of the
+spectra of known materials, and prints the mean fraction of each material over
+the image. The same function in Python is `dau_optimizer.unmixing.unmix`.
+
+| Argument       | Meaning                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `IMAGE`        | `.npy` file with the bands on its last axis                                                                                                      |
+| `SPECTRA`      | `.csv` file with a header row of material names, a column for each material and a row for each band, in the bands and units of the image         |
+| `MAPS`         | `.npz` file to write                                                                                                                             |
+| `--sum-to-one` | hold the coefficients of each pixel to a sum of one, which fits only an image lit like the spectra; without it their sum is the pixel brightness |
+
+`MAPS` contains these arrays, each map with the shape of the image without its
+bands:
+
+| Array        | Meaning                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| `materials`  | the names from the header of `SPECTRA`                                                     |
+| `fractions`  | the fraction of each material, on a last axis that sums to one                             |
+| `brightness` | the factor from the mixed material spectra to the pixel, 1 when it is lit like the spectra |
+| `residual`   | the root mean square over the bands of the pixel minus its fit, in the units of the image  |
+
+A pixel with a band that is not finite is NaN in the three maps, and a pixel of
+brightness 0 has NaN fractions.
+
+The spectra must be linearly independent, so there can be no more materials than
+bands. A material that is not in `SPECTRA` raises the residual or is counted as
+the materials it resembles.
+Without `--sum-to-one`, a dark material left out of `SPECTRA` lowers the
+brightness, as shade does.

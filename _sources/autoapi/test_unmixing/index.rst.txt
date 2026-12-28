@@ -1,0 +1,72 @@
+test_unmixing
+=============
+
+.. py:module:: test_unmixing
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_unmixing._checkerboard
+   test_unmixing._scene
+   test_unmixing.test_matches_clarabel
+   test_unmixing.test_every_pixel_is_optimal
+   test_unmixing.test_recovers_the_printed_fractions_under_any_light
+   test_unmixing.test_brightness_scales_and_fractions_do_not
+   test_unmixing.test_residual_is_the_root_mean_square_over_the_bands
+   test_unmixing.test_a_pixel_without_data_is_nan_and_leaves_the_others_alone
+   test_unmixing.test_a_black_pixel_has_no_fractions
+   test_unmixing.test_a_large_image_equals_its_pieces
+   test_unmixing.test_integer_images_are_accepted
+   test_unmixing.test_mismatched_bands_are_refused
+   test_unmixing.test_spectra_that_do_not_determine_the_fractions_are_refused
+   test_unmixing.test_command_writes_the_maps
+
+
+Module Contents
+---------------
+
+.. py:function:: _checkerboard()
+
+   The averaged squares of the checkerboard dataset (Haijen, Koirala and
+   Scheunders, doi.org/10.5281/zenodo.15632215, CC BY 4.0) as a 7 by 14
+   image, one row per light angle and one column per printed mixture, with
+   the spectra of the three inks and the printed fractions.
+
+
+.. py:function:: _scene(materials, pixels, bands=60, seed=0)
+
+   Pixels that are far from any mixture, so that most fractions are zero.
+
+
+.. py:function:: test_matches_clarabel(materials, sum_to_one)
+
+.. py:function:: test_every_pixel_is_optimal(materials, sum_to_one)
+
+   The optimality conditions of the convex problem, which only the
+   minimum satisfies: the gradient is equal across the materials present
+   (zero without the sum constraint) and no smaller for the others.
+
+
+.. py:function:: test_recovers_the_printed_fractions_under_any_light()
+
+.. py:function:: test_brightness_scales_and_fractions_do_not()
+
+.. py:function:: test_residual_is_the_root_mean_square_over_the_bands()
+
+.. py:function:: test_a_pixel_without_data_is_nan_and_leaves_the_others_alone()
+
+.. py:function:: test_a_black_pixel_has_no_fractions()
+
+.. py:function:: test_a_large_image_equals_its_pieces()
+
+.. py:function:: test_integer_images_are_accepted(sum_to_one)
+
+.. py:function:: test_mismatched_bands_are_refused()
+
+.. py:function:: test_spectra_that_do_not_determine_the_fractions_are_refused()
+
+.. py:function:: test_command_writes_the_maps(tmp_path, capsys)
+

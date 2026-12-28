@@ -1,0 +1,78 @@
+dau_optimizer.unmixing
+======================
+
+.. py:module:: dau_optimizer.unmixing
+
+.. autoapi-nested-parse::
+
+   Unmix a hyperspectral image: how much of each material is in each pixel.
+
+   :func:`unmix` takes an image with a spectrum per pixel and the spectra of the
+   materials in the scene, and fits each pixel as a non-negative combination of
+   those spectra. It is the problem of :class:`~dau_optimizer.problems.Unmixing`
+   for an image of your own, solved exactly.
+
+   The solver is an active-set method run on many pixels at once. Each pixel
+   keeps the set of materials present in it, and the pixels with the same set
+   share one least-squares factorization per round. An image has many more
+   pixels than sets when the materials are few.
+
+   ``python -m dau_optimizer.unmixing image.npy spectra.csv maps.npz`` does the
+   same for files.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.unmixing.Unmixed
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_optimizer.unmixing.unmix
+
+
+Module Contents
+---------------
+
+.. py:class:: Unmixed
+
+   The maps of an image, each with the image's shape without its bands.
+
+   ``fractions`` has a last axis of materials and sums to one over it.
+   ``brightness`` multiplies the fractions to give the fitted combination:
+   1 is as bright as the material spectra. ``residual`` is the root mean
+   square over the bands of the pixel minus its fit. All three are NaN where
+   the pixel has a band that is not finite, and ``fractions`` is NaN where
+   ``brightness`` is 0.
+
+
+   .. py:attribute:: fractions
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: brightness
+      :type:  numpy.ndarray
+
+
+   .. py:attribute:: residual
+      :type:  numpy.ndarray
+
+
+.. py:function:: unmix(image: numpy.ndarray, spectra: numpy.ndarray, sum_to_one: bool = False) -> Unmixed
+
+   Fit each pixel of ``image`` as a non-negative combination of ``spectra``.
+
+   ``image`` is ``(..., bands)`` and ``spectra`` ``(materials, bands)``, in
+   the same units. The coefficients of a pixel are its brightness times its
+   fractions, so a shaded pixel keeps its fractions. With ``sum_to_one`` the
+   coefficients are held to a sum of one and the brightness is 1, which fits
+   only an image lit like the spectra.
+
+

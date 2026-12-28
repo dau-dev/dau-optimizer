@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="Develop and contribute" href="../how-to/develop.html" />
-    <link rel="prev" title="dau optimizer" href="../../../index.html" />
+    <link rel="prev" title="Tutorial: unmix a hyperspectral image" href="../tutorial/unmix-a-hyperspectral-image.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -77,6 +77,11 @@
     <div class="fd-sidebar-group">
       
 <ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tutorial/unmix-a-hyperspectral-image.html">
+      <span class="fd-link-text">Tutorial: unmix a hyperspectral image</span>
+    </a>
+  </li>
   <li class="fd-tree-item">
     <a class="fd-link fd-current" href="#">
       <span class="fd-link-text">Commands</span>
@@ -177,12 +182,22 @@
       <span class="fd-link-text">dau_optimizer.solver</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_optimizer/unmixing/index.html">
+      <span class="fd-link-text">dau_optimizer.unmixing</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_problems/index.html">
       <span class="fd-link-text">test_problems</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_unmixing/index.html">
+      <span class="fd-link-text">test_unmixing</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -229,6 +244,9 @@
   <li class="fd-toc-item" data-depth="1">
     <a href="#python-m-dau-optimizer-large-portfolio-mode">python -m dau_optimizer.large_portfolio MODE</a>
   </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#python-m-dau-optimizer-unmixing-image-spectra-maps">python -m dau_optimizer.unmixing IMAGE SPECTRA MAPS</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -238,7 +256,7 @@
       <div class="fd-prose">
   <section class="tex2jax_ignore mathjax_ignore" id="commands">
 <h1>Commands<a class="headerlink" href="#commands" title="Link to this heading">¶</a></h1>
-<p>The package has four command-line modules, run with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span></code>. Each prints
+<p>The package has five command-line modules, run with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span></code>. Each prints
 Markdown tables to standard output.</p>
 <section id="python-m-dau-optimizer-envelope">
 <h2><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.envelope</span></code><a class="headerlink" href="#python-m-dau-optimizer-envelope" title="Link to this heading">¶</a></h2>
@@ -539,16 +557,73 @@ state <code class="docutils literal notranslate"><span class="pre">bandwidth_byt
 </table>
 <p>skfolio, used by the <code class="docutils literal notranslate"><span class="pre">skfolio</span></code> forms, and numba come with the <code class="docutils literal notranslate"><span class="pre">bench</span></code> extra.</p>
 </section>
+<section id="python-m-dau-optimizer-unmixing-image-spectra-maps">
+<h2><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">dau_optimizer.unmixing</span> <span class="pre">IMAGE</span> <span class="pre">SPECTRA</span> <span class="pre">MAPS</span></code><a class="headerlink" href="#python-m-dau-optimizer-unmixing-image-spectra-maps" title="Link to this heading">¶</a></h2>
+<p>Fits each pixel of a hyperspectral image as a non-negative combination of the
+spectra of known materials, and prints the mean fraction of each material over
+the image. The same function in Python is <code class="docutils literal notranslate"><span class="pre">dau_optimizer.unmixing.unmix</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">IMAGE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.npy</span></code> file with the bands on its last axis</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SPECTRA</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.csv</span></code> file with a header row of material names, a column for each material and a row for each band, in the bands and units of the image</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MAPS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">.npz</span></code> file to write</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--sum-to-one</span></code></p></td>
+<td><p>hold the coefficients of each pixel to a sum of one, which fits only an image lit like the spectra; without it their sum is the pixel brightness</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">MAPS</span></code> contains these arrays, each map with the shape of the image without its
+bands:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Array</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">materials</span></code></p></td>
+<td><p>the names from the header of <code class="docutils literal notranslate"><span class="pre">SPECTRA</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">fractions</span></code></p></td>
+<td><p>the fraction of each material, on a last axis that sums to one</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">brightness</span></code></p></td>
+<td><p>the factor from the mixed material spectra to the pixel, 1 when it is lit like the spectra</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">residual</span></code></p></td>
+<td><p>the root mean square over the bands of the pixel minus its fit, in the units of the image</p></td>
+</tr>
+</tbody>
+</table>
+<p>A pixel with a band that is not finite is NaN in the three maps, and a pixel of
+brightness 0 has NaN fractions.</p>
+<p>The spectra must be linearly independent, so there can be no more materials than
+bands. A material that is not in <code class="docutils literal notranslate"><span class="pre">SPECTRA</span></code> raises the residual or is counted as
+the materials it resembles.
+Without <code class="docutils literal notranslate"><span class="pre">--sum-to-one</span></code>, a dark material left out of <code class="docutils literal notranslate"><span class="pre">SPECTRA</span></code> lowers the
+brightness, as shade does.</p>
+</section>
 </section>
 
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination">
-  <a class="fd-pagination-card fd-pagination-prev" href="../../../index.html" title="Previous: dau optimizer">
+  <a class="fd-pagination-card fd-pagination-prev" href="../tutorial/unmix-a-hyperspectral-image.html" title="Previous: Tutorial: unmix a hyperspectral image">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Previous</span>
-      <span class="fd-pagination-title">dau optimizer</span>
+      <span class="fd-pagination-title">Tutorial: unmix a hyperspectral image</span>
     </span>
   </a>
   <a class="fd-pagination-card fd-pagination-next" href="../how-to/develop.html" title="Next: Develop and contribute">
@@ -588,6 +663,9 @@ state <code class="docutils literal notranslate"><span class="pre">bandwidth_byt
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#python-m-dau-optimizer-large-portfolio-mode">python -m dau_optimizer.large_portfolio MODE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#python-m-dau-optimizer-unmixing-image-spectra-maps">python -m dau_optimizer.unmixing IMAGE SPECTRA MAPS</a>
   </li>
 </ul>
 
