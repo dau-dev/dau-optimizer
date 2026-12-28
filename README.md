@@ -13,6 +13,7 @@ Batched convex optimization on dau FPGA cards
 
 This release has no card path. It contains:
 
+- `dau_optimizer.unmixing`, which unmixes a hyperspectral image of your own. `unmix(image, spectra)` fits each pixel as a non-negative combination of the material spectra you give it, and returns the fraction of each material, the brightness and the residual as maps. It solves each pixel exactly with an active-set method in NumPy. `python -m dau_optimizer.unmixing` does the same for files.
 - Problem families with a seed. Each gives the canonical QP `minimize 1/2 x'Px + q'x subject to l <= Ax <= u` and a CVXPY problem whose per-solve values are `cp.Parameter`s.
   - `Unmixing`, linear spectral unmixing of one pixel: `minimize 1/2 ||E a - y||^2` over the abundances `a >= 0`, with `sum(a) == 1` (fully constrained least squares) or, with `sum_to_one=False`, without it (non-negative least squares). The endmember spectra in the columns of `E` are synthetic, drawn from the seed, and shared by every solve, so `P = E'E` is fixed and only `q = -E'y` changes with the pixel spectrum `y`. With the budget, the box is `0 <= a <= 1` (the upper bound follows from the other constraints) and the constraints have the shape of the long-only portfolio's, a box and one budget row, so `FastGradient` runs the family unchanged.
   - `MPC`, a linear MPC with box constraints on states and inputs.
@@ -54,7 +55,8 @@ Not supported: second-order, exponential, power and semidefinite cones, integer 
 The full documentation is at
 [dau-dev.github.io/dau-optimizer](https://dau-dev.github.io/dau-optimizer/).
 
-- **Reference**: [Commands](docs/src/reference/commands.md) lists the options of the four command-line modules.
+- **Tutorial**: [Unmix a hyperspectral image](docs/src/tutorial/unmix-a-hyperspectral-image.md) finds the inks in printed squares and checks them against the known mixtures.
+- **Reference**: [Commands](docs/src/reference/commands.md) lists the options of the five command-line modules.
 - **How-to guides**: [Develop and contribute](docs/src/how-to/develop.md).
 
 ## Installation
