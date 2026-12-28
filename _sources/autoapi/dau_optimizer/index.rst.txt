@@ -61,7 +61,7 @@ Package Contents
 ----------------
 
 .. py:data:: __version__
-   :value: '0.0.0'
+   :value: '0.0.1'
 
 
 .. py:class:: FixedPoint(word_bits: int, fractional_bits: int)
