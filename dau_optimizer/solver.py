@@ -60,6 +60,13 @@ class DAU(QpSolver):
         )
         return self.method.solve(qp)
 
+    def status(self, solution: Solution) -> str:
+        """Classify a host solve using the same tolerance as CVXPY inversion."""
+        if solution.overflow:
+            return s.SOLVER_ERROR
+        converged = max(solution.primal_residual, solution.dual_residual) <= self.tolerance
+        return s.OPTIMAL if converged else s.OPTIMAL_INACCURATE
+
     def invert(self, solution: Solution, inverse_data) -> CvxpySolution:
         attr = {
             s.NUM_ITERS: solution.iterations,
@@ -71,14 +78,14 @@ class DAU(QpSolver):
                 "overflow": solution.overflow,
             },
         }
-        if solution.overflow:
-            return failure_solution(s.SOLVER_ERROR, attr)
-        converged = max(solution.primal_residual, solution.dual_residual) <= self.tolerance
+        status = self.status(solution)
+        if status == s.SOLVER_ERROR:
+            return failure_solution(status, attr)
         n_eq = inverse_data[self.DIMS].zero
         duals = utilities.get_dual_values(solution.y[:n_eq], utilities.extract_dual_value, inverse_data[self.EQ_CONSTR])
         duals.update(utilities.get_dual_values(solution.y[n_eq:], utilities.extract_dual_value, inverse_data[self.NEQ_CONSTR]))
         return CvxpySolution(
-            s.OPTIMAL if converged else s.OPTIMAL_INACCURATE,
+            status,
             solution.objective + inverse_data[s.OFFSET],
             {self.VAR_ID: solution.x},
             duals,
