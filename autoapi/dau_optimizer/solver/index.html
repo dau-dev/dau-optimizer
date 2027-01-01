@@ -128,6 +128,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../test_grouped/index.html">
+      <span class="fd-link-text">test_grouped</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder" open>
       <summary class="fd-folder-summary" title="Toggle section: dau_optimizer">
         <a class="fd-link" href="../index.html">
@@ -155,6 +160,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../golden/index.html">
       <span class="fd-link-text">dau_optimizer.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../grouped/index.html">
+      <span class="fd-link-text">dau_optimizer.grouped</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -257,6 +267,9 @@
     <a href="#dau_optimizer.solver.DAU.solve_via_data">DAU.solve_via_data()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.solver.DAU.status">DAU.status()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.solver.DAU.invert">DAU.invert()</a>
   </li>
 </ul>
@@ -344,6 +357,12 @@ will reduce <cite>problem</cite> and return an equivalent one.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="dau_optimizer.solver.DAU.status">
+<span class="sig-name descname"><span class="pre">status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solution</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../golden/index.html#dau_optimizer.golden.Solution" title="dau_optimizer.golden.Solution"><span class="pre">dau_optimizer.golden.Solution</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/solver.html#DAU.status"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.solver.DAU.status" title="Link to this definition">¶</a></dt>
+<dd><p>Classify a host solve using the same tolerance as CVXPY inversion.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="dau_optimizer.solver.DAU.invert">
 <span class="sig-name descname"><span class="pre">invert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">solution</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../golden/index.html#dau_optimizer.golden.Solution" title="dau_optimizer.golden.Solution"><span class="pre">dau_optimizer.golden.Solution</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">inverse_data</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">cvxpy.reductions.solution.Solution</span></span></span><a class="reference internal" href="../../../_modules/dau_optimizer/solver.html#DAU.invert"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.solver.DAU.invert" title="Link to this definition">¶</a></dt>
 <dd><p>Returns a solution to the original problem given the inverse_data.</p>
@@ -427,6 +446,9 @@ will reduce <cite>problem</cite> and return an equivalent one.</p>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.solver.DAU.solve_via_data">DAU.solve_via_data()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_optimizer.solver.DAU.status">DAU.status()</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_optimizer.solver.DAU.invert">DAU.invert()</a>

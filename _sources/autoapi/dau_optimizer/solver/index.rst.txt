@@ -78,6 +78,12 @@ Module Contents
 
 
 
+   .. py:method:: status(solution: dau_optimizer.golden.Solution) -> str
+
+      Classify a host solve using the same tolerance as CVXPY inversion.
+
+
+
    .. py:method:: invert(solution: dau_optimizer.golden.Solution, inverse_data) -> cvxpy.reductions.solution.Solution
 
       Returns a solution to the original problem given the inverse_data.

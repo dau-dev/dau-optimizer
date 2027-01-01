@@ -11,6 +11,7 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/test_bench/index
    /autoapi/test_solver/index
    /autoapi/test_golden/index
+   /autoapi/test_grouped/index
    /autoapi/dau_optimizer/index
    /autoapi/test_problems/index
    /autoapi/test_unmixing/index

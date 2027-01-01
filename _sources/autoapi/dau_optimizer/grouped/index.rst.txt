@@ -1,0 +1,63 @@
+dau_optimizer.grouped
+=====================
+
+.. py:module:: dau_optimizer.grouped
+
+.. autoapi-nested-parse::
+
+   One independent quadratic program per key, on arrays or in a Polars aggregation.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_optimizer.grouped.GroupResult
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_optimizer.grouped.least_squares
+   dau_optimizer.grouped.solve_grouped
+   dau_optimizer.grouped.solve_expr
+
+
+Module Contents
+---------------
+
+.. py:class:: GroupResult
+
+   The solver status and the iterate, including residuals and overflow.
+
+
+   .. py:attribute:: status
+      :type:  str
+
+
+   .. py:attribute:: solution
+      :type:  dau_optimizer.golden.Solution
+
+
+.. py:function:: least_squares(target: numpy.ndarray, *features: numpy.ndarray) -> dau_optimizer.problems.QP
+
+   Minimize half the mean squared error, omitting the constant term. No implicit intercept.
+
+
+.. py:function:: solve_grouped(keys: collections.abc.Iterable[collections.abc.Hashable], problem: collections.abc.Callable[..., dau_optimizer.problems.QP], *columns: numpy.ndarray, solver: dau_optimizer.solver.DAU | None = None, workers: int = 1) -> dict[collections.abc.Hashable, GroupResult]
+
+   Pass each key's columns to ``problem`` in input order. Return keys in first-seen order.
+
+   Only independent groups may run concurrently. Each worker builds and solves
+   one complete QP at a time, including all of its dependent iterations.
+
+
+.. py:function:: solve_expr(problem: collections.abc.Callable[..., dau_optimizer.problems.QP], *columns: str | polars.Expr, solver: dau_optimizer.solver.DAU | None = None) -> polars.Expr
+
+   Polars group aggregation returning a struct with decision vector x and status.
+
+

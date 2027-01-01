@@ -127,6 +127,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_grouped/index.html">
+      <span class="fd-link-text">test_grouped</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder">
       <summary class="fd-folder-summary" title="Toggle section: dau_optimizer">
         <a class="fd-link" href="autoapi/dau_optimizer/index.html">
@@ -154,6 +159,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_optimizer/golden/index.html">
       <span class="fd-link-text">dau_optimizer.golden</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_optimizer/grouped/index.html">
+      <span class="fd-link-text">dau_optimizer.grouped</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -232,6 +242,9 @@
     <a href="#overview">Overview</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#grouped-solves">Grouped solves</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#documentation">Documentation</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
@@ -295,6 +308,30 @@
 <p>Supported: QPs with a positive semidefinite objective and linear equality and inequality constraints, through <code class="docutils literal notranslate"><span class="pre">DAU</span></code> or directly as a <code class="docutils literal notranslate"><span class="pre">QP</span></code>. <code class="docutils literal notranslate"><span class="pre">FastGradient</span></code> also needs a positive definite <code class="docutils literal notranslate"><span class="pre">P</span></code> and constraints that are a box, optionally with one budget row.</p>
 <p>Not supported: second-order, exponential, power and semidefinite cones, integer variables, warm starts, adaptive step sizes, convergence tests (every solve runs its full iteration count) and gradients of the solution.</p>
 </section>
+<section id="grouped-solves">
+<h2>Grouped solves<a class="headerlink" href="#grouped-solves" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">solve_grouped</span></code> collects observations by key in first-seen order. It calls the problem builder once per key with NumPy columns in input order. The builder returns a <code class="docutils literal notranslate"><span class="pre">QP</span></code>. The default solver is <code class="docutils literal notranslate"><span class="pre">DAU()</span></code> on the CPU. <code class="docutils literal notranslate"><span class="pre">workers</span></code> defaults to one. With multiple workers the groups must be independent, since each worker builds and solves a complete problem.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">least_squares</span><span class="p">,</span> <span class="n">solve_grouped</span>
+
+<span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"b"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">12</span><span class="p">])</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
+<span class="n">fits</span> <span class="o">=</span> <span class="n">solve_grouped</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">least_squares</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">fits</span><span class="p">[</span><span class="s2">"b"</span><span class="p">]</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">fits</span><span class="p">[</span><span class="s2">"b"</span><span class="p">]</span><span class="o">.</span><span class="n">solution</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">least_squares(y,</span> <span class="pre">*features)</span></code> fits one coefficient per feature in argument order. It requires finite observations and adds no intercept. The objective omits the constant term in half the mean squared error.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">polars</span></code> extra provides the dependency for <code class="docutils literal notranslate"><span class="pre">solve_expr</span></code>. Polars evaluates the input expressions and calls the same builder and CPU solver per group. The result is a struct with a decision vector <code class="docutils literal notranslate"><span class="pre">x</span></code> and a <code class="docutils literal notranslate"><span class="pre">status</span></code> string. Overflow gives a null vector and <code class="docutils literal notranslate"><span class="pre">solver_error</span></code> for that group.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">solve_expr</span>
+
+<span class="n">frame</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"key"</span><span class="p">:</span> <span class="n">keys</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">:</span> <span class="n">x</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">:</span> <span class="n">y</span><span class="p">})</span>
+<span class="n">fit</span> <span class="o">=</span> <span class="n">solve_expr</span><span class="p">(</span><span class="n">least_squares</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"x"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">frame</span><span class="o">.</span><span class="n">group_by</span><span class="p">(</span><span class="s2">"key"</span><span class="p">,</span> <span class="n">maintain_order</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"fit"</span><span class="p">))</span><span class="o">.</span><span class="n">unnest</span><span class="p">(</span><span class="s2">"fit"</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
 <section id="documentation">
 <h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h2>
 <p>The full documentation is at
@@ -356,6 +393,9 @@ pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </s
     </svg><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
     <a href="#overview">Overview</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#grouped-solves">Grouped solves</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#documentation">Documentation</a>

@@ -14,6 +14,7 @@ Submodules
    /autoapi/dau_optimizer/bench/index
    /autoapi/dau_optimizer/envelope/index
    /autoapi/dau_optimizer/golden/index
+   /autoapi/dau_optimizer/grouped/index
    /autoapi/dau_optimizer/large_portfolio/index
    /autoapi/dau_optimizer/model/index
    /autoapi/dau_optimizer/problems/index
@@ -40,6 +41,7 @@ Classes
    dau_optimizer.ADMM
    dau_optimizer.FastGradient
    dau_optimizer.Solution
+   dau_optimizer.GroupResult
    dau_optimizer.MPC
    dau_optimizer.QP
    dau_optimizer.CondensedMPC
@@ -55,6 +57,9 @@ Functions
 
 .. autoapisummary::
 
+   dau_optimizer.least_squares
+   dau_optimizer.solve_expr
+   dau_optimizer.solve_grouped
    dau_optimizer.assign
 
 
@@ -346,6 +351,37 @@ Package Contents
 
    .. py:attribute:: iterations
       :type:  int
+
+
+.. py:class:: GroupResult
+
+   The solver status and the iterate, including residuals and overflow.
+
+
+   .. py:attribute:: status
+      :type:  str
+
+
+   .. py:attribute:: solution
+      :type:  dau_optimizer.golden.Solution
+
+
+.. py:function:: least_squares(target: numpy.ndarray, *features: numpy.ndarray) -> dau_optimizer.problems.QP
+
+   Minimize half the mean squared error, omitting the constant term. No implicit intercept.
+
+
+.. py:function:: solve_expr(problem: collections.abc.Callable[..., dau_optimizer.problems.QP], *columns: str | polars.Expr, solver: dau_optimizer.solver.DAU | None = None) -> polars.Expr
+
+   Polars group aggregation returning a struct with decision vector x and status.
+
+
+.. py:function:: solve_grouped(keys: collections.abc.Iterable[collections.abc.Hashable], problem: collections.abc.Callable[..., dau_optimizer.problems.QP], *columns: numpy.ndarray, solver: dau_optimizer.solver.DAU | None = None, workers: int = 1) -> dict[collections.abc.Hashable, GroupResult]
+
+   Pass each key's columns to ``problem`` in input order. Return keys in first-seen order.
+
+   Only independent groups may run concurrently. Each worker builds and solves
+   one complete QP at a time, including all of its dependent iterations.
 
 
 .. py:class:: MPC
@@ -933,6 +969,12 @@ Package Contents
 
       Solve a problem represented by data returned from apply.
 
+
+
+
+   .. py:method:: status(solution: dau_optimizer.golden.Solution) -> str
+
+      Classify a host solve using the same tolerance as CVXPY inversion.
 
 
 
