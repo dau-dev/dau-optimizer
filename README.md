@@ -67,7 +67,9 @@ print(fits["b"].status, fits["b"].solution.x)
 
 `least_squares(y, *features)` fits one coefficient per feature in argument order. It requires finite observations and adds no intercept. The objective omits the constant term in half the mean squared error.
 
-The `polars` extra provides the dependency for `solve_expr`. Polars evaluates the input expressions and calls the same builder and CPU solver per group. The result is a struct with a decision vector `x` and a `status` string. Overflow gives a null vector and `solver_error` for that group.
+The `polars` extra provides the dependency for `solve_expr`. Polars evaluates the input expressions and calls the same builder and CPU solver per group. The result is a struct with a decision vector `x` and a `status` string. Overflow gives a null vector and `solver_error` for that group. Both functions give the same vector and status for a group. Polars solves rows with a null key as one group, while `solve_grouped` rejects a missing key.
+
+Every grouped solve runs on the CPU, and `solve_grouped` does not need Polars. No operation can run on a card yet. Each group is one dependent solve, so work can be divided between workers or devices only at group boundaries.
 
 ```python
 import polars as pl

@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from threading import Barrier
 
 import cvxpy as cp
@@ -46,6 +48,41 @@ def test_expression_and_arrays_report_the_same_fit_per_group():
         assert results[key].status == status == cp.OPTIMAL
         np.testing.assert_allclose(point, expected, atol=1e-4)
         np.testing.assert_array_equal(point, results[key].solution.x)
+
+
+@pytest.mark.parametrize("engine", ["in-memory", "streaming"])
+def test_interleaved_pixels_are_solved_whole_and_alike_by_both_paths(engine):
+    family = Unmixing(endmembers=3, bands=8)
+    spectra = [family.sample(i)["y"] for i in range(12)]
+    spectra[5] = spectra[5] * 1e4
+    order = np.random.default_rng(0).permutation(len(spectra))
+    keys = np.tile(order, family.bands)
+    y = np.array([spectra[k][band] for band in range(family.bands) for k in order])
+    sizes = []
+
+    def problem(y):
+        sizes.append(len(y))
+        return family.qp({"y": y})
+
+    solver = DAU(iterations=200)
+    arrays = solve_grouped(keys, problem, y, solver=solver, workers=3)
+    assert list(arrays) == order.tolist()
+    assert sizes == [family.bands] * len(spectra)
+    sizes.clear()
+    frame = pl.concat([pl.DataFrame({"k": keys[i : i + 7], "y": y[i : i + 7]}) for i in range(0, len(y), 7)], rechunk=False)
+    fit = solve_expr(problem, "y", solver=solver)
+    answer = frame.lazy().group_by("k", maintain_order=True).agg(fit.alias("fit")).unnest("fit").collect(engine=engine)
+    assert sizes == [family.bands] * len(spectra)
+    assert answer["k"].to_list() == order.tolist()
+    for key, point, status in answer.iter_rows():
+        assert status == arrays[key].status == (cp.SOLVER_ERROR if key == 5 else cp.OPTIMAL)
+        assert point == (None if key == 5 else arrays[key].solution.x.tolist())
+
+
+def test_arrays_solve_without_polars_installed():
+    script = "import sys; sys.modules['polars'] = None; import numpy as np; from dau_optimizer import least_squares, solve_grouped; print(solve_grouped([1], least_squares, np.ones(1), np.ones(1))[1].status)"
+    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True)
+    assert result.stdout.strip() == cp.OPTIMAL
 
 
 def test_overflow_and_inaccurate_results_are_local_to_each_group():
