@@ -40,6 +40,9 @@ dependencies = [
 polars = [
     "polars>=1.38.1,<3",
 ]
+scheduler = [
+    "dau-scheduler>=0.5.0",
+]
 bench = [
     "moreau",
     "numba",
@@ -51,6 +54,7 @@ develop = [
     "check-dist",
     "codespell",
     "dau-build>=0.30",
+    "dau-scheduler>=0.5.0",
     "hatchling",
     "mdformat",
     "mdformat-myst",
