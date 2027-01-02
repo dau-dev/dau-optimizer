@@ -11,6 +11,8 @@ Functions
 
    test_grouped.test_workers_receive_complete_problems_in_observation_order
    test_grouped.test_expression_and_arrays_report_the_same_fit_per_group
+   test_grouped.test_interleaved_pixels_are_solved_whole_and_alike_by_both_paths
+   test_grouped.test_arrays_solve_without_polars_installed
    test_grouped.test_overflow_and_inaccurate_results_are_local_to_each_group
    test_grouped.test_group_inputs_must_align_before_launching_a_solve
 
@@ -21,6 +23,10 @@ Module Contents
 .. py:function:: test_workers_receive_complete_problems_in_observation_order()
 
 .. py:function:: test_expression_and_arrays_report_the_same_fit_per_group()
+
+.. py:function:: test_interleaved_pixels_are_solved_whole_and_alike_by_both_paths(engine)
+
+.. py:function:: test_arrays_solve_without_polars_installed()
 
 .. py:function:: test_overflow_and_inaccurate_results_are_local_to_each_group()
 
