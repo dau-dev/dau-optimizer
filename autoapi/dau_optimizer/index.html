@@ -211,6 +211,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../test_grouped_split/index.html">
+      <span class="fd-link-text">test_grouped_split</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../test_large_portfolio/index.html">
       <span class="fd-link-text">test_large_portfolio</span>
     </a>
@@ -427,6 +432,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.solve_grouped">solve_grouped()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.solve_grouped_split">solve_grouped_split()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.MPC">MPC</a>
@@ -833,7 +841,10 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.solve_grouped" title="dau_optimizer.solve_grouped"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solve_grouped</span></code></a>(keys, problem, *columns[, solver, workers]) → dict[collections.abc.Hashable, GroupResult]</p></td>
 <td><p>Pass each key's columns to <code class="docutils literal notranslate"><span class="pre">problem</span></code> in input order. Return keys in first-seen order.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.assign" title="dau_optimizer.assign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign</span></code></a>(problem, values) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_optimizer.solve_grouped_split" title="dau_optimizer.solve_grouped_split"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solve_grouped_split</span></code></a>(keys, problem, *columns, split, ...) → dict[collections.abc.Hashable, GroupResult]</p></td>
+<td><p><a class="reference internal" href="#dau_optimizer.solve_grouped" title="dau_optimizer.solve_grouped"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_grouped()</span></code></a> with the groups divided between two solvers by <code class="docutils literal notranslate"><span class="pre">dau_scheduler.execute_split</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_optimizer.assign" title="dau_optimizer.assign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">assign</span></code></a>(problem, values) → None</p></td>
 <td><p>Set the problem's parameters from a <code class="xref py py-meth docutils literal notranslate"><span class="pre">sample()</span></code> dict.</p></td>
 </tr>
 </tbody>
@@ -1199,6 +1210,20 @@ data that did not fit the format.</p>
 <dd><p>Pass each key’s columns to <code class="docutils literal notranslate"><span class="pre">problem</span></code> in input order. Return keys in first-seen order.</p>
 <p>Only independent groups may run concurrently. Each worker builds and solves
 one complete QP at a time, including all of its dependent iterations.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_optimizer.solve_grouped_split">
+<span class="sig-prename descclassname"><span class="pre">dau_optimizer.</span></span><span class="sig-name descname"><span class="pre">solve_grouped_split</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keys</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Hashable</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">problem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="problems/index.html#dau_optimizer.problems.QP" title="dau_optimizer.problems.QP"><span class="pre">dau_optimizer.problems.QP</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dau_scheduler.WorkSplit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">host</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="solver/index.html#dau_optimizer.solver.DAU" title="dau_optimizer.solver.DAU"><span class="pre">dau_optimizer.solver.DAU</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="solver/index.html#dau_optimizer.solver.DAU" title="dau_optimizer.solver.DAU"><span class="pre">dau_optimizer.solver.DAU</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">collections.abc.Hashable</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="#dau_optimizer.GroupResult" title="dau_optimizer.GroupResult"><span class="pre">GroupResult</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../_modules/dau_optimizer/grouped.html#solve_grouped_split"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_optimizer.solve_grouped_split" title="Link to this definition">¶</a></dt>
+<dd><p><a class="reference internal" href="#dau_optimizer.solve_grouped" title="dau_optimizer.solve_grouped"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_grouped()</span></code></a> with the groups divided between two solvers by <code class="docutils literal notranslate"><span class="pre">dau_scheduler.execute_split</span></code>.</p>
+<p>The unit of the split is one complete group, never an observation row:
+<code class="docutils literal notranslate"><span class="pre">device</span></code> solves the leading <code class="docutils literal notranslate"><span class="pre">split.device_share</span></code> of the groups in
+first-seen order, rounded to a whole group, and <code class="docutils literal notranslate"><span class="pre">host</span></code> the rest, at the
+same time. Keys keep first-seen order, and each group keeps its own
+status, so an overflow in one group is not a failure of the batch.
+A share strictly between 0 and 1 over a single group is refused before
+either solver runs, since one QP’s iterations depend on each other.
+Needs <code class="docutils literal notranslate"><span class="pre">dau-scheduler</span></code> (the <code class="docutils literal notranslate"><span class="pre">scheduler</span></code> extra).</p>
 </dd></dl>
 
 <dl class="py class">
@@ -2037,6 +2062,9 @@ will reduce <cite>problem</cite> and return an equivalent one.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.solve_grouped">solve_grouped()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_optimizer.solve_grouped_split">solve_grouped_split()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_optimizer.MPC">MPC</a>

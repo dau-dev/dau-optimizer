@@ -24,6 +24,7 @@ Functions
 
    dau_optimizer.grouped.least_squares
    dau_optimizer.grouped.solve_grouped
+   dau_optimizer.grouped.solve_grouped_split
    dau_optimizer.grouped.solve_expr
 
 
@@ -54,6 +55,20 @@ Module Contents
 
    Only independent groups may run concurrently. Each worker builds and solves
    one complete QP at a time, including all of its dependent iterations.
+
+
+.. py:function:: solve_grouped_split(keys: collections.abc.Iterable[collections.abc.Hashable], problem: collections.abc.Callable[..., dau_optimizer.problems.QP], *columns: numpy.ndarray, split: dau_scheduler.WorkSplit, host: dau_optimizer.solver.DAU, device: dau_optimizer.solver.DAU) -> dict[collections.abc.Hashable, GroupResult]
+
+   :func:`solve_grouped` with the groups divided between two solvers by ``dau_scheduler.execute_split``.
+
+   The unit of the split is one complete group, never an observation row:
+   ``device`` solves the leading ``split.device_share`` of the groups in
+   first-seen order, rounded to a whole group, and ``host`` the rest, at the
+   same time. Keys keep first-seen order, and each group keeps its own
+   status, so an overflow in one group is not a failure of the batch.
+   A share strictly between 0 and 1 over a single group is refused before
+   either solver runs, since one QP's iterations depend on each other.
+   Needs ``dau-scheduler`` (the ``scheduler`` extra).
 
 
 .. py:function:: solve_expr(problem: collections.abc.Callable[..., dau_optimizer.problems.QP], *columns: str | polars.Expr, solver: dau_optimizer.solver.DAU | None = None) -> polars.Expr

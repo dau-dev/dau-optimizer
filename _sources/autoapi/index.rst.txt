@@ -15,6 +15,7 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/dau_optimizer/index
    /autoapi/test_problems/index
    /autoapi/test_unmixing/index
+   /autoapi/test_grouped_split/index
    /autoapi/test_large_portfolio/index
 
 .. [#f1] Created with `sphinx-autoapi <https://github.com/readthedocs/sphinx-autoapi>`_

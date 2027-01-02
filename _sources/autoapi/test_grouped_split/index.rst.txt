@@ -1,0 +1,46 @@
+test_grouped_split
+==================
+
+.. py:module:: test_grouped_split
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_grouped_split._split
+   test_grouped_split._interleaved
+   test_grouped_split._same
+   test_grouped_split.test_leading_groups_go_whole_to_the_device_solver_and_keys_keep_first_seen_order
+   test_grouped_split.test_a_split_between_equal_solvers_matches_the_unsplit_solve
+   test_grouped_split.test_an_overflowing_group_keeps_its_status_and_the_others_keep_theirs
+   test_grouped_split.test_a_share_that_would_split_one_problem_is_refused_before_any_solve
+   test_grouped_split.test_split_inputs_are_checked_before_any_solve
+   test_grouped_split.test_the_package_imports_the_scheduler_only_for_a_split
+
+
+Module Contents
+---------------
+
+.. py:function:: _split(share: float) -> dau_scheduler.WorkSplit
+
+.. py:function:: _interleaved(sizes, seed=0)
+
+   Observations of len(sizes) groups, interleaved at random, with keys first seen in a shuffled order.
+
+
+.. py:function:: _same(result, expected)
+
+.. py:function:: test_leading_groups_go_whole_to_the_device_solver_and_keys_keep_first_seen_order()
+
+.. py:function:: test_a_split_between_equal_solvers_matches_the_unsplit_solve(share)
+
+.. py:function:: test_an_overflowing_group_keeps_its_status_and_the_others_keep_theirs(share)
+
+.. py:function:: test_a_share_that_would_split_one_problem_is_refused_before_any_solve()
+
+.. py:function:: test_split_inputs_are_checked_before_any_solve()
+
+.. py:function:: test_the_package_imports_the_scheduler_only_for_a_split()
+

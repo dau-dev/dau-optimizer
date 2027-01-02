@@ -615,6 +615,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_grouped_split/index.html">
+      <span class="fd-link-text">test_grouped_split</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_large_portfolio/index.html">
       <span class="fd-link-text">test_large_portfolio</span>
     </a>
@@ -669,8 +674,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dau_scheduler</span><span class="w"> </span><span class="kn">import</span> <span class="n">RowSource</span><span class="p">,</span> <span class="n">WorkSplit</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"GroupResult"</span><span class="p">,</span> <span class="s2">"least_squares"</span><span class="p">,</span> <span class="s2">"solve_expr"</span><span class="p">,</span> <span class="s2">"solve_grouped"</span><span class="p">)</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"GroupResult"</span><span class="p">,</span> <span class="s2">"least_squares"</span><span class="p">,</span> <span class="s2">"solve_expr"</span><span class="p">,</span> <span class="s2">"solve_grouped"</span><span class="p">,</span> <span class="s2">"solve_grouped_split"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="GroupResult">
@@ -715,15 +721,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">workers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"workers must be positive"</span><span class="p">)</span>
-    <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="n">size</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">keys</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">))</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">key</span><span class="p">)):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"missing group key"</span><span class="p">)</span>
-        <span class="n">groups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
-        <span class="n">size</span> <span class="o">+=</span> <span class="mi">1</span>
-    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">size</span><span class="p">,)</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected one-dimensional columns of the same length as keys"</span><span class="p">)</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">_groups</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">columns</span><span class="p">)</span>
     <span class="n">engine</span> <span class="o">=</span> <span class="n">solver</span> <span class="k">if</span> <span class="n">solver</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">DAU</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">solve</span><span class="p">(</span><span class="n">indices</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">GroupResult</span><span class="p">:</span>
@@ -733,6 +731,67 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">solve</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">indices</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
     <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">groups</span><span class="p">,</span> <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">solve</span><span class="p">,</span> <span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_groups</span><span class="p">(</span><span class="n">keys</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Hashable</span><span class="p">],</span> <span class="n">columns</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]:</span>
+    <span class="n">groups</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">keys</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">))</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">key</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"missing group key"</span><span class="p">)</span>
+        <span class="n">groups</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+        <span class="n">size</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">column</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="n">size</span><span class="p">,)</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">columns</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"expected one-dimensional columns of the same length as keys"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">groups</span>
+
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">_Arm</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""One arm of a split: solves each complete group it is handed, in order."""</span>
+
+    <span class="n">solver</span><span class="p">:</span> <span class="n">DAU</span>
+    <span class="n">problem</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">QP</span><span class="p">]</span>
+    <span class="n">columns</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+    <span class="n">row_granularity</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_query</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="n">groups</span><span class="p">:</span> <span class="n">RowSource</span><span class="p">,</span> <span class="n">_build</span><span class="p">:</span> <span class="n">RowSource</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">GroupResult</span><span class="p">]]:</span>
+        <span class="k">return</span> <span class="p">[(</span><span class="n">key</span><span class="p">,</span> <span class="n">_solve</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">problem</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">column</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span> <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">columns</span><span class="p">))))</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">indices</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">()]</span>
+
+
+<div class="viewcode-block" id="solve_grouped_split">
+<a class="viewcode-back" href="../../autoapi/dau_optimizer/index.html#dau_optimizer.grouped.solve_grouped_split">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_grouped_split</span><span class="p">(</span>
+    <span class="n">keys</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Hashable</span><span class="p">],</span> <span class="n">problem</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">QP</span><span class="p">],</span> <span class="o">*</span><span class="n">columns</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">split</span><span class="p">:</span> <span class="n">WorkSplit</span><span class="p">,</span> <span class="n">host</span><span class="p">:</span> <span class="n">DAU</span><span class="p">,</span> <span class="n">device</span><span class="p">:</span> <span class="n">DAU</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="n">Hashable</span><span class="p">,</span> <span class="n">GroupResult</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">""":func:`solve_grouped` with the groups divided between two solvers by ``dau_scheduler.execute_split``.</span>
+
+<span class="sd">    The unit of the split is one complete group, never an observation row:</span>
+<span class="sd">    ``device`` solves the leading ``split.device_share`` of the groups in</span>
+<span class="sd">    first-seen order, rounded to a whole group, and ``host`` the rest, at the</span>
+<span class="sd">    same time. Keys keep first-seen order, and each group keeps its own</span>
+<span class="sd">    status, so an overflow in one group is not a failure of the batch.</span>
+<span class="sd">    A share strictly between 0 and 1 over a single group is refused before</span>
+<span class="sd">    either solver runs, since one QP's iterations depend on each other.</span>
+<span class="sd">    Needs ``dau-scheduler`` (the ``scheduler`` extra).</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dau_scheduler</span><span class="w"> </span><span class="kn">import</span> <span class="n">MergeRule</span><span class="p">,</span> <span class="n">RowBatch</span><span class="p">,</span> <span class="n">SplitError</span><span class="p">,</span> <span class="n">execute_split</span>
+
+    <span class="n">split</span><span class="o">.</span><span class="n">check</span><span class="p">()</span>
+    <span class="n">groups</span> <span class="o">=</span> <span class="n">_groups</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">columns</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">groups</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="mf">0.0</span> <span class="o">&lt;</span> <span class="n">split</span><span class="o">.</span><span class="n">device_share</span> <span class="o">&lt;</span> <span class="mf">1.0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">SplitError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a share of </span><span class="si">{</span><span class="n">split</span><span class="o">.</span><span class="n">device_share</span><span class="si">}</span><span class="s2"> would split one quadratic program, whose iterations depend on each other"</span><span class="p">)</span>
+    <span class="n">merge</span> <span class="o">=</span> <span class="n">MergeRule</span><span class="p">(</span><span class="s2">"grouped quadratic programs"</span><span class="p">,</span> <span class="n">combine</span><span class="o">=</span><span class="k">lambda</span> <span class="n">partials</span><span class="p">:</span> <span class="p">[</span><span class="n">group</span> <span class="k">for</span> <span class="n">partial</span> <span class="ow">in</span> <span class="n">partials</span> <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">partial</span><span class="p">])</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">execute_split</span><span class="p">(</span>
+        <span class="kc">None</span><span class="p">,</span>
+        <span class="n">RowBatch</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">groups</span><span class="o">.</span><span class="n">items</span><span class="p">())),</span>
+        <span class="n">split</span><span class="p">,</span>
+        <span class="n">merge</span><span class="p">,</span>
+        <span class="n">device</span><span class="o">=</span><span class="n">_Arm</span><span class="p">(</span><span class="n">device</span><span class="p">,</span> <span class="n">problem</span><span class="p">,</span> <span class="n">columns</span><span class="p">),</span>
+        <span class="n">host</span><span class="o">=</span><span class="n">_Arm</span><span class="p">(</span><span class="n">host</span><span class="p">,</span> <span class="n">problem</span><span class="p">,</span> <span class="n">columns</span><span class="p">),</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">result</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></div>
 
 
 

@@ -88,6 +88,17 @@ The `polars` extra provides the dependency for `solve_expr`. Polars evaluates th
 
 Every grouped solve runs on the CPU, and `solve_grouped` does not need Polars. No operation can run on a card yet. Each group is one dependent solve, so work can be divided between workers or devices only at group boundaries.
 
+`solve_grouped_split` divides the groups between two `DAU` solvers with `dau_scheduler.execute_split`. The `scheduler` extra provides `dau-scheduler`. The package imports it only when this function is called. The unit of the split is one complete group, never an observation row. The `device` solver takes the leading `device_share` of the groups in first-seen order, rounded to a whole group. The `host` solver takes the rest, and both arms run at the same time. Results keep first-seen key order and each group keeps its own solution, residuals and status, so an overflow in one group does not fail the others. A share strictly between 0 and 1 over a single group is refused before either solver runs. Both arms are CPU solvers here. `device` names the arm that would be a card, and no timing or speedup is claimed.
+
+```python
+from dau_optimizer import DAU, solve_grouped_split
+from dau_scheduler import Posture, WorkSplit
+
+split = WorkSplit(posture=Posture.COLLABORATIVE, device_share=0.5, rationale="half the groups to each solver")
+fits = solve_grouped_split(keys, least_squares, y, x, split=split, host=DAU(iterations=300), device=DAU(iterations=100))
+print({key: (fit.status, fit.solution.iterations) for key, fit in fits.items()})
+```
+
 ```python
 import polars as pl
 from dau_optimizer import solve_expr
